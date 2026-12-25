@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.core.cache import CachedFeed
 from bcn_bicing import BicingUnavailableError
-from bcn_bicing_api.cache import CachedFeed
 
 START = datetime(2026, 12, 25, 12, tzinfo=UTC)
 

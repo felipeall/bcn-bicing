@@ -11,7 +11,7 @@ addopts = "--import-mode=importlib"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["sdk/src", "api/src"]
+src = ["sdk/src", "api"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

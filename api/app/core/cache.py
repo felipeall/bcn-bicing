@@ -4,12 +4,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from app.core.config import settings
 from bcn_bicing import BicingError
 
 logger = logging.getLogger(__name__)
-
-SERVE_OLD_FOR = timedelta(hours=1)
-RETRY_AFTER = timedelta(seconds=10)
 
 
 @dataclass(frozen=True)
@@ -45,7 +43,7 @@ class CachedFeed[T]:
             now = self._now()
             if self._last and now - self._last.at < self._fresh_for:
                 return self._last
-            if self._failure and now - self._failure[1] < RETRY_AFTER:
+            if self._failure and now - self._failure[1] < settings.RETRY_AFTER:
                 return self._last_or_raise(self._failure[0])
             try:
                 # Dated from before the request, so its age is never understated.
@@ -58,6 +56,6 @@ class CachedFeed[T]:
             return self._last
 
     def _last_or_raise(self, error: BicingError) -> Fetched[T]:
-        if self._last and self._now() - self._last.at < SERVE_OLD_FOR:
+        if self._last and self._now() - self._last.at < settings.SERVE_OLD_FOR:
             return self._last
         raise error

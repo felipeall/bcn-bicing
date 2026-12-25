@@ -22,7 +22,7 @@ GitHub Actions runs the same checks on every push, with Python 3.12 (which Verce
 ## Run the API
 
 ```sh
-uv run uvicorn bcn_bicing_api.app:app --reload
+uv run uvicorn app.main:app --reload
 ```
 
 This calls the live Bicing feeds. Interactive documentation is at http://127.0.0.1:8000/docs.
@@ -41,14 +41,24 @@ sdk/                        SDK, installs as bcn-bicing
 │   └── _gbfs.py            The only module that knows about GBFS
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
-├── main.py                 Entrypoint for Vercel
-├── src/bcn_bicing_api/
-│   ├── app.py              Routes, response shapes and cache headers
-│   └── cache.py            In-memory cache, one per feed
-└── tests/
+├── app/
+│   ├── main.py             Creates the app; Vercel starts here
+│   ├── stations.py         Joins the cached feeds into one snapshot
+│   ├── models.py           Response bodies
+│   ├── api/
+│   │   ├── main.py         Collects the routers
+│   │   ├── deps.py         Dependencies shared by routes
+│   │   └── routes/         One file per group of routes
+│   └── core/
+│       ├── config.py       Settings
+│       ├── cache.py        In-memory cache, one per feed
+│       └── http.py         Cache and CORS headers
+└── tests/                  Mirrors app/
 ```
 
 The backend depends on the SDK, never the reverse.
+
+The backend follows the structure of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend). It leaves out the parts we have no use for: database, migrations, login, email and Docker.
 
 ## Tests
 

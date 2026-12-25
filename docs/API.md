@@ -79,6 +79,7 @@ The backend calls Bicing only when a request arrives and the cache has expired.
 - **Error responses and `/health` are not cached.**
 - **Browsers do not cache** (`max-age=0`), so a reload always asks the CDN.
 - **No `stale-while-revalidate`:** with little traffic, it could serve data that is many minutes old.
+- **Settings:** these times are defined in `api/app/core/config.py`, and environment variables with the same names override them.
 - Neither cache is shared globally, so Bicing may get more than one request per cache period.
 
 ## CORS
@@ -98,7 +99,7 @@ The Vercel project is `bcn-bicing-api`. These are project settings, not files in
 Other requirements:
 
 - **Commit author:** Vercel blocks a deployment when it cannot match the latest commit's author to the owner of the Vercel account. Connect GitHub to that account, or add the commit email to it.
-- **Entrypoint** is `api/main.py`, which only imports the app. Vercel does not look for one inside `src/` packages.
+- **Entrypoint** is `api/app/main.py`, which Vercel finds by its name and location.
 
 References:
 

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Unofficial HTTP API for Barcelona Bicing station data"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["bcn-bicing", "fastapi>=0.115"]
+dependencies = ["bcn-bicing", "fastapi>=0.115", "pydantic-settings>=2.2.1"]
 
 [tool.uv.sources]
 bcn-bicing = { workspace = true }
@@ -12,3 +12,9 @@ bcn-bicing = { workspace = true }
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
