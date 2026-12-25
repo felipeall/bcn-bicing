@@ -6,5 +6,5 @@ Live Barcelona Bicing station data, as a Python SDK and an HTTP backend.
 
 | Package | What it is | State |
 |---|---|---|
-| [`bcn-bicing`](./sdk) | Typed SDK that reads Bicing's public feeds | Built, not released |
+| [`bcn-bicing`](./sdk) | Typed SDK that reads Bicing's public feeds | Released, `v0.1.0` |
 | [`bcn-bicing-api`](./api) | HTTP backend built on the SDK | [Live](https://bcn-bicing-api.vercel.app/docs) |
