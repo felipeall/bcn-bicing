@@ -48,7 +48,7 @@ A released version never changes: fix a bad release with a new one. The API is v
 
 - `docs/PLAN.md`: before starting any work, for scope, next step and open points.
 - `docs/GLOSSARY.md`: when naming something. New terms go here, not in a root `GLOSSARY.md`.
-- `docs/DATA-SOURCE.md`: when parsing feeds or when upstream data looks wrong; it may be a known quirk.
+- `docs/DATA-SOURCE.md`: when parsing feeds, adding or removing a station field (update its field mapping), or when upstream data looks wrong; it may be a known quirk.
 - `docs/SDK.md`: when changing the station model, clients or errors.
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
