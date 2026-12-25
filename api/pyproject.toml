@@ -1,0 +1,14 @@
+[project]
+name = "bcn-bicing-api"
+version = "0.1.0"
+description = "Unofficial HTTP API for Barcelona Bicing station data"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["bcn-bicing", "fastapi>=0.115"]
+
+[tool.uv.sources]
+bcn-bicing = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

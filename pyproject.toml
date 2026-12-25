@@ -1,22 +1,22 @@
 [tool.uv.workspace]
-members = ["sdk"]
+members = ["sdk", "api"]
 
 [dependency-groups]
-dev = ["mypy", "pytest", "ruff"]
+dev = ["mypy", "pytest", "ruff", "uvicorn"]
 
 [tool.pytest.ini_options]
-testpaths = ["sdk"]
+testpaths = ["sdk", "api"]
 addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["sdk/src"]
+src = ["sdk/src", "api/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
-files = ["sdk"]
+files = ["sdk", "api"]
 strict = true
 plugins = ["pydantic.mypy"]
