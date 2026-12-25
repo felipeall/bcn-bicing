@@ -9,6 +9,4 @@ The backend runs as a Vercel function in Paris, behind Vercel's CDN. It costs no
 ## Consequences
 
 - In-memory data lasts only as long as an instance, and is not shared between instances.
-- Root Directory, region and Deployment Checks are Vercel project settings, not files here. They are listed in [API: Hosting](../API.md#hosting).
-- Vercel only deploys commits whose author it can match to the account owner.
 - The free plan's terms must be checked if the app ever makes money.

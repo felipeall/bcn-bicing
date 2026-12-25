@@ -1,6 +1,6 @@
 # Keep a Python SDK and backend in one repository
 
-The SDK (`sdk/`) and the backend (`api/`) are separate Python packages in one `uv` workspace. Python lets analytics projects import the SDK directly, while the app only needs HTTP. One repository lets a change to the station model reach both packages in one commit.
+The SDK and the backend are separate Python packages in one repository. Python lets analytics projects import the SDK directly, while the app only needs HTTP. Keeping them together lets a change to the station model reach both packages in one commit.
 
 ## Considered options
 
@@ -11,4 +11,3 @@ The SDK (`sdk/`) and the backend (`api/`) are separate Python packages in one `u
 
 - The backend depends on the SDK, never the reverse.
 - Installing the SDK needs access to this private repository.
-- Vercel must include files outside `api/` when it builds the backend.

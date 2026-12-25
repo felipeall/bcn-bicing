@@ -5,5 +5,4 @@ The API is public, with no keys, and any website may call it. The data is alread
 ## Consequences
 
 - Every caller gets the same response, so the CDN can share one copy.
-- We set the CORS headers ourselves. Starlette's `CORSMiddleware` adds `Vary: Origin`, which would make the CDN keep a copy per website.
 - There is no way to identify or block one caller. If abuse appears, add rate limiting in front of the API.

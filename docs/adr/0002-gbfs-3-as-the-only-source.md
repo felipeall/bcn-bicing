@@ -11,4 +11,4 @@ Bicing's data is available through GBFS 2.3, GBFS 3.0 and the undocumented API b
 
 - Stations have no altitude, and no way to tell maintenance from other reasons for being out of service.
 - If GBFS is down, we can only serve data we already have.
-- GBFS details stay in one SDK module, so changing source later should not affect consumers unless fields change.
+- Consumers see our own station model, so changing source later should not affect them unless fields change.

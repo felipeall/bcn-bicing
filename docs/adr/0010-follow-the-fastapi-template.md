@@ -4,6 +4,5 @@ The backend is organised like the backend of [fastapi/full-stack-fastapi-templat
 
 ## Consequences
 
-- We leave out what we have no use for: database, migrations, login, email, Docker and scripts.
-- `app/stations.py` takes the place of `crud.py`, because there is no database to read or write.
-- The backend's import name is `app`. That is fine for an application, but it is not meant to be installed as a library.
+- We leave out what we have no use for, such as the database and login.
+- The backend is an application, not a library other projects can install.

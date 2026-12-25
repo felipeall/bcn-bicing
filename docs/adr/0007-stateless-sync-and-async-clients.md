@@ -4,6 +4,6 @@ The SDK has a sync client for scripts and an async client for the backend, with 
 
 ## Consequences
 
-- Both clients must be changed together. Parsing is shared, and the tests run against both.
-- Each feed can be fetched separately, so the backend can cache them for different times. This exposes three types that follow Bicing's feeds, which users should treat as opaque.
+- There are two clients to maintain instead of one.
+- Each feed can be fetched separately, so callers such as the backend can cache them for different times.
 - Callers who fetch often must add their own cache.

@@ -14,11 +14,12 @@ One file per decision: what we chose, why, and what it costs.
 | [0008](./0008-open-read-only-api.md) | Keep the API open, small and identical for everyone |
 | [0009](./0009-host-on-vercel.md) | Host the backend on Vercel's free plan |
 | [0010](./0010-follow-the-fastapi-template.md) | Follow the FastAPI full-stack template's layout |
-| [0011](./0011-release-from-main-behind-checks.md) | Release from main once checks pass |
-| [0012](./0012-version-the-api-in-its-address.md) | Version the API in its address |
+| [0011](./0011-version-the-api-in-its-address.md) | Version the API in its address |
 
 ## When to write one
 
-Write an ADR for every decision about scope, data, public behaviour, architecture, tooling or hosting that had a real alternative, even if it is easy to reverse. Commit it with the change it explains.
+Write an ADR for every technical or business decision that had a real alternative, even if it is easy to reverse: scope, data sources, public behaviour, architecture, technology and hosting.
+
+Keep it to the choice, the reasons and what it costs. Development process, such as commits, reviews, tests and releases, belongs in [Development](../DEVELOPMENT.md). So do code and configuration details, unless they are the decision.
 
 If a decision changes, write a new ADR and note in the old one which ADR replaces it.
