@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The part about a `nearby` route is superseded by [ADR 0011](./0011-offer-the-nearest-stations.md).
 
 ## Context
 

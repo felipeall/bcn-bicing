@@ -2,7 +2,7 @@
 
 **State:** live at https://bcn-bicing-api.vercel.app.
 
-Built with FastAPI. Public, with no API keys and no filters.
+Built with FastAPI. Public, with no API keys.
 
 ## Routes
 
@@ -10,6 +10,7 @@ Built with FastAPI. Public, with no API keys and no filters.
 |---|---|
 | `GET /api/v1/stations` | All listed stations |
 | `GET /api/v1/stations/{id}` | One station by station ID |
+| `GET /api/v1/stations/nearest?lat=&lon=&k=&status=` | The `k` stations closest to a location |
 | `GET /api/v1/health` | Confirms the backend is running. Never calls Bicing |
 
 FastAPI also generates interactive documentation at `/docs`, where `/` redirects, and the OpenAPI description at `/api/v1/openapi.json`.
@@ -49,6 +50,27 @@ Breaking changes go under a new version, such as `/api/v2`, so existing clients 
 
 `GET /api/v1/stations/{id}` returns `{ "fetched_at": ..., "station": { ... } }`.
 
+`GET /api/v1/stations/nearest?lat=41.3870&lon=2.1700` returns the closest stations first:
+
+```jsonc
+{
+  "fetched_at": "2026-12-25T22:30:04Z",
+  "stations": [
+    { "distance_m": 142, "station": { "id": "...", "name": "..." /* ... */ } }
+    // ...
+  ]
+}
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `lat`, `lon` | Required | The location, in degrees |
+| `k` | 5 | How many stations to return, from 1 to 50 |
+| `status` | `all` | `all` includes every listed station. `in_service` includes only those that are installed, renting and accepting returns |
+
+- `distance_m` is the straight-line distance in whole metres.
+- A station in service can still have no bikes or no docks, or an old `last_reported`.
+
 `GET /api/v1/health` returns `{ "status": "ok" }`.
 
 Field meanings, nullable fields and warnings are in [SDK: Station](./SDK.md#station).
@@ -61,6 +83,7 @@ Two times matter:
 | Status | When | Body |
 |---|---|---|
 | 404 | The station ID is not listed | `{ "detail": "Station not found" }` |
+| 422 | A parameter is missing or invalid | FastAPI's list of what is wrong, under `detail` |
 | 503 | Bicing is failing and we have no data less than 1 hour old | `{ "detail": "Bicing data is unavailable" }` |
 
 ## Caching

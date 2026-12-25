@@ -16,6 +16,10 @@ _Avoid_: Station number, code
 The city's own number for a station (called `obcn` or `short_name` upstream). It is an attribute, not an identity, and can differ from the station ID.
 _Avoid_: Station ID, obcn
 
+**Station in service**:
+A station that Bicing reports as installed, renting and accepting returns. It can still have no available bikes or docks.
+_Avoid_: Working station, usable station, active station
+
 **Uninstalled station**:
 A station that Bicing's platform lists but reports as not installed. This says nothing about whether it will open: it may be a future, merged or former station.
 _Avoid_: Planned station

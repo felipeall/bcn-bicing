@@ -44,6 +44,7 @@ api/                        Backend, installs as bcn-bicing-api
 ├── app/
 │   ├── main.py             Creates the app; Vercel starts here
 │   ├── stations.py         Joins the cached feeds into one snapshot
+│   ├── nearest.py          Finds the stations closest to a location
 │   ├── models.py           Response bodies
 │   ├── api/
 │   │   ├── main.py         Collects the routers
