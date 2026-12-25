@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026. The build order is complete and the API is live.
+**Status:** agreed on 25 December 2026. The API is live. The SDK's first PyPI release is pending.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -34,6 +34,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 2 | Sync and async clients | Done |
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
+| 5 | SDK on PyPI | Set up; first release pending |
 
 **Done when:**
 
@@ -41,7 +42,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 - Repeated requests within 30 seconds cause no further upstream calls from the same instance.
 - With upstream blocked, a warm instance serves its last data with the original `fetched_at`. After 1 hour, or with an empty cache, it returns 503.
 - Tests run without network access.
-- Another repository can install the SDK from a Git tag.
+- Another project can install the SDK from PyPI.
 
 ## To confirm
 

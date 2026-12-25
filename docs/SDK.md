@@ -2,10 +2,8 @@
 
 ## Install
 
-From a Git tag. The repository is private, so you need SSH access to it:
-
 ```sh
-uv add "bcn-bicing @ git+ssh://git@github.com/felipeall/bcn-bicing.git@v0.1.0#subdirectory=sdk"
+uv add bcn-bicing   # or: pip install bcn-bicing
 ```
 
 Requires Python 3.12 or later.

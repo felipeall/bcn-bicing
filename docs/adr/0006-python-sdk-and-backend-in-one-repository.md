@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. How the SDK is installed is superseded by [ADR 0010](./0010-open-source-the-project-and-publish-the-sdk.md).
 
 ## Context
 

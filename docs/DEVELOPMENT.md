@@ -92,6 +92,16 @@ The project's settings are listed in [API: Hosting](./API.md#hosting).
 
 ## Releasing the SDK
 
-1. Update `version` in `sdk/pyproject.toml`.
-2. Commit, then tag that commit `v<version>`.
-3. Push the tag. Other repositories can then install that version.
+1. Choose the version using the table in [CLAUDE.md](../CLAUDE.md#versioning).
+2. Update it with `uv version --package bcn-bicing <version>`, which also updates `uv.lock`.
+3. Commit and push to `main`, and wait for the checks to pass.
+4. Tag that commit and push the tag:
+
+   ```sh
+   git tag -a v<version> -m "bcn-bicing <version>"
+   git push origin v<version>
+   ```
+
+The tag starts `.github/workflows/publish.yml`, which runs the checks again, confirms that the tag matches the package version, and publishes to PyPI. No token is stored: PyPI trusts that workflow in this repository, through the `pypi` environment.
+
+A version cannot be published twice. If a release is bad, yank it on PyPI and publish a new one.

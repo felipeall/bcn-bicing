@@ -13,6 +13,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0007](./0007-stateless-sync-and-async-clients.md) | Offer stateless sync and async SDK clients |
 | [0008](./0008-open-read-only-api.md) | Keep the API open, small and identical for everyone |
 | [0009](./0009-version-the-api-in-its-address.md) | Version the API in its address |
+| [0010](./0010-open-source-the-project-and-publish-the-sdk.md) | Open-source the project and publish the SDK to PyPI |
 
 ## When to write one
 
