@@ -22,6 +22,18 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - **One purpose per commit**, with checks passing at each one. Tests and docs for a code change go in the same commit.
 - **Pushing:** push to `main`, which deploys the API to production once the GitHub checks pass. Force pushing is allowed when rewriting history is necessary; use `--force-with-lease`.
 
+## Versioning
+
+The SDK follows Semantic Versioning 2.0.0. Its public API is everything exported by `bcn_bicing`, including the station's fields.
+
+| Change since the last release | Before 1.0.0 | From 1.0.0 |
+|---|---|---|
+| Breaking (`!` or `BREAKING CHANGE:`) | Minor | Major |
+| `feat(sdk)` | Minor | Minor |
+| `fix(sdk)` and other changes users receive | Patch | Patch |
+
+A released version never changes: fix a bad release with a new one. The API is versioned separately, in its address (`/api/v1`).
+
 ## Rules
 
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
@@ -39,4 +51,5 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
 - `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.
+- `docs/SEMVER.md`: for a version number the table above does not settle, such as a pre-release or a deprecation.
 - `docs/adr/README.md`: the list of decisions. Read it before reversing one or proposing something that may already be settled.
