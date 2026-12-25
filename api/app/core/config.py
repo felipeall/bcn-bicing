@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "bcn-bicing-api"
+    API_V1_STR: str = "/api/v1"
 
     STATUS_FRESH_FOR: timedelta = timedelta(seconds=30)
     INFORMATION_FRESH_FOR: timedelta = timedelta(minutes=10)

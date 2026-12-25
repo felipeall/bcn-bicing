@@ -8,15 +8,17 @@ Built with FastAPI. Public, with no API keys and no filters.
 
 | Route | Purpose |
 |---|---|
-| `GET /stations` | All listed stations |
-| `GET /stations/{id}` | One station by station ID |
-| `GET /health` | Confirms the backend is running. Never calls Bicing |
+| `GET /api/v1/stations` | All listed stations |
+| `GET /api/v1/stations/{id}` | One station by station ID |
+| `GET /api/v1/health` | Confirms the backend is running. Never calls Bicing |
 
-FastAPI also generates interactive documentation at `/docs`.
+FastAPI also generates interactive documentation at `/docs`, and the OpenAPI description at `/api/v1/openapi.json`.
+
+Breaking changes go under a new version, such as `/api/v2`, so existing clients keep working. New fields are not breaking.
 
 ## Responses
 
-`GET /stations`
+`GET /api/v1/stations`
 
 ```jsonc
 {
@@ -45,9 +47,9 @@ FastAPI also generates interactive documentation at `/docs`.
 }
 ```
 
-`GET /stations/{id}` returns `{ "fetched_at": ..., "station": { ... } }`.
+`GET /api/v1/stations/{id}` returns `{ "fetched_at": ..., "station": { ... } }`.
 
-`GET /health` returns `{ "status": "ok" }`.
+`GET /api/v1/health` returns `{ "status": "ok" }`.
 
 Field meanings, nullable fields and warnings are in [SDK: Station](./SDK.md#station).
 
@@ -76,7 +78,7 @@ The backend calls Bicing only when a request arrives and the cache has expired.
 - **Each feed is cached separately.** If only one fails, its old data is joined with fresh data from the others.
 - **If Bicing fails**, serve the last good data for up to 1 hour with its original `fetched_at`, then return 503. This is best effort, because a new instance or CDN region may have nothing cached.
 - **After a failed call**, wait 10 seconds before asking for that feed again. Requests in between get old data or a 503 straight away.
-- **Error responses and `/health` are not cached.**
+- **Error responses and the health route are not cached.**
 - **Browsers do not cache** (`max-age=0`), so a reload always asks the CDN.
 - **No `stale-while-revalidate`:** with little traffic, it could serve data that is many minutes old.
 - **Settings:** these times are defined in `api/app/core/config.py`, and environment variables with the same names override them.

@@ -25,9 +25,10 @@ async def bicing_failed(_: Request, __: Exception) -> JSONResponse:
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Unofficial live station data for Barcelona Bicing.",
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
     lifespan=lifespan,
 )
 
 app.middleware("http")(allow_any_origin)
 app.add_exception_handler(BicingError, bicing_failed)
-app.include_router(api_router)
+app.include_router(api_router, prefix=settings.API_V1_STR)

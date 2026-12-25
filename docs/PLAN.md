@@ -37,7 +37,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 
 **Done when:**
 
-- `/stations` returns every listed station, with counts matching the feed.
+- `/api/v1/stations` returns every listed station, with counts matching the feed.
 - Repeated requests within 30 seconds cause no further upstream calls from the same instance.
 - With upstream blocked, a warm instance serves its last data with the original `fetched_at`. After 1 hour, or with an empty cache, it returns 503.
 - Tests run without network access.

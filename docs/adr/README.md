@@ -15,6 +15,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0009](./0009-host-on-vercel.md) | Host the backend on Vercel's free plan |
 | [0010](./0010-follow-the-fastapi-template.md) | Follow the FastAPI full-stack template's layout |
 | [0011](./0011-release-from-main-behind-checks.md) | Release from main once checks pass |
+| [0012](./0012-version-the-api-in-its-address.md) | Version the API in its address |
 
 ## When to write one
 
