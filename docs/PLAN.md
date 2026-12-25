@@ -56,7 +56,6 @@ Nothing at the moment.
 
 ## To verify
 
-- Vercel can deploy the backend from a `uv` workspace where it depends on a sibling package.
 - Vercel's Hobby plan allows the app's use, particularly if it ever makes money.
 - The reuse terms for the live GBFS feed. The CC BY 4.0 licence is confirmed only for Open Data BCN.
 

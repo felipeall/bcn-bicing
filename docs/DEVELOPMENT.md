@@ -38,6 +38,8 @@ sdk/                        SDK, installs as bcn-bicing
 │   └── _gbfs.py            The only module that knows about GBFS
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
+├── main.py                 Entrypoint for Vercel
+├── vercel.json             Vercel settings
 ├── src/bcn_bicing_api/
 │   ├── app.py              Routes, response shapes and cache headers
 │   └── cache.py            In-memory cache, one per feed

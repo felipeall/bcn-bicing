@@ -90,7 +90,8 @@ Any website may call the API. Every response carries `Access-Control-Allow-Origi
 Vercel's free Hobby plan. No Redis, database or always-on machine.
 
 - **Root Directory** must be `api`, with files outside it included in the build, because the backend uses the sibling `sdk` package.
-- **Region** is Paris (`cdg1`), close to Barcelona. Vercel's default is in the US.
+- **Region** is Paris (`cdg1`), set in `api/vercel.json`. Vercel's default is in the US.
+- **Entrypoint** is `api/main.py`, which only imports the app. Vercel does not look for one inside `src/` packages.
 
 - [Vercel: FastAPI](https://vercel.com/docs/frameworks/backend/fastapi)
 - [Vercel: cache headers](https://vercel.com/docs/caching/cache-control-headers)
