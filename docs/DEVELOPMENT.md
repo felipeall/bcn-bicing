@@ -17,6 +17,14 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+## Run the API
+
+```sh
+uv run uvicorn bcn_bicing_api.app:app --reload
+```
+
+This calls the live Bicing feeds. Interactive documentation is at http://127.0.0.1:8000/docs.
+
 ## Layout
 
 ```
@@ -29,16 +37,18 @@ sdk/                        SDK, installs as bcn-bicing
 │   ├── errors.py           Public errors
 │   └── _gbfs.py            The only module that knows about GBFS
 └── tests/
-api/                        Backend, installs as bcn-bicing-api (not built)
+api/                        Backend, installs as bcn-bicing-api
+├── src/bcn_bicing_api/
+│   ├── app.py              Routes, response shapes and cache headers
+│   └── cache.py            In-memory cache, one per feed
+└── tests/
 ```
 
 The backend depends on the SDK, never the reverse.
 
-When you create `api/`, add it to `members`, `testpaths`, `src` and `files` in the root `pyproject.toml`.
-
 ## Tests
 
-Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations:
+Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations. Both packages' tests use them:
 
 | Station | Why it is there |
 |---|---|

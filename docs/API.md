@@ -1,6 +1,6 @@
 # API: `bcn-bicing-api`
 
-**State:** agreed, being built.
+**State:** built, not deployed yet.
 
 Built with FastAPI. Public, with no API keys and no filters.
 
@@ -83,7 +83,7 @@ The backend calls Bicing only when a request arrives and the cache has expired.
 
 ## CORS
 
-Any website may call the API. Every cacheable response carries `Access-Control-Allow-Origin: *`, even when the request has no `Origin` header. Otherwise the CDN could store a response without it and serve that to a browser, which would reject it.
+Any website may call the API. Every response carries `Access-Control-Allow-Origin: *`, whether or not the request has an `Origin` header, and none carries `Vary: Origin`. The CDN can then share one copy between all websites. Starlette's `CORSMiddleware` does neither, so we set the headers ourselves.
 
 ## Hosting
 

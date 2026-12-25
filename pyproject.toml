@@ -2,7 +2,7 @@
 members = ["sdk", "api"]
 
 [dependency-groups]
-dev = ["mypy", "pytest", "ruff", "uvicorn"]
+dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 
 [tool.pytest.ini_options]
 testpaths = ["sdk", "api"]

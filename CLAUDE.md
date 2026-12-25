@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`, not built yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026. Steps 1 and 2 of the build order are done.
+**Status:** agreed on 25 December 2026. Steps 1 to 3 of the build order are done.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -39,10 +39,8 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 |---|---|---|
 | 1 | Workspace, station model and GBFS 3.0 parsing | Done |
 | 2 | Sync and async clients | Done |
-| 3 | Backend routes and caching | Next |
-| 4 | Deployment to Vercel | |
-
-Test a minimal Vercel deployment at the start of step 3, because a problem there could change the repository layout.
+| 3 | Backend routes and caching | Done |
+| 4 | Deployment to Vercel | Next |
 
 **Done when:**
 
