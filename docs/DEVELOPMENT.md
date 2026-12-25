@@ -67,7 +67,9 @@ Write or update the relevant document before the code it describes. Mark anythin
 
 ## Deploying the API
 
-From the repository root, with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
+Pushing to `main` deploys to production. Pushing any other branch creates a preview.
+
+To deploy by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
 
 ```sh
 vercel link --project bcn-bicing-api   # once per checkout
@@ -75,7 +77,7 @@ vercel deploy                          # preview
 vercel deploy --prod                   # production
 ```
 
-Pushing to GitHub does not deploy. The project's settings are listed in [API: Hosting](./API.md#hosting).
+The project's settings are listed in [API: Hosting](./API.md#hosting).
 
 ## Releasing the SDK
 

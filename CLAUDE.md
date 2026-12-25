@@ -19,7 +19,7 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - **Description:** imperative and specific, such as `feat(sdk): add async client`. Use the body for the reason, when the diff does not show it.
 - **Breaking changes:** add `!` before the colon, or a `BREAKING CHANGE:` footer. Renamed and removed SDK or API fields count.
 - **One purpose per commit**, with checks passing at each one. Tests and docs for a code change go in the same commit.
-- **Pushing:** push to `main`. Force pushing is allowed when rewriting history is necessary; use `--force-with-lease`.
+- **Pushing:** push to `main`, which deploys the API to production, so run the checks first. Force pushing is allowed when rewriting history is necessary; use `--force-with-lease`.
 
 ## Rules
 
