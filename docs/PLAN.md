@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026. Steps 1 to 3 of the build order are done.
+**Status:** agreed on 25 December 2026. The API is live. One redeployment is pending, to move it from the US to Paris.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -40,7 +40,7 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 | 1 | Workspace, station model and GBFS 3.0 parsing | Done |
 | 2 | Sync and async clients | Done |
 | 3 | Backend routes and caching | Done |
-| 4 | Deployment to Vercel | Next |
+| 4 | Deployment to Vercel | Live; redeployment to Paris pending |
 
 **Done when:**
 

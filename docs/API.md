@@ -1,6 +1,6 @@
 # API: `bcn-bicing-api`
 
-**State:** built, not deployed yet.
+**State:** live at https://bcn-bicing-api.vercel.app.
 
 Built with FastAPI. Public, with no API keys and no filters.
 
@@ -89,9 +89,17 @@ Any website may call the API. Every response carries `Access-Control-Allow-Origi
 
 Vercel's free Hobby plan. No Redis, database or always-on machine.
 
-- **Root Directory** must be `api`, with files outside it included in the build, because the backend uses the sibling `sdk` package.
-- **Region** is Paris (`cdg1`), set in `api/vercel.json`. Vercel's default is in the US.
+The Vercel project is `bcn-bicing-api`. These are project settings, not files in this repository:
+
+- **Root Directory** is `api`, with files outside it included in the build, because the backend uses the sibling `sdk` package.
+- **Region** is Paris (`cdg1`). Vercel's default is in the US. An `api/vercel.json` would be ignored when deploying from the repository root with the CLI.
+
+Other requirements:
+
+- **Commit author:** Vercel blocks a deployment when it cannot match the latest commit's author to the owner of the Vercel account. Connect GitHub to that account, or add the commit email to it.
 - **Entrypoint** is `api/main.py`, which only imports the app. Vercel does not look for one inside `src/` packages.
+
+References:
 
 - [Vercel: FastAPI](https://vercel.com/docs/frameworks/backend/fastapi)
 - [Vercel: cache headers](https://vercel.com/docs/caching/cache-control-headers)

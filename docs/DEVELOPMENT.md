@@ -39,7 +39,6 @@ sdk/                        SDK, installs as bcn-bicing
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
 ├── main.py                 Entrypoint for Vercel
-├── vercel.json             Vercel settings
 ├── src/bcn_bicing_api/
 │   ├── app.py              Routes, response shapes and cache headers
 │   └── cache.py            In-memory cache, one per feed
@@ -65,6 +64,18 @@ Tests never use the network. The files in `sdk/tests/fixtures/` are real respons
 ## Documentation
 
 Write or update the relevant document before the code it describes. Mark anything not yet agreed as **(proposed)**, and list it under [To confirm](./PLAN.md#to-confirm).
+
+## Deploying the API
+
+From the repository root, with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
+
+```sh
+vercel link --project bcn-bicing-api   # once per checkout
+vercel deploy                          # preview
+vercel deploy --prod                   # production
+```
+
+Pushing to GitHub does not deploy. The project's settings are listed in [API: Hosting](./API.md#hosting).
 
 ## Releasing the SDK
 
