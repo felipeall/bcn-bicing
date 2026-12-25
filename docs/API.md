@@ -93,6 +93,7 @@ The Vercel project is `bcn-bicing-api`. These are project settings, not files in
 
 - **Root Directory** is `api`, with files outside it included in the build, because the backend uses the sibling `sdk` package.
 - **Region** is Paris (`cdg1`). Vercel's default is in the US. An `api/vercel.json` would be ignored when deploying from the repository root with the CLI.
+- **Deployment Checks** hold production until the GitHub jobs `Checks (Python 3.12)` and `Checks (Python 3.15)` pass. They are matched by name, so renaming a job or changing its Python version means updating them in Vercel too.
 
 Other requirements:
 

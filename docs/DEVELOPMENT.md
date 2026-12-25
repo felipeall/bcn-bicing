@@ -17,7 +17,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-GitHub Actions runs the same checks on every push, with Python 3.12 (which Vercel uses) and 3.15. A failure does not stop the deployment, so run them before pushing to `main`.
+GitHub Actions runs the same checks on every push, with Python 3.12 (which Vercel uses) and 3.15. The API only goes live once both jobs pass.
 
 ## Run the API
 
@@ -70,7 +70,7 @@ Write or update the relevant document before the code it describes. Mark anythin
 
 ## Deploying the API
 
-Pushing to `main` deploys to production. Pushing any other branch creates a preview.
+Pushing to `main` deploys to production once the GitHub checks pass. If they fail, the previous version stays live. Pushing any other branch creates a preview.
 
 To deploy by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
 
