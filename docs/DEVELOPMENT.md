@@ -17,6 +17,8 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+GitHub Actions runs the same checks on every push, with Python 3.12 (which Vercel uses) and 3.15. A failure does not stop the deployment, so run them before pushing to `main`.
+
 ## Run the API
 
 ```sh
@@ -28,6 +30,7 @@ This calls the live Bicing feeds. Interactive documentation is at http://127.0.0
 ## Layout
 
 ```
+.github/workflows/          Checks that run on every push
 CLAUDE.md                   Instructions for coding agents
 docs/                       Documentation
 sdk/                        SDK, installs as bcn-bicing
