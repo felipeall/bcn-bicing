@@ -1,6 +1,6 @@
 # API: `bcn-bicing-api`
 
-**State:** not built. The routes, cache times and hosting are agreed. The response shapes are **(proposed)**.
+**State:** agreed, being built.
 
 Built with FastAPI. Public, with no API keys and no filters.
 
@@ -14,7 +14,7 @@ Built with FastAPI. Public, with no API keys and no filters.
 
 FastAPI also generates interactive documentation at `/docs`.
 
-## Responses (proposed)
+## Responses
 
 `GET /stations`
 
@@ -38,7 +38,7 @@ FastAPI also generates interactive documentation at `/docs`.
       "is_returning": true,
       "bikes": { "available": 27, "mechanical": 18, "ebike": 9, "disabled": 2 },
       "docks": { "available": 17, "disabled": 0 },
-      "last_reported": "2026-12-25T22:28:55.262Z"
+      "last_reported": "2026-12-25T22:28:55.262000Z"
     }
     // ...
   ]
@@ -56,7 +56,7 @@ Two times matter:
 - **`fetched_at`**: when we fetched the station status from Bicing.
 - **`last_reported`**: when that station last reported to Bicing.
 
-| Status | When | Body (proposed) |
+| Status | When | Body |
 |---|---|---|
 | 404 | The station ID is not listed | `{ "detail": "Station not found" }` |
 | 503 | Bicing is failing and we have no data less than 1 hour old | `{ "detail": "Bicing data is unavailable" }` |
@@ -73,15 +73,24 @@ The backend calls Bicing only when a request arrives and the cache has expired.
 - **Two layers:** Vercel's CDN, plus a small in-memory cache for requests the CDN misses.
 - **The layers must not add up.** Set `s-maxage` and `stale-if-error` from the time remaining since `fetched_at`, not to fixed values.
 - **Simultaneous requests** within one instance share a single upstream call.
+- **Each feed is cached separately.** If only one fails, its old data is joined with fresh data from the others.
 - **If Bicing fails**, serve the last good data for up to 1 hour with its original `fetched_at`, then return 503. This is best effort, because a new instance or CDN region may have nothing cached.
-- **After a failed call**, wait 10 seconds before calling Bicing again **(proposed)**.
-- **Error responses are not cached** **(proposed)**.
+- **After a failed call**, wait 10 seconds before asking for that feed again. Requests in between get old data or a 503 straight away.
+- **Error responses and `/health` are not cached.**
+- **Browsers do not cache** (`max-age=0`), so a reload always asks the CDN.
 - **No `stale-while-revalidate`:** with little traffic, it could serve data that is many minutes old.
 - Neither cache is shared globally, so Bicing may get more than one request per cache period.
+
+## CORS
+
+Any website may call the API. Every cacheable response carries `Access-Control-Allow-Origin: *`, even when the request has no `Origin` header. Otherwise the CDN could store a response without it and serve that to a browser, which would reject it.
 
 ## Hosting
 
 Vercel's free Hobby plan. No Redis, database or always-on machine.
+
+- **Root Directory** must be `api`, with files outside it included in the build, because the backend uses the sibling `sdk` package.
+- **Region** is Paris (`cdg1`), close to Barcelona. Vercel's default is in the US.
 
 - [Vercel: FastAPI](https://vercel.com/docs/frameworks/backend/fastapi)
 - [Vercel: cache headers](https://vercel.com/docs/caching/cache-control-headers)

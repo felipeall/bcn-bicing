@@ -54,9 +54,7 @@ Test a minimal Vercel deployment at the start of step 3, because a problem there
 
 ## To confirm
 
-1. **API response shapes** in [API](./API.md).
-2. **CORS:** allow requests from any website? Recommended: yes, since the data is public. It only matters if the app runs in a browser.
-3. **Retry pause:** wait 10 seconds after a failed call to Bicing before trying again.
+Nothing at the moment.
 
 ## To verify
 
