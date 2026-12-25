@@ -12,8 +12,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0006](./0006-python-sdk-and-backend-in-one-repository.md) | Keep a Python SDK and backend in one repository |
 | [0007](./0007-stateless-sync-and-async-clients.md) | Offer stateless sync and async SDK clients |
 | [0008](./0008-open-read-only-api.md) | Keep the API open, small and identical for everyone |
-| [0009](./0009-follow-the-fastapi-template.md) | Follow the FastAPI full-stack template's layout |
-| [0010](./0010-version-the-api-in-its-address.md) | Version the API in its address |
+| [0009](./0009-version-the-api-in-its-address.md) | Version the API in its address |
 
 ## When to write one
 

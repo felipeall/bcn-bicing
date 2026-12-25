@@ -27,7 +27,7 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
 - **GBFS stays in `_gbfs.py`.** Every other module works with our own models.
 - **The dependency goes one way:** the backend depends on the SDK.
-- **The backend follows the FastAPI full-stack template's layout.** Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`. See `docs/DEVELOPMENT.md`.
+- **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
 - **Use the glossary's terms** in code, docs and API fields.
 
 ## Where to look

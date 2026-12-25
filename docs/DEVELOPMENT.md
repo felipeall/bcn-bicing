@@ -58,8 +58,6 @@ api/                        Backend, installs as bcn-bicing-api
 
 The backend depends on the SDK, never the reverse.
 
-The backend follows the structure of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend). It leaves out the parts we have no use for: database, migrations, login, email and Docker.
-
 ## Tests
 
 Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations. Both packages' tests use them:
