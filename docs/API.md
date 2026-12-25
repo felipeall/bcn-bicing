@@ -12,7 +12,7 @@ Built with FastAPI. Public, with no API keys and no filters.
 | `GET /api/v1/stations/{id}` | One station by station ID |
 | `GET /api/v1/health` | Confirms the backend is running. Never calls Bicing |
 
-FastAPI also generates interactive documentation at `/docs`, and the OpenAPI description at `/api/v1/openapi.json`.
+FastAPI also generates interactive documentation at `/docs`, where `/` redirects, and the OpenAPI description at `/api/v1/openapi.json`.
 
 Breaking changes go under a new version, such as `/api/v2`, so existing clients keep working. New fields are not breaking.
 
