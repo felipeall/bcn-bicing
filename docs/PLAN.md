@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026. The API is live. The SDK's first PyPI release is pending.
+**Status:** agreed on 25 December 2026. The build order is complete: the API is live and the SDK is on PyPI.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -34,7 +34,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 2 | Sync and async clients | Done |
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
-| 5 | SDK on PyPI | Set up; first release pending |
+| 5 | SDK on PyPI | Done |
 
 **Done when:**
 

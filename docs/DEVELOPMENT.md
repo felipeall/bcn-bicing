@@ -94,14 +94,34 @@ The project's settings are listed in [API: Hosting](./API.md#hosting).
 
 1. Choose the version using the table in [CLAUDE.md](../CLAUDE.md#versioning).
 2. Update it with `uv version --package bcn-bicing <version>`, which also updates `uv.lock`.
-3. Commit and push to `main`, and wait for the checks to pass.
-4. Tag that commit and push the tag:
+3. Add a section for the version to [Release notes](./RELEASE-NOTES.md).
+4. Commit and push to `main`, and wait for the checks to pass.
+5. Tag that commit and push the tag:
 
    ```sh
    git tag -a v<version> -m "bcn-bicing <version>"
    git push origin v<version>
    ```
 
-The tag starts `.github/workflows/publish.yml`, which runs the checks again, confirms that the tag matches the package version, and publishes to PyPI. No token is stored: PyPI trusts that workflow in this repository, through the `pypi` environment.
+The tag starts `.github/workflows/publish.yml`, which runs the checks again, confirms that the tag matches the package version and has release notes, publishes to PyPI, and creates the GitHub release. No token is stored: PyPI trusts that workflow in this repository, through the `pypi` environment.
 
 A version cannot be published twice. If a release is bad, yank it on PyPI and publish a new one.
+
+### Release notes
+
+They follow the style of [FastAPI's releases](https://github.com/fastapi/fastapi/releases):
+
+- Start with a short introduction when there is something worth explaining, such as a new feature, how to upgrade, or a measured improvement. Small releases do not need one.
+- Group changes under these headings, in this order, leaving out empty ones: Breaking Changes, Features, Fixes, Refactors, Upgrades, Docs, Internal.
+- Write one bullet per change: an emoji, what changed for the user, and a link to the commit or pull request.
+- Include only changes to the SDK, not to the API.
+
+| Heading | Emoji |
+|---|---|
+| Breaking Changes | 💥 |
+| Features | ✨ |
+| Fixes | 🐛 |
+| Refactors | ♻️, or ⚡️ for speed |
+| Upgrades | ⬆️ |
+| Docs | 📝 |
+| Internal | 👷 for CI, ✅ for tests, 📦 for packaging, 🔧 for the rest |

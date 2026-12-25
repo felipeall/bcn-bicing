@@ -32,6 +32,8 @@ The SDK follows Semantic Versioning 2.0.0. Its public API is everything exported
 | `feat(sdk)` | Minor | Minor |
 | `fix(sdk)` and other changes users receive | Patch | Patch |
 
+**Every published version gets a GitHub release**, with notes in the style of FastAPI's. Write them in `docs/RELEASE-NOTES.md` before tagging: the publish workflow turns that section into the release, and stops if it is missing. After tagging, confirm that both PyPI and the GitHub release show the new version. `docs/DEVELOPMENT.md` has the steps and the format.
+
 A released version never changes: fix a bad release with a new one. The API is versioned separately, in its address (`/api/v1`).
 
 ## Rules
