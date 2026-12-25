@@ -8,7 +8,18 @@ Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn
 2. **Code**, with tests that run on saved responses, never the network.
 3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
 4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.
-5. **Commit** when the user asks, using Conventional Commits with the types and scopes in `docs/COMMITS.md`: `feat(sdk): add async client`.
+5. **Commit** each finished piece of work as you go, straight to `main`, following [Commits](#commits).
+
+## Commits
+
+Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional body and footers, each after a blank line.
+
+- **Types:** `feat` (new behaviour), `fix` (bug), `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Lowercase.
+- **Scopes:** `sdk` or `api`. Leave the scope out when a commit covers neither or both.
+- **Description:** imperative and specific, such as `feat(sdk): add async client`. Use the body for the reason, when the diff does not show it.
+- **Breaking changes:** add `!` before the colon, or a `BREAKING CHANGE:` footer. Renamed and removed SDK or API fields count.
+- **One purpose per commit**, with checks passing at each one. Tests and docs for a code change go in the same commit.
+- **Pushing:** push to `main`. Force pushing is allowed when rewriting history is necessary; use `--force-with-lease`.
 
 ## Rules
 
@@ -25,4 +36,5 @@ Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn
 - `docs/SDK.md`: when changing the station model, clients or errors.
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
+- `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.
 - `docs/adr/`: before reversing a decision or adding a data source, poller, or derived field. Record a new ADR when a decision is hard to reverse, surprising and a real trade-off.

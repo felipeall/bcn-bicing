@@ -1,23 +1,6 @@
 # Commit messages
 
-This repository follows Conventional Commits 1.0.0. The full specification is [below](#conventional-commits-100).
-
-## In this repository
-
-- **Types:** `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`, in lowercase.
-- **Scopes:** `sdk` or `api`. Leave the scope out when a commit covers neither or both.
-- **Breaking changes:** mark any change that breaks SDK users or API clients with `!` or a `BREAKING CHANGE:` footer, including renamed or removed fields.
-- **One purpose per commit.** Documentation that describes a code change goes in the same commit as the code.
-
-Examples:
-
-```
-feat(sdk): add sync and async clients
-fix(api): keep the original fetched_at when serving old data
-docs: record why there is no poller
-```
-
----
+This repository follows Conventional Commits 1.0.0. The types, scopes and rules we use are in [CLAUDE.md](../CLAUDE.md#commits). This file holds the full specification.
 
 *The rest of this file is copied from [conventionalcommits.org](https://www.conventionalcommits.org/en/v1.0.0/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Only the page metadata was removed and the heading levels lowered.*
 
