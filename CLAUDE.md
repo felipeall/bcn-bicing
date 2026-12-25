@@ -1,0 +1,28 @@
+# bcn-bicing
+
+Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`, not built yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+
+## Workflow
+
+1. **Docs first.** Before writing code, update the document that describes it, mark undecided details **(proposed)**, list them under "To confirm" in `docs/PLAN.md`, and get the user's approval.
+2. **Code**, with tests that run on saved responses, never the network.
+3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
+4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.
+5. **Commit** when the user asks, using Conventional Commits with the types and scopes in `docs/COMMITS.md`: `feat(sdk): add async client`.
+
+## Rules
+
+- **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
+- **GBFS stays in `_gbfs.py`.** Every other module works with our own models.
+- **The dependency goes one way:** the backend depends on the SDK.
+- **Use the glossary's terms** in code, docs and API fields.
+
+## Where to look
+
+- `docs/PLAN.md`: before starting any work, for scope, next step and open points.
+- `docs/GLOSSARY.md`: when naming something. New terms go here, not in a root `GLOSSARY.md`.
+- `docs/DATA-SOURCE.md`: when parsing feeds or when upstream data looks wrong; it may be a known quirk.
+- `docs/SDK.md`: when changing the station model, clients or errors.
+- `docs/API.md`: when changing routes, responses, caching or hosting.
+- `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
+- `docs/adr/`: before reversing a decision or adding a data source, poller, or derived field. Record a new ADR when a decision is hard to reverse, surprising and a real trade-off.

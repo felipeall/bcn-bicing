@@ -1,0 +1,87 @@
+# API: `bcn-bicing-api`
+
+**State:** not built. The routes, cache times and hosting are agreed. The response shapes are **(proposed)**.
+
+Built with FastAPI. Public, with no API keys and no filters.
+
+## Routes
+
+| Route | Purpose |
+|---|---|
+| `GET /stations` | All listed stations |
+| `GET /stations/{id}` | One station by station ID |
+| `GET /health` | Confirms the backend is running. Never calls Bicing |
+
+FastAPI also generates interactive documentation at `/docs`.
+
+## Responses (proposed)
+
+`GET /stations`
+
+```jsonc
+{
+  "fetched_at": "2026-12-25T22:30:04Z",
+  "stations": [
+    {
+      "id": "1",
+      "city_station_number": "1",
+      "name": "GRAN VIA CORTS CATALANES, 760",
+      "address": "GRAN VIA CORTS CATALANES, 760",
+      "post_code": "08013",
+      "district": { "code": "02", "name": "Eixample" },
+      "neighbourhood": { "code": "05", "name": "el Fort Pienc" },
+      "lat": 41.3979779,
+      "lon": 2.1801069,
+      "capacity": 46,
+      "is_installed": true,
+      "is_renting": true,
+      "is_returning": true,
+      "bikes": { "available": 27, "mechanical": 18, "ebike": 9, "disabled": 2 },
+      "docks": { "available": 17, "disabled": 0 },
+      "last_reported": "2026-12-25T22:28:55.262Z"
+    }
+    // ...
+  ]
+}
+```
+
+`GET /stations/{id}` returns `{ "fetched_at": ..., "station": { ... } }`.
+
+`GET /health` returns `{ "status": "ok" }`.
+
+Field meanings, nullable fields and warnings are in [SDK: Station](./SDK.md#station).
+
+Two times matter:
+
+- **`fetched_at`**: when we fetched the station status from Bicing.
+- **`last_reported`**: when that station last reported to Bicing.
+
+| Status | When | Body (proposed) |
+|---|---|---|
+| 404 | The station ID is not listed | `{ "detail": "Station not found" }` |
+| 503 | Bicing is failing and we have no data less than 1 hour old | `{ "detail": "Bicing data is unavailable" }` |
+
+## Caching
+
+The backend calls Bicing only when a request arrives and the cache has expired.
+
+| Data | Fresh for |
+|---|---|
+| Station status | 30 seconds |
+| Station information and vehicle types | 10 minutes |
+
+- **Two layers:** Vercel's CDN, plus a small in-memory cache for requests the CDN misses.
+- **The layers must not add up.** Set `s-maxage` and `stale-if-error` from the time remaining since `fetched_at`, not to fixed values.
+- **Simultaneous requests** within one instance share a single upstream call.
+- **If Bicing fails**, serve the last good data for up to 1 hour with its original `fetched_at`, then return 503. This is best effort, because a new instance or CDN region may have nothing cached.
+- **After a failed call**, wait 10 seconds before calling Bicing again **(proposed)**.
+- **Error responses are not cached** **(proposed)**.
+- **No `stale-while-revalidate`:** with little traffic, it could serve data that is many minutes old.
+- Neither cache is shared globally, so Bicing may get more than one request per cache period.
+
+## Hosting
+
+Vercel's free Hobby plan. No Redis, database or always-on machine.
+
+- [Vercel: FastAPI](https://vercel.com/docs/frameworks/backend/fastapi)
+- [Vercel: cache headers](https://vercel.com/docs/caching/cache-control-headers)

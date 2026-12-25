@@ -1,0 +1,61 @@
+# Development
+
+You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
+
+## Setup
+
+```sh
+uv sync --all-packages
+```
+
+## Checks
+
+```sh
+uv run pytest
+uv run mypy
+uv run ruff check .
+uv run ruff format --check .
+```
+
+## Layout
+
+```
+CLAUDE.md                   Instructions for coding agents
+docs/                       Documentation
+sdk/                        SDK, installs as bcn-bicing
+├── src/bcn_bicing/
+│   ├── client.py           Sync and async clients
+│   ├── models.py           Public station model
+│   ├── errors.py           Public errors
+│   └── _gbfs.py            The only module that knows about GBFS
+└── tests/
+api/                        Backend, installs as bcn-bicing-api (not built)
+```
+
+The backend depends on the SDK, never the reverse.
+
+When you create `api/`, add it to `members`, `testpaths`, `src` and `files` in the root `pyproject.toml`.
+
+## Tests
+
+Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations:
+
+| Station | Why it is there |
+|---|---|
+| 1 | Ordinary station |
+| 55, 107 | Bike-type counts do not add up to the total |
+| 56 | Not installed |
+| 246 | Shows available docks but refuses returns |
+| 537 | City station number differs from the station ID |
+| 548 | No post code |
+| 572 | Renting, but last reported 35 hours earlier |
+
+## Documentation
+
+Write or update the relevant document before the code it describes. Mark anything not yet agreed as **(proposed)**, and list it under [To confirm](./PLAN.md#to-confirm).
+
+## Releasing the SDK
+
+1. Update `version` in `sdk/pyproject.toml`.
+2. Commit, then tag that commit `v<version>`.
+3. Push the tag. Other repositories can then install that version.
