@@ -5,7 +5,7 @@ Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn
 ## Workflow
 
 1. **Docs first.** Before writing code, update the document that describes it, mark undecided details **(proposed)**, list them under "To confirm" in `docs/PLAN.md`, and get the user's approval.
-   **Record every technical or business decision** as an ADR in `docs/adr/`, in the same commit as the change, including decisions the user makes in conversation. Development process, deployment and code details are not ADRs; see `docs/adr/README.md`.
+   **Record every technical or business decision** as an ADR in `docs/adr/`, in the same commit as the change, including decisions the user makes in conversation. Development process, deployment and code details are not ADRs; `docs/adr/README.md` has the template and what counts.
 2. **Code**, with tests that run on saved responses, never the network.
 3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
 4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.

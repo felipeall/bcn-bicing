@@ -18,6 +18,13 @@ One file per decision: what we chose, why, and what it costs.
 
 Write an ADR for every technical or business decision that had a real alternative, even if it is easy to reverse: scope, data sources, public behaviour, architecture and technology.
 
-Keep it to the choice, the reasons and what it costs. Development process, such as commits, reviews, tests and releases, belongs in [Development](../DEVELOPMENT.md). Hosting and deployment belong in [API: Hosting](../API.md#hosting). Code and configuration details stay out too.
+Use [Michael Nygard's template](https://github.com/architecture-decision-record/architecture-decision-record/tree/main/locales/en-001/templates/decision-record-template-by-michael-nygard), with exactly these sections:
 
-If a decision changes, write a new ADR and note in the old one which ADR replaces it.
+- **Status:** proposed, accepted, rejected, deprecated or superseded.
+- **Context:** the problem behind the decision, including the alternatives.
+- **Decision:** what we will do.
+- **Consequences:** what becomes easier and what becomes harder.
+
+Keep it to technical and business reasoning. Development process, such as commits, reviews, tests and releases, belongs in [Development](../DEVELOPMENT.md). Hosting and deployment belong in [API: Hosting](../API.md#hosting). Code and configuration details stay out too.
+
+If a decision changes, write a new ADR and set the old one's status to "Superseded by" with a link to it.

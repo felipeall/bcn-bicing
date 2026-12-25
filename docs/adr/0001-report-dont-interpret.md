@@ -1,9 +1,23 @@
 # Report station data without interpreting it
 
-The SDK and backend serve consumers with different needs: an app wants stations that are usable now, while an analytics project wants every station, including broken ones. We therefore return what Bicing reports, tidied into one model, and leave judgements to clients: there is no stale flag, no "usable station", no correction of counts that disagree, and no `nearby` route.
+## Status
+
+Accepted
+
+## Context
+
+The SDK and backend serve consumers with different needs. An app wants stations that are usable now, while an analytics project wants every station, including broken ones.
+
+Bicing's data also contains oddities. Some stations have not reported for hours, some have counts that disagree, and some show available docks while refusing returns. Whether these matter depends on what the consumer is doing.
+
+## Decision
+
+We will return what Bicing reports, tidied into one station model, and leave judgements to clients. There is no stale flag, no "usable station", no correction of counts that disagree, and no `nearby` route.
+
+Restating the data is allowed: renaming fields, parsing the district and using its official name, and grouping vehicle types into mechanical and e-bike.
 
 ## Consequences
 
-- Clients must check `last_reported`, `is_installed`, `is_renting` and `is_returning` themselves. A station can show available docks while refusing returns.
+- One model serves every consumer, and no information is hidden from them.
+- Clients must check `last_reported`, `is_installed`, `is_renting` and `is_returning` themselves.
 - Clients may repeat the same logic. If several settle on the same rule, that is the time to reconsider adding it here.
-- Renaming fields, parsing the district, using its official name and grouping vehicle types into mechanical and e-bike are allowed, because they restate the data without judging it.

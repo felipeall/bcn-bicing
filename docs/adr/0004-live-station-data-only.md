@@ -1,14 +1,23 @@
 # Provide live station data only
 
-This repository provides Bicing's current station data and nothing else. Analytics projects are expected to use it, but their work belongs in their own repositories, so there is no storage, history or analysis here.
+## Status
 
-## Considered options
+Accepted
+
+## Context
+
+Both an app and analytics projects will use this work, which raises the question of how much belongs here. We considered three additions:
 
 - **History:** Open Data BCN already publishes monthly archives with 5-minute snapshots. They lack disabled counts and arrive after each month ends.
 - **Forecasts:** Bicing's app has an undocumented prediction API of unknown accuracy.
 - **Stations missing from the main feed:** finding them takes about 550 requests per scan, and many results are workshops, merged stations or past events.
 
+## Decision
+
+We will provide Bicing's current station data and nothing else. History, analysis and forecasts belong in the projects that need them.
+
 ## Consequences
 
-- The backend needs no database.
-- Anything not captured in the archives, such as past disabled counts, cannot be recovered later.
+- The scope stays small, and the backend needs no database.
+- Analytics projects must collect or import history themselves.
+- Anything the public archives leave out, such as past disabled counts, cannot be recovered later.

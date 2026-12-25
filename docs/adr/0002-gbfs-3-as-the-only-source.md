@@ -1,14 +1,26 @@
 # Use GBFS 3.0 as the only data source
 
-Bicing's data is available through GBFS 2.3, GBFS 3.0 and the undocumented API behind the Smou app. We read GBFS 3.0 only: it is the newest documented standard, and its three booleans matched 2.3's explicit `status` at all 548 stations when we checked.
+## Status
 
-## Considered options
+Accepted
 
-- **GBFS 2.3:** also offers `altitude` and `status`, but both are outside the GBFS standard and the version is older.
-- **Smou's API as a fallback:** it has no per-station report time, which clients need to judge old data (see [ADR 0001](./0001-report-dont-interpret.md)). It probably shares a system with GBFS, so it might fail at the same time.
+## Context
+
+Bicing's live data is available from three places:
+
+- **GBFS 3.0** is the newest version of the open standard for bike-share data.
+- **GBFS 2.3** also offers `altitude` and an explicit `status`, but both are outside the standard and the version is older.
+- **The API behind the Smou app** is undocumented and has no per-station report time, which clients need to judge old data (see [ADR 0001](./0001-report-dont-interpret.md)). It probably shares a system with GBFS, so as a fallback it might fail at the same time.
+
+When we compared the two GBFS versions, the three booleans in 3.0 matched the `status` in 2.3 at all 548 stations.
+
+## Decision
+
+We will read GBFS 3.0 only, with no fallback source.
 
 ## Consequences
 
+- There is one documented format to support.
 - Stations have no altitude, and no way to tell maintenance from other reasons for being out of service.
 - If GBFS is down, we can only serve data we already have.
 - Consumers see our own station model, so changing source later should not affect them unless fields change.

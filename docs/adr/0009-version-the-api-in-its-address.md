@@ -1,9 +1,21 @@
 # Version the API in its address
 
-All routes live under `/api/v1`, as in the FastAPI template. A change that would break clients can then ship under `/api/v2` while `/api/v1` keeps working. We did this before the app started using the API, while moving addresses was still free.
+## Status
+
+Accepted
+
+## Context
+
+The app will depend on the API's addresses and response fields. Without versions, any breaking change would break the app the moment it is released.
+
+The first release had no version in its addresses, but nothing was using it yet, so moving was still free.
+
+## Decision
+
+We will serve all routes under `/api/v1`. A change that would break clients goes under a new version, such as `/api/v2`, while the old one keeps working. Adding a field is not a breaking change.
 
 ## Consequences
 
-- The original `/stations`, `/stations/{id}` and `/health` return 404. There are no redirects, because nothing used them.
-- Adding a field is not a breaking change and needs no new version.
-- The interactive documentation stays at `/docs`.
+- Breaking changes can be released without breaking existing clients.
+- During a transition, two versions must be maintained.
+- The original addresses return 404, with no redirects.
