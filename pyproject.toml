@@ -1,0 +1,22 @@
+[tool.uv.workspace]
+members = ["sdk"]
+
+[dependency-groups]
+dev = ["mypy", "pytest", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["sdk"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["sdk/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+files = ["sdk"]
+strict = true
+plugins = ["pydantic.mypy"]

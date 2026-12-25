@@ -1,0 +1,656 @@
+{
+  "last_updated": "2026-12-25T22:30:04Z",
+  "ttl": 0,
+  "data": {
+    "stations": [
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 46
+          }
+        ],
+        "station_id": "1",
+        "external_id": "fc540556-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "GRAN VIA CORTS CATALANES, 760",
+            "language": "ca"
+          },
+          {
+            "text": "GRAN VIA CORTS CATALANES, 760",
+            "language": "en"
+          },
+          {
+            "text": "GRAN VIA CORTS CATALANES, 760",
+            "language": "fr"
+          },
+          {
+            "text": "GRAN VIA CORTS CATALANES, 760",
+            "language": "nl"
+          },
+          {
+            "text": "GRAN VIA CORTS CATALANES, 760",
+            "language": "es"
+          }
+        ],
+        "lat": 41.3979779,
+        "lon": 2.1801069,
+        "address": "GRAN VIA CORTS CATALANES, 760",
+        "cross_street": "02-Eixample/05-el Fort Pienc",
+        "post_code": "08013",
+        "capacity": 46,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "1",
+            "language": "ca"
+          },
+          {
+            "text": "1",
+            "language": "en"
+          },
+          {
+            "text": "1",
+            "language": "fr"
+          },
+          {
+            "text": "1",
+            "language": "nl"
+          },
+          {
+            "text": "1",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 26
+          }
+        ],
+        "station_id": "55",
+        "external_id": "fc5486f2-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "LA RAMBLA, 56",
+            "language": "ca"
+          },
+          {
+            "text": "LA RAMBLA, 56",
+            "language": "en"
+          },
+          {
+            "text": "LA RAMBLA, 56",
+            "language": "fr"
+          },
+          {
+            "text": "LA RAMBLA, 56",
+            "language": "nl"
+          },
+          {
+            "text": "LA RAMBLA, 56",
+            "language": "es"
+          }
+        ],
+        "lat": 41.380195,
+        "lon": 2.1744801,
+        "address": "LA RAMBLA, 56",
+        "cross_street": "01-CiutatVella/02-el Barri Gòtic",
+        "post_code": "08002",
+        "capacity": 26,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "55",
+            "language": "ca"
+          },
+          {
+            "text": "55",
+            "language": "en"
+          },
+          {
+            "text": "55",
+            "language": "fr"
+          },
+          {
+            "text": "55",
+            "language": "nl"
+          },
+          {
+            "text": "55",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 3
+          }
+        ],
+        "station_id": "56",
+        "external_id": "fc54891c-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "PORTAL DE SANTA MADRONA, 2-4",
+            "language": "ca"
+          },
+          {
+            "text": "PORTAL DE SANTA MADRONA, 2-4",
+            "language": "en"
+          },
+          {
+            "text": "PORTAL DE SANTA MADRONA, 2-4",
+            "language": "fr"
+          },
+          {
+            "text": "PORTAL DE SANTA MADRONA, 2-4",
+            "language": "nl"
+          },
+          {
+            "text": "PORTAL DE SANTA MADRONA, 2-4",
+            "language": "es"
+          }
+        ],
+        "lat": 41.3770715,
+        "lon": 2.1758261,
+        "address": "PORTAL DE SANTA MADRONA, 2-4",
+        "cross_street": "01-CiutatVella/01-el Raval",
+        "post_code": "08001",
+        "capacity": 3,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "56",
+            "language": "ca"
+          },
+          {
+            "text": "56",
+            "language": "en"
+          },
+          {
+            "text": "56",
+            "language": "fr"
+          },
+          {
+            "text": "56",
+            "language": "nl"
+          },
+          {
+            "text": "56",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 20
+          }
+        ],
+        "station_id": "107",
+        "external_id": "fc553279-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+            "language": "ca"
+          },
+          {
+            "text": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+            "language": "en"
+          },
+          {
+            "text": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+            "language": "fr"
+          },
+          {
+            "text": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+            "language": "nl"
+          },
+          {
+            "text": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+            "language": "es"
+          }
+        ],
+        "lat": 41.3982304,
+        "lon": 2.1531031,
+        "address": "TRAV. DE GRÀCIA, 92 / VIA AUGUSTA",
+        "cross_street": "05-Sarrià-StGervasi/26-Sant Gervasi - Galvany",
+        "post_code": "08006",
+        "capacity": 20,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "107",
+            "language": "ca"
+          },
+          {
+            "text": "107",
+            "language": "en"
+          },
+          {
+            "text": "107",
+            "language": "fr"
+          },
+          {
+            "text": "107",
+            "language": "nl"
+          },
+          {
+            "text": "107",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 14
+          }
+        ],
+        "station_id": "246",
+        "external_id": "fc568ab0-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "C/ GARCILASO, 56",
+            "language": "ca"
+          },
+          {
+            "text": "C/ GARCILASO, 56",
+            "language": "en"
+          },
+          {
+            "text": "C/ GARCILASO, 56",
+            "language": "fr"
+          },
+          {
+            "text": "C/ GARCILASO, 56",
+            "language": "nl"
+          },
+          {
+            "text": "C/ GARCILASO, 56",
+            "language": "es"
+          }
+        ],
+        "lat": 41.422868,
+        "lon": 2.187963,
+        "address": "C/ GARCILASO, 56",
+        "cross_street": "09-SantAndreu/61-la Sagrera",
+        "post_code": "08027",
+        "capacity": 14,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "246",
+            "language": "ca"
+          },
+          {
+            "text": "246",
+            "language": "en"
+          },
+          {
+            "text": "246",
+            "language": "fr"
+          },
+          {
+            "text": "246",
+            "language": "nl"
+          },
+          {
+            "text": "246",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 40
+          }
+        ],
+        "station_id": "537",
+        "external_id": "fc598c2b-eb2f-11ef-896d-0a9e2ea61361",
+        "name": [
+          {
+            "text": "AV. ESTADI, 12",
+            "language": "ca"
+          },
+          {
+            "text": "AV. ESTADI, 12",
+            "language": "en"
+          },
+          {
+            "text": "AV. ESTADI, 12",
+            "language": "fr"
+          },
+          {
+            "text": "AV. ESTADI, 12",
+            "language": "nl"
+          },
+          {
+            "text": "AV. ESTADI, 12",
+            "language": "es"
+          }
+        ],
+        "lat": 41.3653602,
+        "lon": 2.1476099,
+        "address": "AV. ESTADI, 12",
+        "cross_street": "03-Sants-Montjuïc/11-el Poble-sec",
+        "post_code": "08038",
+        "capacity": 40,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "523",
+            "language": "ca"
+          },
+          {
+            "text": "523",
+            "language": "en"
+          },
+          {
+            "text": "523",
+            "language": "fr"
+          },
+          {
+            "text": "523",
+            "language": "nl"
+          },
+          {
+            "text": "523",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 23
+          }
+        ],
+        "station_id": "548",
+        "external_id": "c22b8717-f28d-11f0-9a33-06d11bd6b421",
+        "name": [
+          {
+            "text": "C/ CASANOVA, 198",
+            "language": "ca"
+          },
+          {
+            "text": "C/ CASANOVA, 198",
+            "language": "en"
+          },
+          {
+            "text": "C/ CASANOVA, 198",
+            "language": "fr"
+          },
+          {
+            "text": "C/ CASANOVA, 198",
+            "language": "nl"
+          },
+          {
+            "text": "C/ CASANOVA, 198",
+            "language": "es"
+          }
+        ],
+        "lat": 41.39182390233983,
+        "lon": 2.1505745257919973,
+        "address": "C/ CASANOVA, 198",
+        "cross_street": "02-Eixample/08-l'Antiga Esquerra de l'Eixample",
+        "capacity": 23,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "548",
+            "language": "ca"
+          },
+          {
+            "text": "548",
+            "language": "en"
+          },
+          {
+            "text": "548",
+            "language": "fr"
+          },
+          {
+            "text": "548",
+            "language": "nl"
+          },
+          {
+            "text": "548",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      },
+      {
+        "vehicle_types_capacity": [],
+        "vehicle_docks_capacity": [
+          {
+            "vehicle_type_ids": [
+              "ASTRO",
+              "BOOST",
+              "CHLOE",
+              "COSMO",
+              "EFIT",
+              "FIT",
+              "ICONIC",
+              "METRO_BASE",
+              "METRO_CONNECTED",
+              "TRAILER"
+            ],
+            "count": 24
+          }
+        ],
+        "station_id": "572",
+        "external_id": "c22d823d-f28d-11f0-9a33-06d11bd6b421",
+        "name": [
+          {
+            "text": "AV. CAN MARCET, 3",
+            "language": "ca"
+          },
+          {
+            "text": "AV. CAN MARCET, 3",
+            "language": "en"
+          },
+          {
+            "text": "AV. CAN MARCET, 3",
+            "language": "fr"
+          },
+          {
+            "text": "AV. CAN MARCET, 3",
+            "language": "nl"
+          },
+          {
+            "text": "AV. CAN MARCET, 3",
+            "language": "es"
+          }
+        ],
+        "lat": 41.434180992912715,
+        "lon": 2.1518784156327353,
+        "address": "AV. CAN MARCET, 3",
+        "cross_street": "07-Horta-Guinardó/41-la Vall d'Hebron",
+        "post_code": "08035",
+        "capacity": 24,
+        "is_charging_station": true,
+        "rental_methods": [
+          "key",
+          "transitcard",
+          "creditcard",
+          "phone"
+        ],
+        "is_virtual_station": false,
+        "short_name": [
+          {
+            "text": "572",
+            "language": "ca"
+          },
+          {
+            "text": "572",
+            "language": "en"
+          },
+          {
+            "text": "572",
+            "language": "fr"
+          },
+          {
+            "text": "572",
+            "language": "nl"
+          },
+          {
+            "text": "572",
+            "language": "es"
+          }
+        ],
+        "rental_uris": {}
+      }
+    ]
+  },
+  "version": "3.0"
+}
