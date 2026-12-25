@@ -5,6 +5,7 @@ Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn
 ## Workflow
 
 1. **Docs first.** Before writing code, update the document that describes it, mark undecided details **(proposed)**, list them under "To confirm" in `docs/PLAN.md`, and get the user's approval.
+   **Record every decision** as an ADR in `docs/adr/`, in the same commit as the change, including decisions the user makes in conversation. `docs/adr/README.md` says what counts.
 2. **Code**, with tests that run on saved responses, never the network.
 3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
 4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.
@@ -38,4 +39,4 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
 - `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.
-- `docs/adr/`: before reversing a decision or adding a data source, poller, or derived field. Record a new ADR when a decision is hard to reverse, surprising and a real trade-off.
+- `docs/adr/README.md`: the list of decisions. Read it before reversing one or proposing something that may already be settled.

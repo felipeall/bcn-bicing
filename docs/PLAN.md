@@ -24,14 +24,7 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 
 ## Decisions
 
-- **Report, don't interpret.** See [ADR 0001](./adr/0001-report-dont-interpret.md).
-- **GBFS 3.0 is the only source.** See [ADR 0002](./adr/0002-gbfs-3-as-the-only-source.md).
-- **The station ID is the only identity.** The city station number is an attribute and never works as an ID in routes.
-- **All listed stations are returned**, including uninstalled ones.
-- **GBFS details stay inside one SDK module**, so a change of version does not reach consumers.
-- **The backend calls Bicing only on request, behind a cache.** There is no poller. See [ADR 0003](./adr/0003-fetch-on-request-behind-a-cache.md).
-- **Python only**, in one `uv` workspace. The SDK never depends on the backend.
-- **The SDK is installed from a Git tag**, not PyPI, for now.
+Each decision, with its reasons, is in the [architecture decision records](./adr/README.md).
 
 ## Build order
 
