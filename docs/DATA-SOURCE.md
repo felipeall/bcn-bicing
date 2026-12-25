@@ -91,7 +91,7 @@ From `station_status`.
 
 ## Bike types
 
-Only vehicles whose `form_factor` is `bicycle` are grouped, using `propulsion_type`:
+The station status counts bikes by `vehicle_type_id`, and `vehicle_types` describes each one. Only types whose `form_factor` is `bicycle` are grouped, using `propulsion_type`:
 
 | `propulsion_type` | Group | Types in use |
 |---|---|---|
