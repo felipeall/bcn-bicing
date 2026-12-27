@@ -52,9 +52,10 @@ def create_app(settings: Settings) -> FastAPI:
     app.middleware("http")(add_headers)
     app.exception_handler(BicingError)(bicing_failed)
     app.exception_handler(UpstreamError)(upstream_failed)
-    app.include_router(api_router, prefix=settings.API_V1_STR)
+    # /docs lists routes in this order.
     if settings.has_account_routes:
         app.include_router(account_router, prefix=settings.API_V1_STR)
+    app.include_router(api_router, prefix=settings.API_V1_STR)
     app.get("/", include_in_schema=False)(redirect_to_docs)
     return app
 

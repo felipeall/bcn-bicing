@@ -114,6 +114,10 @@ def test_docs_ask_for_an_email_and_password(account: TestClient) -> None:
     assert api["paths"][URL]["get"]["security"] == [{"SMOU": []}]
 
 
+def test_docs_list_the_account_first(account: TestClient) -> None:
+    assert next(iter(account.get("/api/v1/openapi.json").json()["paths"])) == URL
+
+
 def test_off_by_default() -> None:
     client = TestClient(create_app(Settings(_env_file=None, BICING_API_KEY="")))
     assert client.get(URL, headers=LOGIN).status_code == 404
