@@ -6,13 +6,13 @@ Accepted
 
 ## Context
 
-The backend needs recent data without putting unnecessary load on Bicing. Most stations report every one to three minutes, so data that is a few seconds old is good enough.
+The API needs recent station data without putting unnecessary load on Bicing. Most stations report every one to three minutes, so data that is a few seconds old is good enough.
 
 Polling in the background would give steady response times and always leave recent data to serve if Bicing fails. However, it needs a process that never stops, and it calls Bicing even when nobody is using the service. A shared cache such as Redis would keep one copy for all instances, but adds a service to run for little gain at this scale.
 
 ## Decision
 
-We will call Bicing only when a request arrives and the cached data has expired. If Bicing fails, we will serve the last good data for a limited time.
+We call Bicing only when a request arrives and the cached data has expired. If Bicing fails, we serve the last good data for a limited time.
 
 ## Consequences
 

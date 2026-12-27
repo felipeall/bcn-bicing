@@ -12,7 +12,7 @@ How fresh the data must be, and what to do when Bicing fails, also differs. A sc
 
 ## Decision
 
-We will offer a sync client and an async client with the same methods. Neither polls, caches or retries: each call fetches from Bicing and returns, or raises an error. Each feed can also be fetched separately.
+We offer a sync client and an async client with the same methods. Neither polls, caches or retries: each call fetches from Bicing and returns, or raises an error. Each feed can also be fetched separately.
 
 ## Consequences
 

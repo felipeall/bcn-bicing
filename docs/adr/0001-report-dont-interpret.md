@@ -2,22 +2,22 @@
 
 ## Status
 
-Accepted. The part about a `nearby` route is superseded by [ADR 0011](./0011-offer-the-nearest-stations.md).
+Accepted
 
 ## Context
 
-The SDK and backend serve consumers with different needs. An app wants stations that are usable now, while an analytics project wants every station, including broken ones.
+The SDK and API serve clients with different needs. An app wants stations that are usable now, while an analytics project wants every station, including broken ones.
 
-Bicing's data also contains oddities. Some stations have not reported for hours, some have counts that disagree, and some show available docks while refusing returns. Whether these matter depends on what the consumer is doing.
+Bicing's data also contains oddities. Some stations have not reported for hours, some have counts that disagree, and some show available docks while refusing returns. Whether these matter depends on what the client is doing.
 
 ## Decision
 
-We will return what Bicing reports, tidied into one station model, and leave judgements to clients. There is no stale flag, no "usable station", no correction of counts that disagree, and no `nearby` route.
+We return what Bicing reports, tidied into one station model, and leave judgements to clients. There is no stale flag, no "usable station" and no correction of counts that disagree.
 
-Restating the data is allowed: renaming fields, parsing the district and using its official name, and grouping vehicle types into mechanical and e-bike.
+Restating facts is allowed: renaming fields, using a district's official name, grouping vehicle types into mechanical and e-bike, measuring the distance to a station, or selecting stations that Bicing reports as in service.
 
 ## Consequences
 
-- One model serves every consumer, and no information is hidden from them.
+- One model serves every client, and no information is hidden from them.
 - Clients must check `last_reported`, `is_installed`, `is_renting` and `is_returning` themselves.
-- Clients may repeat the same logic. If several settle on the same rule, that is the time to reconsider adding it here.
+- Clients may repeat the same logic.

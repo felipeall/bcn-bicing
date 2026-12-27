@@ -2,12 +2,12 @@
 
 Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
-The API also has account routes, which sign in to SMOU. They exist only when `BICING_API_KEY` is set, and then any SMOU account may use them. The code is public, so secrets live only in the git-ignored `.env` or the host's settings, never in a commit. See [ADR 0012](./docs/adr/0012-add-account-routes.md).
+The API also has account routes, which sign in to SMOU. They exist only when `BICING_API_KEY` is set, and then any SMOU account may use them. The code is public, so secrets live only in the git-ignored `.env` or the host's settings, never in a commit. See [ADR 0012](./docs/adr/0012-offer-account-routes.md).
 
 ## Workflow
 
 1. **Docs first.** Before writing code, update the document that describes it, mark undecided details **(proposed)**, list them under "To confirm" in `docs/PLAN.md`, and get the user's approval.
-   **Record every technical or business decision** as an ADR in `docs/adr/`, in the same commit as the change, including decisions the user makes in conversation. Development process, deployment and code details are not ADRs; `docs/adr/README.md` has the template and what counts.
+   **Record every technical or business decision** as an ADR in `docs/adr/`, in the same commit as the change, including decisions the user makes in conversation. Development process, deployment and code details are not ADRs; `docs/adr/README.md` has the template and what counts. When a decision changes, rewrite the ADRs it affects instead of superseding them.
 2. **Code**, with tests that run on saved responses, never the network.
 3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
 4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.

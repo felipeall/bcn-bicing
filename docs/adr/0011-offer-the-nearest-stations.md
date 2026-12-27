@@ -2,17 +2,17 @@
 
 ## Status
 
-Accepted. Replaces the parts of [ADR 0001](./0001-report-dont-interpret.md) and [ADR 0008](./0008-open-read-only-api.md) that rule out searching for stations by distance.
+Accepted
 
 ## Context
 
-Finding the closest stations is the most common thing an app does with this data. We left it to clients, because the full list is small and a search seemed to need a definition of a "usable" station.
+Finding the closest stations is the most common thing an app does with this data. Clients could do it themselves, because the full list is small, but each would repeat the same work.
 
-It does not need one. Distance is a fact, like the station's location, so stations can be ordered by distance without judging them. Whether a station is in service is also a fact, because Bicing reports whether it is installed, renting and accepting returns. Deciding that a station is too empty, or its data too old, would still be a judgement.
+A search does not need a definition of a "usable" station, which would be a judgement ([ADR 0001](./0001-report-dont-interpret.md)). Distance is a fact, like the station's location. Whether a station is in service is also a fact, because Bicing reports whether it is installed, renting and accepting returns. Deciding that a station is too empty, or its data too old, would be a judgement.
 
 ## Decision
 
-We will offer a route that returns the stations closest to a location, in a straight line, with their distance. It includes every listed station by default, and clients can ask for only those in service.
+We offer a route that returns the stations closest to a location, in a straight line, with their distance. It includes every listed station by default, and clients can ask for only those in service.
 
 ## Consequences
 
