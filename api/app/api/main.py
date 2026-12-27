@@ -7,5 +7,5 @@ api_router.include_router(stations.router)
 api_router.include_router(health.router)
 
 # Only on servers where BICING_API_KEY is set.
-account_router = APIRouter()
-account_router.include_router(me.router)
+private_router = APIRouter()
+private_router.include_router(me.router)

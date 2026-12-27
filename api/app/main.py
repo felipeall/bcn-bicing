@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.account import AccessTokens
-from app.api.main import account_router, api_router
+from app.api.main import api_router, private_router
 from app.core.config import Settings
 from app.core.config import settings as default_settings
 from app.core.http import NOT_CACHED, add_headers
@@ -53,8 +53,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.exception_handler(BicingError)(bicing_failed)
     app.exception_handler(UpstreamError)(upstream_failed)
     # /docs lists routes in this order.
-    if settings.has_account_routes:
-        app.include_router(account_router, prefix=settings.API_V1_STR)
+    if settings.has_private_routes:
+        app.include_router(private_router, prefix=settings.API_V1_STR)
     app.include_router(api_router, prefix=settings.API_V1_STR)
     app.get("/", include_in_schema=False)(redirect_to_docs)
     return app

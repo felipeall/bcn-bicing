@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # How long to wait after a failed request before trying Bicing again.
     RETRY_AFTER: timedelta = timedelta(seconds=10)
 
-    # The official app's key for Bicing's account API. The account routes exist only when it is set.
+    # The official app's key for Bicing's account API. The private routes exist only when it is set.
     BICING_API_KEY: SecretStr = SecretStr("")
     # How long to reuse a sign-in at SMOU, if its token lasts that long.
     REUSE_SIGN_IN_FOR: timedelta = timedelta(hours=1)
@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     BICING_URL: str = "https://barcelona.publicbikesystem.net/customer/v3"
 
     @property
-    def has_account_routes(self) -> bool:
+    def has_private_routes(self) -> bool:
         return bool(self.BICING_API_KEY.get_secret_value())
 
 

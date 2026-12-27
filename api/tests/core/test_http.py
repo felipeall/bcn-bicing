@@ -1,7 +1,13 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
+from app.core.http import PRIVATE_PATHS
+from app.main import create_app
 from tests.conftest import Bicing
+
+PUBLIC = Settings(_env_file=None, BICING_API_KEY="")
+PRIVATE = Settings(_env_file=None, BICING_API_KEY="api-key")
 
 
 @pytest.mark.parametrize("headers", [{}, {"Origin": "https://example.com"}])
@@ -33,3 +39,11 @@ def test_preflight_allows_any_header(client: TestClient) -> None:
     assert response.status_code == 204
     assert response.headers["access-control-allow-origin"] == "*"
     assert response.headers["access-control-allow-headers"] == "*"
+
+
+def test_every_private_route_has_a_private_path() -> None:
+    private = set(create_app(PRIVATE).openapi()["paths"]) - set(
+        create_app(PUBLIC).openapi()["paths"]
+    )
+    assert private
+    assert all(f"{path}/".startswith(tuple(f"{p}/" for p in PRIVATE_PATHS)) for path in private)
