@@ -43,7 +43,7 @@ async def redirect_to_docs() -> RedirectResponse:
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(
         title=settings.PROJECT_NAME,
-        description="Unofficial live station data for Barcelona Bicing.",
+        description="API for Barcelona Bicing. Not affiliated with Bicing or SMOU.",
         openapi_url=f"{settings.API_V1_STR}/openapi.json",
         lifespan=lifespan,
     )
