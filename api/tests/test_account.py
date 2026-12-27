@@ -61,8 +61,8 @@ def test_other_failures_with_a_kept_token_are_not_repeated(
     assert paths(fake) == ["profile"]
 
 
-@pytest.mark.parametrize(("lifetime", "kept_for"), [(86399, 3600), (600, 540)])
-def test_keeps_a_token_for_an_hour_or_until_it_expires(lifetime: int, kept_for: int) -> None:
+@pytest.mark.parametrize(("lifetime", "kept_for"), [(86399, 86339), (600, 540)])
+def test_keeps_a_token_until_a_minute_before_it_expires(lifetime: int, kept_for: int) -> None:
     now = START
     tokens = AccessTokens(now=lambda: now)
     tokens.keep(*LOGIN, "access-1", timedelta(seconds=lifetime))

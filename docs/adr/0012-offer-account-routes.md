@@ -19,7 +19,7 @@ Offering this raises four questions:
 
 The API has account routes, for any SMOU account, beside the open station routes ([ADR 0008](./0008-open-station-data.md)). They are off by default: a server without Bicing's API key offers station data only.
 
-Clients send the SMOU email and password with every account request. The server signs in as SMOU's website and reuses that sign-in for up to an hour. It keeps sign-ins only in memory, and never keeps the password.
+Clients send the SMOU email and password with every account request. The server signs in as SMOU's website and reuses that sign-in until SMOU says it expires. It keeps sign-ins only in memory, and never keeps the password.
 
 Account responses are private: they are never cached, and other websites cannot read them. The SDK does not include SMOU or accounts.
 
@@ -29,7 +29,7 @@ Account responses are private: they are never cached, and other websites cannot 
 - Clients need only an email and password, with no tokens to store or renew.
 - Apps must store the password, and it passes through the same server as public traffic.
 - Anyone can use a server with these routes to try passwords at SMOU. That could lock accounts or get the server blocked, so a public server needs rate limiting first.
-- After a password change, the old password can keep working for up to an hour.
+- After a password change, the old password can keep working until that sign-in expires.
 - We never sign out at SMOU, so its sessions stay open until they expire.
 - Bicing may refuse the website's sign-in for reservations. Offering them would then need the iPhone app's.
 - SMOU's sign-in and Bicing's account API are undocumented. Using them may break their terms, and they can change or block us without notice.

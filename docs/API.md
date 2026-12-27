@@ -95,7 +95,7 @@ For a person's own SMOU account. They exist only when `BICING_API_KEY` is set; o
 | `GET /api/v1/me` | Whether the account may reserve and rent |
 
 - **Email and password:** every request sends the SMOU email and password with HTTP Basic authentication, in UTF-8. Any SMOU account works.
-- **Sign-ins are reused:** the backend signs in to SMOU, as its website, and keeps the token in memory for up to 1 hour. Requests with the same email and password reuse it. If Bicing refuses a kept token, the backend signs in again once.
+- **Sign-ins are reused:** the backend signs in to SMOU, as its website, and keeps the token in memory until a minute before it expires, using the `expires_in` in SMOU's answer. Requests with the same email and password reuse it. If Bicing refuses a kept token, the backend signs in again once.
 - **Nothing is written to disk**, and the password is not kept, only a keyed hash of it. Each instance has its own memory, so a new one signs in again.
 - **The key:** Bicing refuses account requests without the official app's API key, even with a valid sign-in.
 - **Never cached:** every response has `Cache-Control: no-store`.
@@ -105,7 +105,7 @@ For a person's own SMOU account. They exist only when `BICING_API_KEY` is set; o
 
 | Status | When |
 |---|---|
-| 401 | The email and password are missing, or SMOU refused them. After a password change, the old one can keep working for up to 1 hour |
+| 401 | The email and password are missing, or SMOU refused them. After a password change, the old one can keep working until SMOU's token expires |
 | 429 | SMOU or Bicing is limiting requests |
 | 502, 504 | SMOU or Bicing failed, or did not answer in time |
 

@@ -4,7 +4,6 @@ from hashlib import sha256
 from hmac import digest
 from secrets import token_bytes
 
-from app.core.config import settings
 from app.upstream import Upstream, UpstreamError
 
 
@@ -32,9 +31,9 @@ class AccessTokens:
         now = self._now()
         self._tokens = {key: kept for key, kept in self._tokens.items() if now < kept[1]}
         # Stops a little early, so a token does not expire on its way to Bicing.
-        lifetime = min(lifetime - timedelta(minutes=1), settings.REUSE_SIGN_IN_FOR)
-        if lifetime > timedelta(0):
-            self._tokens[self._key(email, password)] = (token, now + lifetime)
+        expires_at = now + lifetime - timedelta(minutes=1)
+        if now < expires_at:
+            self._tokens[self._key(email, password)] = (token, expires_at)
 
     def forget(self, email: str, password: str) -> None:
         self._tokens.pop(self._key(email, password), None)

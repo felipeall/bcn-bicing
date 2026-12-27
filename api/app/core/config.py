@@ -21,8 +21,6 @@ class Settings(BaseSettings):
 
     # The official app's key for Bicing's account API. The private routes exist only when it is set.
     BICING_API_KEY: SecretStr = SecretStr("")
-    # How long to reuse a sign-in at SMOU, if its token lasts that long.
-    REUSE_SIGN_IN_FOR: timedelta = timedelta(hours=1)
     DEVICE: str = "i-iPhone14,5"
     SMOU_URL: str = "https://api.bsmsa.eu/ext/srvl/bsm/maas/app/v5"
     BICING_URL: str = "https://barcelona.publicbikesystem.net/customer/v3"
