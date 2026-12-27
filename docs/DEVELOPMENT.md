@@ -27,6 +27,16 @@ uv run uvicorn app.main:app --reload
 
 This calls the live Bicing feeds. Interactive documentation is at http://127.0.0.1:8000/docs.
 
+### Account routes
+
+They are off until you set them up:
+
+1. Copy `.env.example` to `.env` in the repository root, and set `BICING_API_KEY`.
+2. Start the API and open `/docs`.
+3. Click **Authorize** and enter your SMOU email and password. `GET /api/v1/me` now works.
+
+Swagger's example `curl` command contains your password in a form that is easy to decode, so do not share your screen.
+
 ## Layout
 
 ```
@@ -43,8 +53,10 @@ sdk/                        SDK, installs as bcn-bicing
 api/                        Backend, installs as bcn-bicing-api
 ├── app/
 │   ├── main.py             Creates the app; Vercel starts here
+│   ├── account.py          Signs in to SMOU, and reuses the sign-in
 │   ├── stations.py         Joins the cached feeds into one snapshot
 │   ├── nearest.py          Finds the stations closest to a location
+│   ├── upstream.py         The only module that talks to SMOU and Bicing's account API
 │   ├── models.py           Response bodies
 │   ├── api/
 │   │   ├── main.py         Collects the routers

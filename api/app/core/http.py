@@ -9,6 +9,7 @@ from app.core.config import settings
 
 NOT_CACHED = {"Cache-Control": "no-store"}
 ANY_ORIGIN = {"Access-Control-Allow-Origin": "*"}
+ACCOUNT_PATH = f"{settings.API_V1_STR}/me"
 PREFLIGHT = {"Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "*"}
 
 
@@ -20,14 +21,22 @@ def cacheable(age: timedelta) -> dict[str, str]:
     return {"Cache-Control": f"public, max-age=0, s-maxage={fresh}, stale-if-error={old}"}
 
 
-async def allow_any_origin(
+def is_account_path(request: Request) -> bool:
+    return f"{request.url.path}/".startswith(f"{ACCOUNT_PATH}/")
+
+
+async def add_headers(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
-    """Middleware that lets any website call the API.
+    """Middleware that lets any website call the API, except the account routes.
 
     Starlette's CORSMiddleware adds "Vary: Origin", which would make the CDN keep a separate
     copy for every website. Our responses are the same for all of them.
     """
+    if is_account_path(request):
+        response = await call_next(request)
+        response.headers.update(NOT_CACHED)
+        return response
     is_preflight = "access-control-request-method" in request.headers
     if request.method == "OPTIONS" and is_preflight:
         return Response(status_code=204, headers=ANY_ORIGIN | PREFLIGHT)

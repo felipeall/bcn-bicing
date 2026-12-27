@@ -2,6 +2,8 @@
 
 Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
+The API also has account routes, which sign in to SMOU. They exist only when `BICING_API_KEY` is set, and then any SMOU account may use them. The code is public, so secrets live only in the git-ignored `.env` or the host's settings, never in a commit. See [ADR 0012](./docs/adr/0012-add-account-routes.md).
+
 ## Workflow
 
 1. **Docs first.** Before writing code, update the document that describes it, mark undecided details **(proposed)**, list them under "To confirm" in `docs/PLAN.md`, and get the user's approval.
@@ -39,9 +41,10 @@ A released version never changes: fix a bad release with a new one. The API is v
 ## Rules
 
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
+- **SMOU stays in `api/app/upstream.py`**, out of the SDK. It never retries; only `account.py` may repeat a request, after a refused token. Account responses are never cached.
 - **GBFS stays in `_gbfs.py`.** Every other module works with our own models.
 - **The dependency goes one way:** the backend depends on the SDK.
-- **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
+- **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, users, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
 - **Use the glossary's terms** in code, docs and API fields.
 
 ## Where to look

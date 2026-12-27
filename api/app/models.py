@@ -36,5 +36,13 @@ class Health(BaseModel):
     status: str
 
 
+class Me(BaseModel):
+    """What Bicing says the account may do. Null when Bicing does not say."""
+
+    can_reserve: bool | None
+    can_rent: bool | None
+    can_rent_electrical: bool | None
+
+
 class Message(BaseModel):
     detail: str

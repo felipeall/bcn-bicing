@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. The part about searching by distance is superseded by [ADR 0011](./0011-offer-the-nearest-stations.md).
+Accepted. The part about searching by distance is superseded by [ADR 0011](./0011-offer-the-nearest-stations.md). Account routes are an exception, added by [ADR 0012](./0012-add-account-routes.md).
 
 ## Context
 

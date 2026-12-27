@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Unofficial HTTP API for Barcelona Bicing station data"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["bcn-bicing", "fastapi>=0.115", "pydantic-settings>=2.2.1"]
+dependencies = [
+    "bcn-bicing",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "pydantic-settings>=2.2.1",
+]
 
 [tool.uv.sources]
 bcn-bicing = { workspace = true }

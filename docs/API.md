@@ -2,7 +2,7 @@
 
 **State:** live at https://bcn-bicing-api.vercel.app.
 
-Built with FastAPI. Public, with no API keys.
+Built with FastAPI. The station routes are public, with no API keys. A server can also offer [account routes](#account-routes); they are off by default.
 
 ## Routes
 
@@ -86,6 +86,29 @@ Two times matter:
 | 422 | A parameter is missing or invalid | FastAPI's list of what is wrong, under `detail` |
 | 503 | Bicing is failing and we have no data less than 1 hour old | `{ "detail": "Bicing data is unavailable" }` |
 
+## Account routes
+
+For a person's own SMOU account. They exist only when `BICING_API_KEY` is set; otherwise they return 404 and are missing from `/docs`.
+
+| Route | Purpose |
+|---|---|
+| `GET /api/v1/me` | Whether the account may reserve and rent |
+
+- **Email and password:** every request sends the SMOU email and password with HTTP Basic authentication, in UTF-8. Any SMOU account works.
+- **Sign-ins are reused:** the backend signs in to SMOU, as its website, and keeps the token in memory for up to 1 hour. Requests with the same email and password reuse it. If Bicing refuses a kept token, the backend signs in again once.
+- **Nothing is written to disk**, and the password is not kept, only a keyed hash of it. Each instance has its own memory, so a new one signs in again.
+- **The key:** Bicing refuses account requests without the official app's API key, even with a valid sign-in.
+- **Never cached:** every response has `Cache-Control: no-store`.
+- **No CORS headers:** other websites cannot read the responses.
+- **No automatic retries**, except after a refused token, when nothing was carried out: a future reservation can never be made twice.
+- **Before turning them on in production,** add rate limiting.
+
+| Status | When |
+|---|---|
+| 401 | The email and password are missing, or SMOU refused them. After a password change, the old one can keep working for up to 1 hour |
+| 429 | SMOU or Bicing is limiting requests |
+| 502, 504 | SMOU or Bicing failed, or did not answer in time |
+
 ## Caching
 
 The backend calls Bicing only when a request arrives and the cache has expired.
@@ -109,7 +132,7 @@ The backend calls Bicing only when a request arrives and the cache has expired.
 
 ## CORS
 
-Any website may call the API. Every response carries `Access-Control-Allow-Origin: *`, whether or not the request has an `Origin` header, and none carries `Vary: Origin`. The CDN can then share one copy between all websites. Starlette's `CORSMiddleware` does neither, so we set the headers ourselves.
+Any website may call the station and health routes. Every response from them carries `Access-Control-Allow-Origin: *`, whether or not the request has an `Origin` header, and none carries `Vary: Origin`. The CDN can then share one copy between all websites. Starlette's `CORSMiddleware` does neither, so we set the headers ourselves.
 
 ## Hosting
 

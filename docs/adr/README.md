@@ -15,6 +15,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0009](./0009-version-the-api-in-its-address.md) | Version the API in its address |
 | [0010](./0010-open-source-the-project-and-publish-the-sdk.md) | Open-source the project and publish the SDK to PyPI |
 | [0011](./0011-offer-the-nearest-stations.md) | Offer the nearest stations to a location |
+| [0012](./0012-add-account-routes.md) | Add account routes to the API |
 
 ## When to write one
 

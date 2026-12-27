@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The limit to station data is superseded for the API by [ADR 0012](./0012-add-account-routes.md).
 
 ## Context
 

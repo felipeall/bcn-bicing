@@ -54,6 +54,8 @@ uv run pytest
 
 The SDK is in [`sdk/`](./sdk) and the API in [`api/`](./api). See the [development guide](./docs/DEVELOPMENT.md).
 
+The API can also sign in to SMOU accounts. These account routes are off by default, need an API key to run, and use undocumented endpoints that may break SMOU's terms. See [Account routes](./docs/API.md#account-routes).
+
 ## Licence
 
 [MIT](./LICENSE). This is an independent project, not affiliated with Bicing, its operators or Barcelona City Council.
