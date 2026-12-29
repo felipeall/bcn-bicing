@@ -2,16 +2,16 @@
 
 from pydantic import AliasChoices, AwareDatetime, Field
 
-from ..._model import CamelModel
+from ..._model import AppModel
 
 
-class PolicyType(CamelModel):
+class PolicyType(AppModel):
     privacy_policy_type: int
     description: str | None = None
     level: int | None = None
 
 
-class PrivacyPolicy(CamelModel):
+class PrivacyPolicy(AppModel):
     privacy_policies_id: int
     version: int | None = None
     active: bool | None = None
@@ -24,7 +24,7 @@ class PrivacyPolicy(CamelModel):
     accepted: bool | None = None
 
 
-class ServiceCondition(CamelModel):
+class ServiceCondition(AppModel):
     """``accepted`` is only set in answers about an account."""
 
     service_condition_id: int
@@ -41,7 +41,7 @@ class ServiceCondition(CamelModel):
     accepted: bool | None = None
 
 
-class Consent(CamelModel):
+class Consent(AppModel):
     consent_id: int
     internal_name: str | None = None
     visible: bool | None = None
@@ -55,7 +55,7 @@ class Consent(CamelModel):
     url: str | None = None
 
 
-class Legal(CamelModel):
+class Legal(AppModel):
     """What an account has accepted."""
 
     privacy_policies: list[PrivacyPolicy] = []

@@ -40,7 +40,7 @@ class _RefreshGrant(BaseModel):
 class _Token(BaseModel):
     access_token: Secret
     refresh_token: Secret | None = None
-    expires_in: int
+    expires_in: int = Field(ge=0, le=10 * 365 * 24 * 3600)
     user_id: int = Field(validation_alias="userId")
 
 

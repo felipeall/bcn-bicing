@@ -4,16 +4,16 @@ from typing import Any
 
 from pydantic import AliasChoices, Field
 
-from ..._model import CamelModel
+from ..._model import AppModel
 
 
-class Translations(CamelModel):
+class Translations(AppModel):
     es: str | None = None
     ca: str | None = Field(default=None, validation_alias=AliasChoices("ca", "cat"))
     en: str | None = None
 
 
-class Setting(CamelModel):
+class Setting(AppModel):
     """One of SMOU's settings. ``value`` is always text: ``value_type`` says how to read it."""
 
     configuration_id: str
@@ -24,12 +24,12 @@ class Setting(CamelModel):
     family: str | None = None
 
 
-class AppSettings(CamelModel):
+class AppSettings(AppModel):
     ads: list[Any] = []
     system_configs: list[Setting]
 
 
-class City(CamelModel):
+class City(AppModel):
     juridic_id: int
     name: str
     nif: str | None = None
@@ -37,12 +37,12 @@ class City(CamelModel):
     is_visible: bool | None = None
 
 
-class Country(CamelModel):
+class Country(AppModel):
     iso: str
     country: str
 
 
-class Service(CamelModel):
+class Service(AppModel):
     service_id: int
     name: str
     description: str | None = None
@@ -54,14 +54,14 @@ class Service(CamelModel):
     activation_date: Any = None
 
 
-class ZoneType(CamelModel):
+class ZoneType(AppModel):
     zone_type_id: int
     name: str
     rgb: str | None = None
     description: Translations | None = None
 
 
-class ElectricGroup(CamelModel):
+class ElectricGroup(AppModel):
     grouping_id: int
     grouping_name: Translations | None = None
     description: str | None = None
@@ -71,11 +71,11 @@ class ElectricGroup(CamelModel):
     charge_in_map: bool | None = None
 
 
-class CardStatus(CamelModel):
+class CardStatus(AppModel):
     status_id: int
     description: str | None = None
 
 
-class TicketType(CamelModel):
+class TicketType(AppModel):
     ticket_type_id: int
     description: str | None = None

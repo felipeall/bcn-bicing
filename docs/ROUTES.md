@@ -95,7 +95,7 @@ The rule behind it: Bicing's **account** routes need both, SMOU's **account** ro
 | `smou /v5/users/{userId}/services` | Services in use | `smou.active_services` | Yes |
 | `smou /v5/users/{userId}/paymentStatus` | Unpaid amounts | `smou.payment_status` | Yes |
 | `smou /v5/users/{userId}/legal` | Accepted terms and consents | `smou.legal` | Yes |
-| `smou /v5/users/{userId}/legal/bsm` | The same | `smou.bicing_legal` | Yes |
+| `smou /v5/users/{userId}/legal/bsm` | The same | `smou.bsm_legal` | Yes |
 | `smou /v5/users/{userId}/serviceConditions/service/{id}` | Terms of one service | `smou.accepted_condition` | Yes |
 | `smou /v5/services/all/status` | What is in use now | `smou.services_status` | Yes |
 | `smou /v5/services/{agilPark,apparkb,endolla}/status` | The same, for one service | `smou.service_status` | Yes |

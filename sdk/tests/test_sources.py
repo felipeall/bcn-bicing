@@ -129,6 +129,7 @@ PUBLIC: list[Route] = [
 ]
 # Null or missing in every saved answer, or only set for an account.
 UNSEEN = {
+    "vehicle_types_capacity",
     "traffic",
     "pr_dock_start",
     "pr_dock_end",

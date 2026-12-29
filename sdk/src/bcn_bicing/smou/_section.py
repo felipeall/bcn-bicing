@@ -254,7 +254,7 @@ class Smou(Section):
         session = self._http.credentials.signed_in()
         return self._http.send(legal.legal(session))
 
-    def bicing_legal(self) -> Legal:
+    def bsm_legal(self) -> Legal:
         """Return the same as ``legal``, from SMOU's route for its operator, BSM.
 
         **Needs:** sign-in.

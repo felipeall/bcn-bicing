@@ -1,5 +1,7 @@
 """What GBFS 3.0 returns, in its own shape. Text comes in every language at once."""
 
+from typing import Any
+
 from pydantic import AwareDatetime, Field
 
 from ..._model import SourceModel
@@ -26,6 +28,8 @@ class StationInformation(SourceModel):
     is_virtual_station: bool | None = None
     rental_methods: list[str] = []
     rental_uris: dict[str, str] = {}
+    # Always empty so far.
+    vehicle_types_capacity: list[Any] = []
     vehicle_docks_capacity: list[DockCount] = []
 
 

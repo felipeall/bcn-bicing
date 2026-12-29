@@ -85,7 +85,7 @@ The open standard for bike-share data. Bicing offers three versions, and they di
 | Totals of bikes and stations | No | Yes | Yes |
 | Prices by the minute | Yes | Yes | No |
 
-`language` is `ca`, `en`, `es`, `fr` or `nl`. Models are in `bcn_bicing.gbfs.v3`, `bcn_bicing.gbfs.v2` and `bcn_bicing.gbfs.v1`.
+`language` is `ca`, `en`, `es`, `fr` or `nl`: the type is `bcn_bicing.gbfs.Language`. Methods return what is inside each feed, without its `last_updated`, `ttl` and `version`. Models are in `bcn_bicing.gbfs.v3`, `bcn_bicing.gbfs.v2` and `bcn_bicing.gbfs.v1`.
 
 ```python
 with BicingClient() as client:
@@ -192,14 +192,14 @@ with BicingClient() as client:
 | 🟡 Sign-in | `payment_cards()` | `list[PaymentCard]` | The saved payment cards |
 | 🟡 Sign-in | `bookmarks()` | `list[Bookmark]` | The saved places |
 | 🟡 Sign-in | `legal()` | `smou.Legal` | The policies, terms and consents, and which the account accepted |
-| 🟡 Sign-in | `bicing_legal()` | `smou.Legal` | The same as ``legal``, from SMOU's route for its operator, BSM |
+| 🟡 Sign-in | `bsm_legal()` | `smou.Legal` | The same as ``legal``, from SMOU's route for its operator, BSM |
 | 🟡 Sign-in | `accepted_condition(service_id=4)` | `smou.ServiceCondition` | The terms of one service, and whether the account accepted them |
 | 🟡 Sign-in | `movements()` | `list[dict[str, Any]]` | Movements. Always empty when we looked, so the fields are unknown |
 | 🟡 Sign-in | `vehicle_cards()` | `list[dict[str, Any]]` | Vehicle cards. Always empty when we looked, so the fields are unknown |
 | 🟡 Sign-in | `incident_subjects()` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
 
 - `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that `get_stations()` does not.
-- `service` is `agilpark`, `apparkb` or `endolla`.
+- `service` is `agilpark`, `apparkb` or `endolla`: the type is `bcn_bicing.smou.ServiceName`.
 - `tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `payment_status()`, `-1` means that nothing is owed.
 
@@ -216,7 +216,7 @@ with BicingClient(api_key="...") as client:
 |---|---|---|---|
 | 🔴 Sign-in + API key | `profile()` | `Profile` | The Bicing account, and what it may do right now |
 | 🔴 Sign-in + API key | `trips(period="all", page=1)` | `list[Trip]` | One page of up to 50 trips |
-| 🔴 Sign-in + API key | `open_trips()` | `list[Trip]` | The rides in progress |
+| 🔴 Sign-in + API key | `open_trips()` | `list[Trip]` | The rides in progress. One that began last month may be missing |
 | 🔴 Sign-in + API key | `trip(trip_id)` | `Trip` | One trip |
 | 🔴 Sign-in + API key | `keys()` | `list[Key]` | The account's cards and virtual keys. SMOU has them too, without the API key |
 | 🔴 Sign-in + API key | `subscriptions()` | `list[Subscription]` | Current and past plans. SMOU has them too, without the API key |
@@ -244,7 +244,7 @@ elif reservation.accepted is None:
 
 - A reservation lasts about 5 minutes: `seconds_left` was 319. It cannot be cancelled, and Bicing counts a strike if it is not used in time.
 - **Check `reservation.accepted`.** Bicing refuses a reservation without an HTTP error, so nothing is raised. It is `True`, `False`, or `None` for an answer we do not know, when a bike may be held.
-- `unlock` only confirms that the request was sent. `open_trips()` shows whether the ride started.
+- `unlock` only confirms that the request was sent. `open_trips()` shows whether the ride started. It asks for this month's trips, as the official app does, so around the end of a month check `trips()` too.
 - **After any error, the action may still have happened**, not only after a timeout: the answer can be lost or unreadable. Check `reservations()` or `open_trips()` before trying again.
 
 ## Sessions
@@ -266,7 +266,7 @@ These are the same whether they come from `smou` or `bicing`. Durations are in s
 | `Trip` | **`id`**, **`open`**, **`start_time`**, `start_station_id`, `start_station_name`, `end_time`, `end_station_id`, `end_station_name`, `duration`, `price`, `discount`, `final_price`, `co2_savings`, `product_name`, `can_end_ride_now`, `bike` (`TripBike`) |
 | `TripBike` | `id`, `city_bike_number`, `qr_code`, `model`, `propulsion_type`, `battery_percent` |
 | `RideStats` | **`total_trips`**, `trip_duration`, `average_trip_duration`, `total_trips_this_year`, `trip_duration_this_year`, `average_trip_duration_this_year` |
-| `Reservation` | **`id`**, `station_id`, `reserved_at`, `seconds_left`, `strikes`, `status`, `trip_id`, `bike_type`, and the property `accepted` |
+| `Reservation` | `id`, `station_id`, `reserved_at`, `seconds_left`, `strikes`, `status`, `trip_id`, `bike_type`, and the property `accepted` |
 | `UnlockResult` | **`code`**, `message` |
 | `User` | **`user_id`**, `full_name`, `first_name`, `last_name`, `email`, `locale`, `mobile_prefix`, `mobile_phone`, `birth_date`, `registration_date` |
 | `ServicesStatus` | `bicing` (`BicingStatus`), and `apparkb`, `agilpark`, `endolla`, `residents`, `taxi` (`ServiceStatus`) |
@@ -320,7 +320,9 @@ Models are immutable.
 
 ## Errors
 
-All errors about an answer inherit from `BicingError`. Messages about an account hold the service's error code, but not your details, IDs or its free text.
+All errors about an answer inherit from `BicingError`. Messages about an account hold the service's error code, but not your details, IDs or its free text. The errors do not keep the request either.
+
+**httpx's own log does show addresses.** At the `INFO` level it writes every address, including your user ID, trip IDs and a bike's QR code. If you collect logs, raise its level: `logging.getLogger("httpx").setLevel(logging.WARNING)`.
 
 | Error | Meaning |
 |---|---|

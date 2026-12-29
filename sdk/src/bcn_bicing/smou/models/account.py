@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import AliasChoices, AwareDatetime, Field, field_validator
 
-from ..._model import CamelModel, UTCDatetime
+from ..._model import AppModel, UTCDatetime
 
 
 def _nearest_date(value: datetime) -> date:
@@ -18,7 +18,7 @@ def _nearest_date(value: datetime) -> date:
     return (moment.astimezone(UTC) + timedelta(hours=12)).date()
 
 
-class User(CamelModel):
+class User(AppModel):
     """A SMOU account."""
 
     user_id: int
@@ -36,11 +36,15 @@ class User(CamelModel):
     @classmethod
     def _read_birth_date(cls, value: object) -> object:
         if isinstance(value, str) and "T" in value:
-            return _nearest_date(datetime.fromisoformat(value))
+            try:
+                return _nearest_date(datetime.fromisoformat(value))
+            except (ValueError, OverflowError):
+                # Python's own message would repeat the date.
+                raise ValueError("not a date") from None
         return value
 
 
-class RideStats(CamelModel):
+class RideStats(AppModel):
     """Totals for an account. Durations are in seconds."""
 
     total_trips: int
@@ -51,7 +55,7 @@ class RideStats(CamelModel):
     average_trip_duration_this_year: float | None = None
 
 
-class BicingLink(CamelModel):
+class BicingLink(AppModel):
     """How a SMOU account is linked to its Bicing account, whose ID is ``comet_id``."""
 
     user_id: int
@@ -71,13 +75,13 @@ class BicingLink(CamelModel):
     virtual_key: str | None = None
 
 
-class ServiceStatus(CamelModel):
+class ServiceStatus(AppModel):
     active: bool
     active_ticket_id: int | None = None
     active_tickets_ids: list[int] = []
 
 
-class BicingStatus(CamelModel):
+class BicingStatus(AppModel):
     active: bool
     status: str | None = None
     suspended: bool | None = None
@@ -86,7 +90,7 @@ class BicingStatus(CamelModel):
     virtual_key: str | None = None
 
 
-class ServicesStatus(CamelModel):
+class ServicesStatus(AppModel):
     """What is in use now in each SMOU service."""
 
     bicing: BicingStatus | None = Field(default=None, validation_alias="Bicing")
@@ -97,7 +101,7 @@ class ServicesStatus(CamelModel):
     taxi: ServiceStatus | None = None
 
 
-class Unpaid(CamelModel):
+class Unpaid(AppModel):
     """What is owed to one service. SMOU uses -1 when nothing is owed."""
 
     amount: float | None = None
@@ -106,7 +110,7 @@ class Unpaid(CamelModel):
     reason: str | None = None
 
 
-class PaymentStatus(CamelModel):
+class PaymentStatus(AppModel):
     unpaids: bool
     apparkb: Unpaid | None = Field(default=None, validation_alias="apparkB")
     agilpark: Unpaid | None = Field(default=None, validation_alias="agilPark")
@@ -115,13 +119,13 @@ class PaymentStatus(CamelModel):
     taxi: Unpaid | None = None
 
 
-class SubscribedPlan(CamelModel):
+class SubscribedPlan(AppModel):
     subscription_id: int
     subscription_name: str | None = None
     plan_id: int | None = None
 
 
-class PaidSubscription(CamelModel):
+class PaidSubscription(AppModel):
     """A subscription to any SMOU service, with what it cost."""
 
     service_id: int
@@ -132,7 +136,7 @@ class PaidSubscription(CamelModel):
     endolla: Any = None
 
 
-class ChargingPlan(CamelModel):
+class ChargingPlan(AppModel):
     """A plan of Endolla, the city's car chargers."""
 
     item_no: str
@@ -145,17 +149,17 @@ class ChargingPlan(CamelModel):
     id_group_customer_price: str | None = None
 
 
-class TicketService(CamelModel):
+class TicketService(AppModel):
     service_id: int
     name: str | None = None
 
 
-class TicketKind(CamelModel):
+class TicketKind(AppModel):
     id: int = Field(validation_alias=AliasChoices("ticketTypeId", "ticketStatusId"))
     description: str | None = None
 
 
-class Ticket(CamelModel):
+class Ticket(AppModel):
     """A charge from any SMOU service. For Bicing, ``ref_code`` is the trip's ID."""
 
     id: int = Field(validation_alias="ticketId")
@@ -170,7 +174,7 @@ class Ticket(CamelModel):
     plate_number: str | None = None
 
 
-class PrivateVehicle(CamelModel):
+class PrivateVehicle(AppModel):
     """A person's own vehicle, such as a car. Not a Bicing bike."""
 
     id: int = Field(validation_alias="vehicleId")
@@ -181,7 +185,7 @@ class PrivateVehicle(CamelModel):
     registration_date: UTCDatetime | None = None
 
 
-class PaymentCard(CamelModel):
+class PaymentCard(AppModel):
     """A saved payment card. SMOU hides most of its number."""
 
     id: int = Field(validation_alias="creditCardId")
@@ -191,7 +195,7 @@ class PaymentCard(CamelModel):
     default: bool | None = None
 
 
-class Bookmark(CamelModel):
+class Bookmark(AppModel):
     id: int = Field(validation_alias="bookmarkID")
     type_id: int | None = Field(default=None, validation_alias="bookmarkTypeID")
     section_id: int | None = Field(default=None, validation_alias="bookmarkSectionID")

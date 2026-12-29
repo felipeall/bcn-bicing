@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import AliasChoices, Field
 
-from .._model import CamelModel, StationId, UTCDatetime
+from .._model import AppModel, StationId, UTCDatetime
 
 TripPeriod = Literal["today", "thisweek", "thismonth", "lastmonth", "thisyear", "lastyear", "all"]
 
@@ -21,7 +21,7 @@ class BikeType(StrEnum):
     EBIKE = "ELECTRICAL_BIKE"
 
 
-class Key(CamelModel):
+class Key(AppModel):
     """A Bicing card or virtual key.
 
     ``msnbc`` and ``msnemb`` are Bicing's names for its two codes. We do not know their meaning.
@@ -33,7 +33,7 @@ class Key(CamelModel):
     activation_status: str | None = None
 
 
-class Subscription(CamelModel):
+class Subscription(AppModel):
     id: int = Field(validation_alias=AliasChoices("id", "subscriptionId"))
     plan_id: int
     plan_name: str | None = None
@@ -45,7 +45,7 @@ class Subscription(CamelModel):
     max_bikes: int | None = None
 
 
-class Profile(CamelModel):
+class Profile(AppModel):
     """A Bicing account, and what it may do right now."""
 
     id: int
@@ -63,7 +63,7 @@ class Profile(CamelModel):
     has_pending_checkout: bool | None = None
 
 
-class TripBike(CamelModel):
+class TripBike(AppModel):
     id: int | None = None
     city_bike_number: str | None = Field(default=None, validation_alias="obcn")
     qr_code: str | None = None
@@ -72,7 +72,7 @@ class TripBike(CamelModel):
     battery_percent: float | None = Field(default=None, validation_alias="batteryRsoc")
 
 
-class Trip(CamelModel):
+class Trip(AppModel):
     """A ride. Its end is None while it is open, and its ``duration`` then stays 0."""
 
     id: int = Field(validation_alias="tripId")
@@ -93,12 +93,12 @@ class Trip(CamelModel):
     bike: TripBike | None = None
 
 
-class Reservation(CamelModel):
+class Reservation(AppModel):
     """Bicing's answer to a reservation. **A refused reservation is not an error**: check
     ``accepted``.
     """
 
-    id: int = Field(validation_alias="reservationId")
+    id: int | None = Field(default=None, validation_alias="reservationId")
     station_id: StationId | None = None
     reserved_at: UTCDatetime | None = Field(default=None, validation_alias="reservationTimeStamp")
     seconds_left: int | None = Field(default=None, validation_alias="reservationTtl")
@@ -118,7 +118,7 @@ class Reservation(CamelModel):
         return True if self.status is None and self.seconds_left is not None else None
 
 
-class UnlockResult(CamelModel):
+class UnlockResult(AppModel):
     """Says that the request reached the bike's system, not that the bike unlocked."""
 
     code: str
