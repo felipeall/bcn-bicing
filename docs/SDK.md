@@ -102,9 +102,9 @@ The client keeps the session, not the password. A session lasts 24 hours, until 
 
 ### Reserving and unlocking
 
-**Neither has been tested against Bicing.** They follow requests that someone else captured from the official app.
+**`unlock` has not been tested against Bicing.** It follows a request that someone else captured from the official app. `reserve` has been tested with one accepted e-bike reservation.
 
-- A reservation cannot be cancelled, and Bicing counts a strike if it is not used in time.
+- A reservation lasts about 5 minutes: `seconds_left` was 319. It cannot be cancelled, and Bicing counts a strike if it is not used in time.
 - **Check `reservation.accepted`.** Bicing refuses a reservation without an HTTP error, so nothing is raised.
 - `unlock` only confirms that the request was sent. `get_open_trips()` shows whether the ride started.
 - After a timeout, the action may still have happened. Check before trying again.

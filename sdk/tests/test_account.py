@@ -1,6 +1,6 @@
 """The account clients, against made-up answers in the shapes seen on 29 December 2026.
 
-Reservations and unlocks were never sent to Bicing: their answers follow bicing-client's notes.
+Unlocks and refused reservations were never seen: their answers follow bicing-client's notes.
 """
 
 import asyncio
@@ -124,7 +124,7 @@ READS: list[Route] = [
         {"tripCount": 1, "trips": [OPEN_TRIP]},
     ),
     ("get_trip", (100,), f"{BICING}/profile/trips/100", True, TRIP),
-    ("get_reservations", (), f"{BICING}/profile/reservations", True, []),
+    ("get_reservations", (), f"{BICING}/profile/reservations", True, [RESERVED]),
     ("get_keys", (), f"{SMOU}/v5/pbscproxy/keys", False, [CARD_KEY]),
     ("get_subscriptions", (), f"{SMOU}/v5/pbscproxy/subscriptions", False, [{**PLAN, "id": 8}]),
     (
