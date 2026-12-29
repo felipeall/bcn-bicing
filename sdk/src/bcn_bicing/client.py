@@ -2,13 +2,16 @@ import asyncio
 from types import TracebackType
 from typing import Self
 
-from . import _gbfs
-from ._async_sections import AsyncBicing, AsyncGbfs, AsyncMaps, AsyncSmou, AsyncWebsite
+from . import _stations
 from ._http import DEFAULT_TIMEOUT, AsyncHttp, Credentials, SyncHttp
-from ._routes import smou as _smou_routes
-from ._sections import Bicing, Gbfs, Maps, Smou, Website
-from .account import Session
+from .bicing import AsyncBicing, Bicing
+from .gbfs import AsyncGbfs, Gbfs
+from .maps import AsyncMaps, Maps
 from .models import Station
+from .session import Session
+from .smou import AsyncSmou, Smou
+from .smou._routes import sign_in as _sign_in
+from .website import AsyncWebsite, Website
 
 
 class BicingClient:
@@ -47,7 +50,7 @@ class BicingClient:
 
         **Needs:** nothing but the email and password.
         """
-        session = self._http.send(_smou_routes.sign_in(email, password))
+        session = self._http.send(_sign_in.sign_in(email, password))
         self._http.credentials.session = session
         return session
 
@@ -57,7 +60,7 @@ class BicingClient:
         **Needs:** a session from an earlier sign-in.
         """
         token = self._http.credentials.refresh_token()
-        session = self._http.send(_smou_routes.refresh(token))
+        session = self._http.send(_sign_in.refresh(token))
         self._http.credentials.session = session
         return session
 
@@ -66,30 +69,30 @@ class BicingClient:
 
         **Needs:** nothing.
         """
-        return _gbfs.build_stations(
+        return _stations.build_stations(
             self.get_station_information(), self.get_station_status(), self.get_vehicle_types()
         )
 
-    def get_station_information(self) -> list[_gbfs.StationInformation]:
+    def get_station_information(self) -> list[_stations.StationInformation]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_gbfs.STATION_INFORMATION)
+        return self._http.send(_stations.STATION_INFORMATION)
 
-    def get_station_status(self) -> list[_gbfs.StationStatus]:
+    def get_station_status(self) -> list[_stations.StationStatus]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_gbfs.STATION_STATUS)
+        return self._http.send(_stations.STATION_STATUS)
 
-    def get_vehicle_types(self) -> list[_gbfs.VehicleType]:
+    def get_vehicle_types(self) -> list[_stations.VehicleType]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_gbfs.VEHICLE_TYPES)
+        return self._http.send(_stations.VEHICLE_TYPES)
 
     def close(self) -> None:
         self._http.close()
@@ -135,7 +138,7 @@ class AsyncBicingClient:
 
         **Needs:** nothing but the email and password.
         """
-        session = await self._http.send(_smou_routes.sign_in(email, password))
+        session = await self._http.send(_sign_in.sign_in(email, password))
         self._http.credentials.session = session
         return session
 
@@ -145,7 +148,7 @@ class AsyncBicingClient:
         **Needs:** a session from an earlier sign-in.
         """
         token = self._http.credentials.refresh_token()
-        session = await self._http.send(_smou_routes.refresh(token))
+        session = await self._http.send(_sign_in.refresh(token))
         self._http.credentials.session = session
         return session
 
@@ -162,28 +165,30 @@ class AsyncBicingClient:
         except ExceptionGroup as errors:
             # Callers should see the same errors as with the sync client, not a group.
             raise errors.exceptions[0]  # noqa: B904
-        return _gbfs.build_stations(information.result(), status.result(), vehicle_types.result())
+        return _stations.build_stations(
+            information.result(), status.result(), vehicle_types.result()
+        )
 
-    async def get_station_information(self) -> list[_gbfs.StationInformation]:
+    async def get_station_information(self) -> list[_stations.StationInformation]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_gbfs.STATION_INFORMATION)
+        return await self._http.send(_stations.STATION_INFORMATION)
 
-    async def get_station_status(self) -> list[_gbfs.StationStatus]:
+    async def get_station_status(self) -> list[_stations.StationStatus]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_gbfs.STATION_STATUS)
+        return await self._http.send(_stations.STATION_STATUS)
 
-    async def get_vehicle_types(self) -> list[_gbfs.VehicleType]:
+    async def get_vehicle_types(self) -> list[_stations.VehicleType]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_gbfs.VEHICLE_TYPES)
+        return await self._http.send(_stations.VEHICLE_TYPES)
 
     async def aclose(self) -> None:
         await self._http.aclose()

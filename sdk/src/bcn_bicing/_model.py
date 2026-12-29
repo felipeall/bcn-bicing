@@ -1,6 +1,21 @@
-from typing import Any
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic.alias_generators import to_camel
+
+# Bicing sends some dates in UTC without saying so.
+UTCDatetime = Annotated[
+    datetime, AfterValidator(lambda value: value if value.tzinfo else value.replace(tzinfo=UTC))
+]
+
+
+# Travels in a header, where a space or line break would be an error that shows the secret.
+Secret = Annotated[str, Field(pattern=r"^[!-~]+$")]
+
+
+# Account routes send station IDs as numbers, but ours are always text.
+StationId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, int) else v)]
 
 
 class SourceModel(BaseModel):
@@ -18,3 +33,9 @@ class SourceModel(BaseModel):
         if isinstance(value, dict):
             return {key: item for key, item in value.items() if item is not None}
         return value
+
+
+class CamelModel(SourceModel):
+    """The same, for SMOU's and Bicing's routes, which write names like ``planName``."""
+
+    model_config = ConfigDict(alias_generator=to_camel)

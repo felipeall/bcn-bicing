@@ -39,8 +39,8 @@ A released version never changes: fix a bad release with a new one. The API is v
 ## Rules
 
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
-- **Upstream routes stay in `sdk/src/bcn_bicing/_routes/`, one module per source, and in `_gbfs.py` for `get_stations()`.** Each route declares what it `needs`; only `_http.py` adds credentials.
-- **Sources are never merged.** Each keeps its own section and models. Change `_sections.py` and `_async_sections.py` together.
+- **Each source is a package in `sdk/src/bcn_bicing/`** with its own `models.py`, `_routes.py`, `_section.py` and `_async_section.py`. Upstream routes stay in `_routes`, and in `_stations.py` for `get_stations()`. Each route declares what it `needs`; only `_http.py` adds credentials.
+- **Sources are never merged.** Each keeps its own section and models. Change `_section.py` and `_async_section.py` together.
 - **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `docs/SDK.md` and `docs/ROUTES.md` in step.
 - **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
 - **The dependency goes one way:** the backend depends on the SDK.

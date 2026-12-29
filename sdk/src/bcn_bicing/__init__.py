@@ -1,44 +1,46 @@
 """Unofficial typed SDK for Barcelona Bicing stations and accounts.
 
-What each source returns in its own shape is in ``gbfs_v1``, ``gbfs_v2``, ``gbfs_v3``, ``website``,
-``maps`` and ``smou``.
+Each source has its own package, with everything it returns: ``bicing``, ``gbfs.v1``, ``gbfs.v2``,
+``gbfs.v3``, ``maps``, ``smou`` and ``website``. Account types can be imported from here too.
 """
 
-from . import gbfs_v1, gbfs_v2, gbfs_v3, maps, smou, website
-from ._gbfs import StationInformation, StationStatus, VehicleType, build_stations
-from .account import (
-    BicingStatus,
+from . import bicing, gbfs, maps, smou, website
+from ._stations import StationInformation, StationStatus, VehicleType, build_stations
+from .bicing import (
     BikeType,
-    Bookmark,
     Key,
-    PaymentCard,
-    PaymentStatus,
-    PrivateVehicle,
     Profile,
     Reservation,
-    RideStats,
-    ServicesStatus,
-    ServiceStatus,
-    Session,
     Subscription,
-    Ticket,
-    TicketKind,
-    TicketService,
     Trip,
     TripBike,
     TripPeriod,
     UnlockResult,
-    Unpaid,
-    User,
 )
 from .client import AsyncBicingClient, BicingClient
 from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
-from .models import Area, Bikes, Docks, Prediction, Station
+from .models import Area, Bikes, Docks, Station
+from .session import Session
+from .smou import (
+    BicingStatus,
+    Bookmark,
+    PaymentCard,
+    PaymentStatus,
+    Prediction,
+    PrivateVehicle,
+    RideStats,
+    ServicesStatus,
+    ServiceStatus,
+    Ticket,
+    TicketKind,
+    TicketService,
+    Unpaid,
+    User,
+)
 
 __all__ = [
-    "gbfs_v1",
-    "gbfs_v2",
-    "gbfs_v3",
+    "bicing",
+    "gbfs",
     "maps",
     "smou",
     "website",

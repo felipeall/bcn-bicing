@@ -12,6 +12,13 @@ Requires Python 3.12 or later.
 
 Most people need only `get_stations()`, which needs no account. To choose where data comes from, use a section of the client. The same information is often in several, and each keeps its own shape.
 
+Every section has a package of the same name with its models, for type hints:
+
+```python
+from bcn_bicing.gbfs.v2 import StationStatus  # what client.gbfs.v2.station_status() lists
+from bcn_bicing.smou import Ticket  # what client.smou.tickets() lists
+```
+
 | Section | Where it reads | Needs |
 |---|---|---|
 | `client.gbfs.v3`, `.v2`, `.v1` | Bicing's feeds, in each version of the GBFS standard | 🟢 Nothing |
@@ -78,7 +85,7 @@ The open standard for bike-share data. Bicing offers three versions, and they di
 | Totals of bikes and stations | No | Yes | Yes |
 | Prices by the minute | Yes | Yes | No |
 
-`language` is `ca`, `en`, `es`, `fr` or `nl`. Models are in `bcn_bicing.gbfs_v3`, `gbfs_v2` and `gbfs_v1`.
+`language` is `ca`, `en`, `es`, `fr` or `nl`. Models are in `bcn_bicing.gbfs.v3`, `bcn_bicing.gbfs.v2` and `bcn_bicing.gbfs.v1`.
 
 ```python
 with BicingClient() as client:
@@ -90,13 +97,13 @@ with BicingClient() as client:
 
 | Needs | Method | Returns | What it is |
 |---|---|---|---|
-| 🟢 Nothing | `feeds()` | `list[gbfs_v3.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `versions()` | `list[gbfs_v3.Version]` | The GBFS versions that Bicing offers |
-| 🟢 Nothing | `station_information()` | `list[gbfs_v3.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status()` | `list[gbfs_v3.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `vehicle_types()` | `list[gbfs_v3.VehicleType]` | The types of bike |
-| 🟢 Nothing | `system_information()` | `gbfs_v3.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans()` | `list[gbfs_v3.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `feeds()` | `list[gbfs.v3.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `versions()` | `list[gbfs.v3.Version]` | The GBFS versions that Bicing offers |
+| 🟢 Nothing | `station_information()` | `list[gbfs.v3.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status()` | `list[gbfs.v3.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `vehicle_types()` | `list[gbfs.v3.VehicleType]` | The types of bike |
+| 🟢 Nothing | `system_information()` | `gbfs.v3.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans()` | `list[gbfs.v3.PricingPlan]` | What each plan costs |
 | 🟢 Nothing | `regions()` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
 | 🟢 Nothing | `geofencing_zones()` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
 
@@ -104,13 +111,13 @@ with BicingClient() as client:
 
 | Needs | Method | Returns | What it is |
 |---|---|---|---|
-| 🟢 Nothing | `feeds(language="en")` | `list[gbfs_v3.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `versions()` | `list[gbfs_v3.Version]` | The GBFS versions that Bicing offers |
-| 🟢 Nothing | `station_information(language="en")` | `list[gbfs_v2.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status(language="en")` | `list[gbfs_v2.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `vehicle_types(language="en")` | `list[gbfs_v2.VehicleType]` | The types of bike |
-| 🟢 Nothing | `system_information(language="en")` | `gbfs_v2.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs_v2.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `feeds(language="en")` | `list[gbfs.v2.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `versions()` | `list[gbfs.v2.Version]` | The GBFS versions that Bicing offers |
+| 🟢 Nothing | `station_information(language="en")` | `list[gbfs.v2.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status(language="en")` | `list[gbfs.v2.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `vehicle_types(language="en")` | `list[gbfs.v2.VehicleType]` | The types of bike |
+| 🟢 Nothing | `system_information(language="en")` | `gbfs.v2.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs.v2.PricingPlan]` | What each plan costs |
 | 🟢 Nothing | `regions(language="en")` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
 | 🟢 Nothing | `geofencing_zones(language="en")` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
 
@@ -118,11 +125,11 @@ with BicingClient() as client:
 
 | Needs | Method | Returns | What it is |
 |---|---|---|---|
-| 🟢 Nothing | `feeds(language="en")` | `list[gbfs_v3.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `station_information(language="en")` | `list[gbfs_v1.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status(language="en")` | `list[gbfs_v1.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `system_information(language="en")` | `gbfs_v2.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs_v1.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `feeds(language="en")` | `list[gbfs.v1.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `station_information(language="en")` | `list[gbfs.v1.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status(language="en")` | `list[gbfs.v1.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `system_information(language="en")` | `gbfs.v1.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs.v1.PricingPlan]` | What each plan costs |
 | 🟢 Nothing | `regions(language="en")` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
 
 ## Website
@@ -145,7 +152,7 @@ Models are in `bcn_bicing.maps`.
 
 ## SMOU
 
-Account models are listed [below](#account-models). The others are in `bcn_bicing.smou`.
+Models are in `bcn_bicing.smou`. The account ones are listed [below](#account-models).
 
 ```python
 with BicingClient() as client:

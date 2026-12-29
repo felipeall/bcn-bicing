@@ -11,8 +11,9 @@ from typing import Any
 import httpx
 from pydantic import ConfigDict, TypeAdapter, ValidationError
 
-from .account import Secret, Session
+from ._model import Secret
 from .errors import BicingAuthError, BicingDataError, BicingUnavailableError
+from .session import Session
 
 DEFAULT_TIMEOUT = 10.0
 

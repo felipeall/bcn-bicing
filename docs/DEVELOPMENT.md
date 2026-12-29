@@ -36,17 +36,21 @@ docs/                       Documentation
 sdk/                        SDK, installs as bcn-bicing
 ├── src/bcn_bicing/
 │   ├── client.py           Both clients: signing in, sections and get_stations
-│   ├── models.py           Our station and prediction models
-│   ├── account.py          Account models
-│   ├── gbfs_v1.py, gbfs_v2.py, gbfs_v3.py, website.py, maps.py, smou.py
-│   │                       Models in each source's own shape
+│   ├── models.py           Our station model
+│   ├── session.py          A signed-in account
 │   ├── errors.py           Public errors
+│   ├── _stations.py        Joins three feeds for get_stations
 │   ├── _http.py            Adds credentials, sends requests, turns failures into our errors
-│   ├── _sections.py        One class per source, with a method per route
-│   ├── _async_sections.py  The same for asyncio
-│   ├── _model.py           The base of the models that keep a source's shape
-│   ├── _gbfs.py            Joins three feeds for get_stations
-│   └── _routes/            Every route, one module per source
+│   ├── _model.py           The base of every source's models
+│   ├── _section.py         The base of every section
+│   ├── gbfs/               client.gbfs
+│   │   ├── models.py       What several versions share
+│   │   ├── _feeds.py       How to read any feed
+│   │   └── v1/, v2/, v3/   client.gbfs.v1 and so on
+│   ├── website/            client.website
+│   ├── maps/               client.maps
+│   ├── smou/               client.smou, with models/ and _routes/ split by topic
+│   └── bicing/             client.bicing
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
 ├── app/
@@ -64,6 +68,17 @@ api/                        Backend, installs as bcn-bicing-api
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
 ```
+
+Every source is a package with the same files, so you can work on one without reading the others:
+
+| File | Holds |
+|---|---|
+| `models.py` | What the source returns, in its own shape |
+| `_routes.py` | Each address, what it needs, and how to read its answer |
+| `_section.py` | The methods of the sync client |
+| `_async_section.py` | The same methods for asyncio |
+
+A source does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
 
 The backend depends on the SDK, never the reverse.
 
@@ -87,8 +102,8 @@ The files in `sdk/tests/fixtures/sources/` are real public responses from 29 Dec
 
 To add a route:
 
-1. Describe it once as a `Request` in its source's module in `_routes/`, with what it `needs`.
-2. Add the same method to `_sections.py` and `_async_sections.py`, ending its docstring with **Needs:**.
+1. Add what it returns to the source's `models.py`, and describe it once as a `Request` in its `_routes.py`, with what it `needs`.
+2. Add the same method to `_section.py` and `_async_section.py`, ending its docstring with **Needs:**.
 3. Add it to the table in `test_sources.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
 4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
 
