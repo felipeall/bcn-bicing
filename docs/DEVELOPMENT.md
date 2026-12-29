@@ -35,10 +35,15 @@ CLAUDE.md                   Instructions for coding agents
 docs/                       Documentation
 sdk/                        SDK, installs as bcn-bicing
 ├── src/bcn_bicing/
-│   ├── client.py           Sync and async clients
-│   ├── models.py           Public station model
+│   ├── client.py           Station clients, sync and async: no sign-in
+│   ├── account_client.py   Account clients, sync and async: sign-in
+│   ├── models.py           Public station and prediction models
+│   ├── account.py          Public account models
 │   ├── errors.py           Public errors
-│   └── _gbfs.py            The only module that knows about GBFS
+│   ├── _http.py            Sends requests and turns failures into our errors
+│   ├── _gbfs.py            The only module that knows about GBFS
+│   ├── _smou.py            Every SMOU route: sign-in and predictions too
+│   └── _pbsc.py            Bicing's account routes, which need the API key
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
 ├── app/
@@ -72,6 +77,10 @@ Tests never use the network. The files in `sdk/tests/fixtures/` are real respons
 | 537 | City station number differs from the station ID |
 | 548 | No post code |
 | 572 | Renting, but last reported 35 hours earlier |
+
+Account tests use made-up data written in the test itself. **Never save an answer from a real account**, even with names removed.
+
+To add a route, describe it once as a `Request` in `_smou.py` or `_pbsc.py`, and add one method to each client that says what it needs. Then add it to [Routes](./ROUTES.md) and to the table in `test_account.py`.
 
 ## Documentation
 

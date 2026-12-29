@@ -6,7 +6,7 @@
 
 Live Barcelona Bicing station data: where every station is, how many mechanical and electric bikes it has, and how many docks are free.
 
-Use it from Python with the **SDK**, or from anything else with the **HTTP API**. Neither needs a key.
+Use it from Python with the **SDK**, or from anything else with the **HTTP API**. Station data needs no account and no key.
 
 ## Python SDK
 
@@ -22,7 +22,15 @@ with BicingClient() as client:
         print(station.name, station.bikes.mechanical, station.bikes.ebike, station.docks.available)
 ```
 
-It is fully typed, has an async client too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
+What you need depends on what you want:
+
+| You want | Client | Needs |
+|---|---|---|
+| Stations and predictions | `BicingClient` | 🟢 Nothing |
+| Your plans, cards, ride totals and SMOU account | `BicingAccountClient` | 🟡 SMOU sign-in |
+| Your profile and trips, and reserving or unlocking a bike | `BicingAccountClient` | 🔴 SMOU sign-in and Bicing's API key |
+
+It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
 
 ## HTTP API
 
@@ -43,7 +51,8 @@ Try it in the [interactive docs](https://bcn-bicing-api.vercel.app/docs), or rea
 ## Good to know
 
 - **Data is passed on as Bicing reports it.** A station can show bikes while it is not renting, or stop reporting for hours. Check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
-- **Only live data.** There is no history and there are no forecasts.
+- **No history.** The API has live stations only. The SDK also passes on SMOU's predictions.
+- **Account routes are undocumented.** They can break without notice, and using them may break SMOU's terms. Reserving and unlocking have not been tested against Bicing.
 
 ## Development
 

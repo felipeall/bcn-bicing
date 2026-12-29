@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026. The build order is complete: the API is live and the SDK is on PyPI.
+**Status:** agreed on 25 December 2026, and extended to SMOU accounts and predictions on 29 December. The API is live and the SDK is on PyPI. Step 6 is built but not yet released.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -8,18 +8,19 @@ Items marked **(proposed)** in any document have not been confirmed yet. They ar
 
 Build two Python packages in this repository:
 
-1. **`bcn-bicing`**: a typed SDK that reads Bicing's public feeds and returns clean station objects. See [SDK](./SDK.md).
-2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the same data. See [API](./API.md).
+1. **`bcn-bicing`**: a typed SDK for Bicing's stations, SMOU's predictions, and a person's own SMOU and Bicing account. See [SDK](./SDK.md).
+2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the station data. See [API](./API.md).
 
 Their consumers live in other repositories: an app, and possibly analytics projects. The app calls the backend. Python projects can use the SDK directly.
 
 ### Out of scope
 
 - History, storage and analytics. Open Data BCN already publishes monthly archives with 5-minute snapshots.
-- Forecasts
+- Forecasts of our own. The SDK passes on SMOU's
 - Scanning for stations that are missing from the main feed
 - A fallback data source
-- Smou login, user profiles, trip history, and reserving or unlocking bikes
+- Accounts and predictions in the HTTP API
+- Account changes whose request shape is unknown, such as buying a plan. See [Routes](./ROUTES.md#actions-we-have-not-tried)
 - Other bike systems, and any user interface
 
 ## Decisions
@@ -35,6 +36,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
+| 6 | SMOU accounts and predictions in the SDK | Built, not released |
 
 **Done when:**
 
@@ -50,6 +52,9 @@ Nothing at the moment.
 
 ## To verify
 
+- `reserve` and `unlock` against the real Bicing. They have only run against made-up answers.
+- What an entry in `get_reservations` looks like, and an open trip, on a real account.
+- Whether SMOU's terms allow using its account routes.
 - Vercel's Hobby plan allows the app's use, particularly if it ever makes money.
 - The reuse terms for the live GBFS feed. The CC BY 4.0 licence is confirmed only for Open Data BCN.
 
@@ -59,5 +64,6 @@ Nothing at the moment.
 |---|---|
 | Bicing blocks or limits us | Two cache layers, and a pause after errors |
 | Fields outside the GBFS standard, such as `cross_street`, disappear | Optional in the model |
+| SMOU or Bicing changes an undocumented route | Pydantic checks every answer, so it fails clearly |
 | Heavy or abusive traffic | Caching first; add rate limiting if it happens |
 | The service looks official | State clearly that it is unofficial |

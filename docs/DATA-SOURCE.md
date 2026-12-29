@@ -1,5 +1,7 @@
 # Data source
 
+This page covers station data. For accounts and predictions, see [Routes](./ROUTES.md).
+
 Bicing publishes its live data as GBFS 3.0, an open standard for bike-share feeds. No login is needed.
 
 Base URL: `https://barcelona.publicbikesystem.net/customer/gbfs/v3.0`
@@ -102,7 +104,7 @@ Any other or unknown type counts only towards `available`.
 
 ## Other sources
 
-[ADR 0002](./adr/0002-gbfs-3-as-the-only-source.md) explains why we do not use GBFS 2.3 or Smou's API. Open Data BCN publishes monthly archives, which are not live but are useful to analytics projects.
+[ADR 0002](./adr/0002-gbfs-3-as-the-only-source.md) explains why station data does not come from GBFS 2.3 or SMOU's API. Open Data BCN publishes monthly archives, which are not live but are useful to analytics projects.
 
 ## References
 

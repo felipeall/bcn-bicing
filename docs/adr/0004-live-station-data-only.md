@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted for the API, and for history. For the SDK, the limit to station data is superseded by [ADR 0012](./0012-cover-smou-accounts-in-the-sdk.md), and the part about forecasts by [ADR 0013](./0013-offer-smou-predictions.md).
 
 ## Context
 

@@ -5,7 +5,7 @@ One file per decision: what we chose, why, and what it costs.
 | ADR | Decision |
 |---|---|
 | [0001](./0001-report-dont-interpret.md) | Report station data without interpreting it |
-| [0002](./0002-gbfs-3-as-the-only-source.md) | Use GBFS 3.0 as the only data source |
+| [0002](./0002-gbfs-3-as-the-only-source.md) | Use GBFS 3.0 as the only source of station data |
 | [0003](./0003-fetch-on-request-behind-a-cache.md) | Fetch on request behind a cache, without a poller |
 | [0004](./0004-live-station-data-only.md) | Provide live station data only |
 | [0005](./0005-station-id-is-the-only-identity.md) | Use the station ID as the only identity |
@@ -15,6 +15,8 @@ One file per decision: what we chose, why, and what it costs.
 | [0009](./0009-version-the-api-in-its-address.md) | Version the API in its address |
 | [0010](./0010-open-source-the-project-and-publish-the-sdk.md) | Open-source the project and publish the SDK to PyPI |
 | [0011](./0011-offer-the-nearest-stations.md) | Offer the nearest stations to a location |
+| [0012](./0012-cover-smou-accounts-in-the-sdk.md) | Cover SMOU accounts in the SDK |
+| [0013](./0013-offer-smou-predictions.md) | Offer SMOU's predictions |
 
 ## When to write one
 
