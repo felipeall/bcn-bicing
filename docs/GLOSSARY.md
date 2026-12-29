@@ -56,6 +56,26 @@ _Avoid_: Login, API key
 The official app's key, which Bicing's own account routes need as well as a session. It identifies the app, not a person.
 _Avoid_: Token, password
 
+**Key**:
+A Bicing card, or its virtual version, that belongs to an account. It is not the API key.
+_Avoid_: API key, pass
+
+**Plan**:
+What Bicing sells, such as Tarifa Plana.
+_Avoid_: Subscription, product
+
+**Subscription**:
+One person's plan, from its start to its end.
+_Avoid_: Plan, membership
+
+**Ticket**:
+A charge from any SMOU service, including a Bicing trip.
+_Avoid_: Trip, receipt
+
+**Private vehicle**:
+A person's own vehicle, saved in SMOU for services such as parking.
+_Avoid_: Vehicle, bike
+
 **Trip**:
 One ride, from unlocking a bike to docking it. It is open until the bike is docked.
 _Avoid_: Journey, rental

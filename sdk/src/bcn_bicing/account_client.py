@@ -1,13 +1,18 @@
+from pydantic import ConfigDict, TypeAdapter
+
 from . import _pbsc, _smou
 from ._http import DEFAULT_TIMEOUT, AsyncHttp, SyncHttp
 from .account import (
+    BikeType,
     Bookmark,
     Key,
     PaymentCard,
     PaymentStatus,
+    PrivateVehicle,
     Profile,
     Reservation,
     RideStats,
+    Secret,
     ServicesStatus,
     Session,
     Subscription,
@@ -16,10 +21,15 @@ from .account import (
     TripPeriod,
     UnlockResult,
     User,
-    Vehicle,
-    VehicleCategory,
 )
 from .errors import BicingAuthError
+
+_api_key = TypeAdapter(Secret, config=ConfigDict(hide_input_in_errors=True))
+
+
+def _read_api_key(value: str | None) -> str | None:
+    # A key read from a file often ends with a line break.
+    return _api_key.validate_python(value.strip()) if value else None
 
 
 class _Signed:
@@ -55,8 +65,8 @@ class BicingAccountClient(_Signed, SyncHttp):
         session: Session | None = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
+        self._api_key = _read_api_key(api_key)
         SyncHttp.__init__(self, timeout=timeout)
-        self._api_key = api_key
         self.session = session
 
     def sign_in(self, email: str, password: str) -> Session:
@@ -101,6 +111,8 @@ class BicingAccountClient(_Signed, SyncHttp):
 
     def get_trip(self, trip_id: int) -> Trip:
         """Return one trip.
+
+        Bicing answers an unknown ID with a server error, so it raises BicingUnavailableError.
 
         **Needs:** sign-in and the API key.
         """
@@ -164,7 +176,7 @@ class BicingAccountClient(_Signed, SyncHttp):
         """
         return self._send(_smou.tickets(self._signed_in()))
 
-    def get_vehicles(self) -> list[Vehicle]:
+    def get_vehicles(self) -> list[PrivateVehicle]:
         """Return the vehicles saved in SMOU.
 
         **Needs:** sign-in.
@@ -185,21 +197,24 @@ class BicingAccountClient(_Signed, SyncHttp):
         """
         return self._send(_smou.bookmarks(self._signed_in()))
 
-    def reserve(self, station_id: str, category: VehicleCategory) -> Reservation:
+    def reserve(self, station_id: str, bike_type: BikeType) -> Reservation:
         """Reserve a bike.
 
         It cannot be cancelled, and Bicing counts a strike if it is not used in time. Check
         ``accepted`` in the result: a refusal is not raised as an error.
 
+        After **any** error, the bike may still be reserved. Check ``get_reservations`` before
+        trying again.
+
         **Needs:** sign-in and the API key.
         """
-        return self._send(_pbsc.reserve(self._signed_in(), self._api_key, station_id, category))
+        return self._send(_pbsc.reserve(self._signed_in(), self._api_key, station_id, bike_type))
 
     def unlock(self, qr_code: str, *, lat: float, lon: float) -> UnlockResult:
         """Ask Bicing to unlock the bike with this QR code, which starts a ride.
 
         ``lat`` and ``lon`` are where the rider is. To learn whether the bike really unlocked,
-        call ``get_open_trips``.
+        call ``get_open_trips``, also after any error.
 
         **Needs:** sign-in and the API key.
         """
@@ -216,8 +231,8 @@ class AsyncBicingAccountClient(_Signed, AsyncHttp):
         session: Session | None = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
+        self._api_key = _read_api_key(api_key)
         AsyncHttp.__init__(self, timeout=timeout)
-        self._api_key = api_key
         self.session = session
 
     async def sign_in(self, email: str, password: str) -> Session:
@@ -264,6 +279,8 @@ class AsyncBicingAccountClient(_Signed, AsyncHttp):
 
     async def get_trip(self, trip_id: int) -> Trip:
         """Return one trip.
+
+        Bicing answers an unknown ID with a server error, so it raises BicingUnavailableError.
 
         **Needs:** sign-in and the API key.
         """
@@ -327,7 +344,7 @@ class AsyncBicingAccountClient(_Signed, AsyncHttp):
         """
         return await self._send(_smou.tickets(self._signed_in()))
 
-    async def get_vehicles(self) -> list[Vehicle]:
+    async def get_vehicles(self) -> list[PrivateVehicle]:
         """Return the vehicles saved in SMOU.
 
         **Needs:** sign-in.
@@ -348,23 +365,26 @@ class AsyncBicingAccountClient(_Signed, AsyncHttp):
         """
         return await self._send(_smou.bookmarks(self._signed_in()))
 
-    async def reserve(self, station_id: str, category: VehicleCategory) -> Reservation:
+    async def reserve(self, station_id: str, bike_type: BikeType) -> Reservation:
         """Reserve a bike.
 
         It cannot be cancelled, and Bicing counts a strike if it is not used in time. Check
         ``accepted`` in the result: a refusal is not raised as an error.
 
+        After **any** error, the bike may still be reserved. Check ``get_reservations`` before
+        trying again.
+
         **Needs:** sign-in and the API key.
         """
         return await self._send(
-            _pbsc.reserve(self._signed_in(), self._api_key, station_id, category)
+            _pbsc.reserve(self._signed_in(), self._api_key, station_id, bike_type)
         )
 
     async def unlock(self, qr_code: str, *, lat: float, lon: float) -> UnlockResult:
         """Ask Bicing to unlock the bike with this QR code, which starts a ride.
 
         ``lat`` and ``lon`` are where the rider is. To learn whether the bike really unlocked,
-        call ``get_open_trips``.
+        call ``get_open_trips``, also after any error.
 
         **Needs:** sign-in and the API key.
         """

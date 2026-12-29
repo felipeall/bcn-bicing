@@ -31,7 +31,7 @@ with BicingAccountClient(api_key="...") as client:
     print(client.get_profile().can_reserve)  # needs the API key too
 ```
 
-The SDK does not include Bicing's API key: it belongs to the official app. Account routes are undocumented, so they can break without notice, and using them may break SMOU's terms.
+Accounts and predictions need version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app. Account routes are undocumented, so they can break without notice, and using them may break SMOU's terms.
 
 Each call fetches from Bicing or SMOU, so avoid calling it more often than you need. Stations are returned as Bicing reports them: check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
 

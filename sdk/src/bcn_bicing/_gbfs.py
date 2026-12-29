@@ -95,9 +95,9 @@ class _VehicleTypesFeed(_Upstream):
     data: _VehicleTypesData
 
 
-_parse_information = parser(_InformationFeed, "the station_information feed")
-_parse_status = parser(_StatusFeed, "the station_status feed")
-_parse_vehicle_types = parser(_VehicleTypesFeed, "the vehicle_types feed")
+_parse_information = parser(_InformationFeed, "the station_information feed", personal=False)
+_parse_status = parser(_StatusFeed, "the station_status feed", personal=False)
+_parse_vehicle_types = parser(_VehicleTypesFeed, "the vehicle_types feed", personal=False)
 
 
 def parse_station_information(body: bytes) -> list[StationInformation]:

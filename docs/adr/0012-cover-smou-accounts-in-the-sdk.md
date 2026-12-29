@@ -18,6 +18,7 @@ The SDK will cover the SMOU and Bicing account routes that concern Bicing or the
 
 - Stations still come from GBFS.
 - Accounts have their own sync and async clients, so the station client never handles a password, token or key.
+- We sign in as SMOU's website, whose client secret is public in its JavaScript. The iPhone app's sign-in needs a code sent to the person.
 - The caller supplies the API key. Without it, only the methods that need it fail, before anything is sent.
 - The client keeps the session, but not the password. It never signs in again, refreshes or retries on its own.
 - An incomplete answer (HTTP 206) is an error, because SMOU sends an empty list with it.
@@ -26,7 +27,7 @@ The SDK will cover the SMOU and Bicing account routes that concern Bicing or the
 
 - Python projects can use a Bicing account through typed methods.
 - These routes can change without notice, and using them may break SMOU's terms.
-- A reservation cannot be sent twice by accident, but after a timeout the caller must find out whether it was made.
+- A reservation cannot be sent twice by accident, but after any error the caller must find out whether it was made.
 - Callers must keep sessions safe and refresh them.
 - Models were built from one account, so most account fields are optional.
 - Unlocking is untested against Bicing.
