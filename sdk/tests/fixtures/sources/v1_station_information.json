@@ -1,0 +1,64 @@
+{
+ "last_updated": 1798582662,
+ "ttl": 0,
+ "data": {
+  "stations": [
+   {
+    "station_id": "1",
+    "external_id": "fc540556-eb2f-11ef-896d-0a9e2ea61361",
+    "name": "GRAN VIA CORTS CATALANES, 760",
+    "physical_configuration": "ELECTRICBIKESTATION",
+    "lat": 41.3979779,
+    "lon": 2.1801069,
+    "altitude": 16.0,
+    "address": "GRAN VIA CORTS CATALANES, 760",
+    "cross_street": "02-Eixample/05-el Fort Pienc",
+    "post_code": "08013",
+    "capacity": 46,
+    "is_charging_station": true,
+    "rental_methods": [
+     "key",
+     "transitcard",
+     "creditcard",
+     "phone"
+    ],
+    "groups": [
+     "40.03"
+    ],
+    "obcn": "1",
+    "short_name": "1",
+    "nearby_distance": 1000.0,
+    "_ride_code_support": true,
+    "rental_uris": {}
+   },
+   {
+    "station_id": "2",
+    "external_id": "fc540b82-eb2f-11ef-896d-0a9e2ea61361",
+    "name": "C/ ROGER DE FLOR, 126",
+    "physical_configuration": "ELECTRICBIKESTATION",
+    "lat": 41.3954877,
+    "lon": 2.1771985,
+    "altitude": 17.0,
+    "address": "C/ ROGER DE FLOR, 126",
+    "cross_street": "02-Eixample/05-el Fort Pienc",
+    "post_code": "08013",
+    "capacity": 29,
+    "is_charging_station": true,
+    "rental_methods": [
+     "key",
+     "transitcard",
+     "creditcard",
+     "phone"
+    ],
+    "groups": [
+     "40.05"
+    ],
+    "obcn": "2",
+    "short_name": "2",
+    "nearby_distance": 1000.0,
+    "_ride_code_support": true,
+    "rental_uris": {}
+   }
+  ]
+ }
+}

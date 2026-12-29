@@ -1,0 +1,24 @@
+{
+ "last_updated": 1798582667,
+ "ttl": 0,
+ "data": {
+  "plans": [
+   {
+    "plan_id": "1",
+    "name": "Tarifa Plana",
+    "currency": "EUR",
+    "price": 50.0,
+    "description": "",
+    "is_taxable": 0
+   },
+   {
+    "plan_id": "2",
+    "name": "Tarifa d'ús",
+    "currency": "EUR",
+    "price": 35.0,
+    "description": "",
+    "is_taxable": 0
+   }
+  ]
+ }
+}

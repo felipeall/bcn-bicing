@@ -1,0 +1,49 @@
+{
+ "url_icon": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio.png",
+ "url_icon2": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio2.png",
+ "url_icon3": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio3.png",
+ "url_icon4": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio4.png",
+ "url_icon5": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio5.png",
+ "estacions_icon": "/modules/custom/mapa_disponibilitat/assets/icons/estacions.png",
+ "parametros_filtro": [],
+ "stations": [
+  {
+   "id": "614",
+   "type": "BIKE",
+   "latitude": 41.4123015,
+   "longitude": 2.209167,
+   "streetName": "C/ AGRICULTURA, 116",
+   "streetNumber": "",
+   "slots": 26,
+   "bikes": 14,
+   "type_bicing": 2,
+   "electrical_bikes": 7,
+   "mechanical_bikes": 7,
+   "status": 1,
+   "disponibilidad": 25,
+   "icon": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio-25.png",
+   "transition_start": "",
+   "transition_end": "",
+   "obcn": "594"
+  },
+  {
+   "id": "610",
+   "type": "BIKE",
+   "latitude": 41.39901908315772,
+   "longitude": 2.192897271694796,
+   "streetName": "C/ ÀVILA, 102",
+   "streetNumber": "",
+   "slots": 13,
+   "bikes": 14,
+   "type_bicing": 2,
+   "electrical_bikes": 3,
+   "mechanical_bikes": 11,
+   "status": 1,
+   "disponibilidad": 50,
+   "icon": "/modules/custom/mapa_disponibilitat/assets/icons/ubicacio-50.png",
+   "transition_start": "",
+   "transition_end": "",
+   "obcn": "544"
+  }
+ ]
+}

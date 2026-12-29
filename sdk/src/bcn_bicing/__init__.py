@@ -1,5 +1,10 @@
-"""Unofficial typed SDK for Barcelona Bicing stations and accounts."""
+"""Unofficial typed SDK for Barcelona Bicing stations and accounts.
 
+What each source returns in its own shape is in ``gbfs_v1``, ``gbfs_v2``, ``gbfs_v3``, ``website``,
+``maps`` and ``smou``.
+"""
+
+from . import gbfs_v1, gbfs_v2, gbfs_v3, maps, smou, website
 from ._gbfs import StationInformation, StationStatus, VehicleType, build_stations
 from .account import (
     BicingStatus,
@@ -26,16 +31,19 @@ from .account import (
     Unpaid,
     User,
 )
-from .account_client import AsyncBicingAccountClient, BicingAccountClient
 from .client import AsyncBicingClient, BicingClient
 from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
 from .models import Area, Bikes, Docks, Prediction, Station
 
 __all__ = [
+    "gbfs_v1",
+    "gbfs_v2",
+    "gbfs_v3",
+    "maps",
+    "smou",
+    "website",
     "Area",
-    "AsyncBicingAccountClient",
     "AsyncBicingClient",
-    "BicingAccountClient",
     "BicingAuthError",
     "BicingClient",
     "BicingDataError",

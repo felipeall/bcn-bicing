@@ -1,0 +1,27 @@
+[
+ {
+  "serviceId": 4,
+  "name": "Bicing",
+  "description": "No desc",
+  "status": "enabled",
+  "mandatory": [
+   "creditcard"
+  ],
+  "order": 1,
+  "family": "highlights",
+  "extraInfo": null
+ },
+ {
+  "serviceId": 1,
+  "name": "Parquímetre",
+  "description": "Gaudeix ara dels avantatges d'una nova modalitat de pagament.  Mitjançant el teu telèfon mòbil que hem preparat pensant en tu.",
+  "status": "enabled",
+  "mandatory": [
+   "vehicle",
+   "creditcard"
+  ],
+  "order": 2,
+  "family": "highlights",
+  "extraInfo": null
+ }
+]
