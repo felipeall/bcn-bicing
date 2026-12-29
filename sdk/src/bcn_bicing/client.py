@@ -7,14 +7,14 @@ from ._core.http import DEFAULT_TIMEOUT, AsyncHttp, SyncHttp
 from ._stations import routes as _feeds
 from ._stations.join import build_stations
 from ._stations.models import StationInformation, StationStatus, VehicleType
-from .bicing import AsyncBicing, Bicing
-from .gbfs import AsyncGbfs, Gbfs
-from .maps import AsyncMaps, Maps
 from .models import Station
+from .providers.bicing import AsyncBicing, Bicing
+from .providers.gbfs import AsyncGbfs, Gbfs
+from .providers.maps import AsyncMaps, Maps
+from .providers.smou import AsyncSmou, Smou
+from .providers.smou._routes import sign_in as _sign_in
+from .providers.website import AsyncWebsite, Website
 from .session import Session
-from .smou import AsyncSmou, Smou
-from .smou._routes import sign_in as _sign_in
-from .website import AsyncWebsite, Website
 
 
 class BicingClient:

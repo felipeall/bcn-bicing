@@ -12,11 +12,16 @@ Requires Python 3.12 or later.
 
 Most people need only `get_stations()`, which needs no account. To choose where data comes from, use a section of the client. The same information is often in several, and each keeps its own shape.
 
-Every section has a package of the same name with its models, for type hints:
+Every section has a module of the same name with its types, for type hints:
 
 ```python
-from bcn_bicing.gbfs.v2 import StationStatus  # what client.gbfs.v2.station_status() lists
-from bcn_bicing.smou import Ticket  # what client.smou.tickets() lists
+from bcn_bicing import gbfs, smou
+
+
+def total(tickets: list[smou.Ticket]) -> float: ...  # from client.smou.tickets()
+
+
+def in_service(station: gbfs.v2.StationStatus) -> bool: ...  # from client.gbfs.v2.station_status()
 ```
 
 | Section | Where it reads | Needs |
@@ -85,7 +90,7 @@ The open standard for bike-share data. Bicing offers three versions, and they di
 | Totals of bikes and stations | No | Yes | Yes |
 | Prices by the minute | Yes | Yes | No |
 
-`language` is `ca`, `en`, `es`, `fr` or `nl`: the type is `bcn_bicing.gbfs.Language`. Methods return what is inside each feed, without its `last_updated`, `ttl` and `version`. Models are in `bcn_bicing.gbfs.v3`, `bcn_bicing.gbfs.v2` and `bcn_bicing.gbfs.v1`.
+`language` is `ca`, `en`, `es`, `fr` or `nl`: the type is `gbfs.Language`. Methods return what is inside each feed, without its `last_updated`, `ttl` and `version`. Models are in `gbfs.v3`, `gbfs.v2` and `gbfs.v1`, with `from bcn_bicing import gbfs`.
 
 ```python
 with BicingClient() as client:
@@ -134,7 +139,7 @@ with BicingClient() as client:
 
 ## Website
 
-Models are in `bcn_bicing.website`.
+Models are in `website`, with `from bcn_bicing import website`.
 
 | Needs | Method | Returns | What it is |
 |---|---|---|---|
@@ -142,7 +147,7 @@ Models are in `bcn_bicing.website`.
 
 ## Maps
 
-Models are in `bcn_bicing.maps`.
+Models are in `maps`, with `from bcn_bicing import maps`.
 
 | Needs | Method | Returns | What it is |
 |---|---|---|---|
@@ -152,7 +157,7 @@ Models are in `bcn_bicing.maps`.
 
 ## SMOU
 
-Models are in `bcn_bicing.smou`. The account ones are listed [below](#account-models).
+Models are in `smou`, with `from bcn_bicing import smou`. The account ones are listed [below](#account-models).
 
 ```python
 with BicingClient() as client:
@@ -199,7 +204,7 @@ with BicingClient() as client:
 | 🟡 Sign-in | `incident_subjects()` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
 
 - `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that `get_stations()` does not.
-- `service` is `agilpark`, `apparkb` or `endolla`: the type is `bcn_bicing.smou.ServiceName`.
+- `service` is `agilpark`, `apparkb` or `endolla`: the type is `smou.ServiceName`.
 - `tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `payment_status()`, `-1` means that nothing is owed.
 
