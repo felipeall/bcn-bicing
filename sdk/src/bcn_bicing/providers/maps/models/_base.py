@@ -4,10 +4,10 @@ from typing import Any
 
 from pydantic import AliasChoices, AwareDatetime, Field, model_validator
 
-from ...._core.model import SourceModel
+from ...._core.model import ProviderModel
 
 
-class _Layer(SourceModel):
+class _Layer(ProviderModel):
     station_id: str = Field(validation_alias=AliasChoices("station_id", "STATION_ID"))
     lat: float
     lon: float

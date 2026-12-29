@@ -19,7 +19,7 @@ import bcn_bicing
 from bcn_bicing import AsyncBicingClient, BicingClient, BicingDataError, Session
 
 FIXTURES = Path(__file__).parent / "fixtures"
-SAMPLES = FIXTURES / "sources"
+SAMPLES = FIXTURES / "providers"
 PBSC = "https://barcelona.publicbikesystem.net"
 V3 = f"{PBSC}/customer/gbfs/v3.0"
 V2 = f"{PBSC}/customer/gbfs/v2"
@@ -330,12 +330,12 @@ def test_every_method_is_tested_and_says_what_it_needs(client: object) -> None:
 
 PACKAGE = Path(bcn_bicing.__file__).parent
 ALWAYS = {"__init__.py", "models", "_routes", "_section.py", "_async_section.py"}
-# Only where a source needs them.
+# Only where a provider needs them.
 SOMETIMES = {"_inputs.py", "_answers.py"}
 
 
 @pytest.mark.parametrize("section", SECTIONS)
-def test_every_source_has_the_same_layout(section: str) -> None:
+def test_every_provider_has_the_same_layout(section: str) -> None:
     folder = PACKAGE / "providers" / section.replace(".", "/")
 
     def names(path: Path) -> set[str]:

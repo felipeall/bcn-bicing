@@ -6,10 +6,10 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from pydantic.alias_generators import to_camel
 
 
-class SourceModel(BaseModel):
-    """The base of every model that keeps a source's own shape.
+class ProviderModel(BaseModel):
+    """The base of every model that keeps a provider's own shape.
 
-    Sources often send null where they mean nothing, so null counts as missing: an optional
+    Providers often send null where they mean nothing, so null counts as missing: an optional
     field gets its default, such as an empty list, and a required one is still an error.
     """
 
@@ -23,7 +23,7 @@ class SourceModel(BaseModel):
         return value
 
 
-class AppModel(SourceModel):
+class AppModel(ProviderModel):
     """The base for the routes behind the official app: SMOU's, and Bicing's account routes.
 
     They write names like ``planName``, which this reads into fields like ``plan_name``.

@@ -1,4 +1,4 @@
-"""One call to a source, as data: the address, what it needs, and what comes back.
+"""One call to a provider, as data: the address, what it needs, and what comes back.
 
 Both clients send the same requests, so a route is described only once.
 """
@@ -66,7 +66,7 @@ class Request[T]:
         }
 
     def parse(self, body: bytes) -> T:
-        found = read_json(body, self.answer, self.inside, source=self.name, personal=self.personal)
+        found = read_json(body, self.answer, self.inside, address=self.name, personal=self.personal)
         return cast(T, self.convert(found) if self.convert else found)
 
     def read(self, response: httpx.Response) -> T:

@@ -9,7 +9,7 @@ from ..errors import BicingDataError
 
 
 def read_json(
-    body: bytes, type_: Any, inside: tuple[str, ...], *, source: str, personal: bool
+    body: bytes, type_: Any, inside: tuple[str, ...], *, address: str, personal: bool
 ) -> Any:
     """Return what is ``inside`` the JSON, or raise BicingDataError.
 
@@ -19,7 +19,7 @@ def read_json(
         found = _adapter(type_, inside).validate_json(body)
     except ValidationError as error:
         if not personal:
-            raise BicingDataError(f"Unexpected data from {source}: {error}") from error
+            raise BicingDataError(f"Unexpected data from {address}: {error}") from error
         errors = error.errors(include_url=False, include_input=False)
     else:
         for key in inside:
@@ -30,7 +30,7 @@ def read_json(
         f"{'.'.join(map(str, e['loc'])) or 'body'}: {e['msg']}" for e in errors[:5]
     )
     more = f"; and {len(errors) - 5} more" if len(errors) > 5 else ""
-    raise BicingDataError(f"Unexpected data from {source}: {problems}{more}")
+    raise BicingDataError(f"Unexpected data from {address}: {problems}{more}")
 
 
 # Building one is slow, and there is one for each route.

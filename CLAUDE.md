@@ -39,9 +39,9 @@ A released version never changes: fix a bad release with a new one. The API is v
 ## Rules
 
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
-- **Each source is a package in `sdk/src/bcn_bicing/providers/` with the same layout:** `models/` what comes back, `_routes/` addresses, both split by the same topics; `_section.py` and `_async_section.py` public methods; `_inputs.py` what callers pass in and `_answers.py` answers we reshape, where needed. Keep models, checks and parsing out of `_routes/`. `docs/DEVELOPMENT.md` has the details.
+- **Each provider is a package in `sdk/src/bcn_bicing/providers/` with the same layout:** `models/` what comes back, `_routes/` addresses, both split by the same topics; `_section.py` and `_async_section.py` public methods; `_inputs.py` what callers pass in and `_answers.py` answers we reshape, where needed. Keep models, checks and parsing out of `_routes/`. `docs/DEVELOPMENT.md` has the details.
 - **Upstream addresses stay in `_routes/` and `_stations/routes.py`.** Each route declares what it `needs`; only `_core/credentials.py` hands out credentials.
-- **Sources are never merged.** Each keeps its own section and models. Change `_section.py` and `_async_section.py` together.
+- **Providers are never merged.** Each keeps its own section and models. Change `_section.py` and `_async_section.py` together.
 - **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `docs/SDK.md` and `docs/ROUTES.md` in step.
 - **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
 - **The dependency goes one way:** the backend depends on the SDK.

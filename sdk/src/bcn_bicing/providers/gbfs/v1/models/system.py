@@ -1,9 +1,9 @@
 """The feeds, and facts about Bicing itself."""
 
-from ....._core.model import SourceModel
+from ....._core.model import ProviderModel
 
 
-class PricingPlan(SourceModel):
+class PricingPlan(ProviderModel):
     plan_id: str
     name: str | None = None
     currency: str
