@@ -18,13 +18,13 @@ from .session import Session
 
 
 class BicingClient:
-    """Reads Bicing and SMOU, with one section for each source.
+    """Reads Bicing and SMOU, with one section for each provider.
 
-    ``get_stations`` is all that most people need, and needs no account. To choose the source
+    ``get_stations`` is all that most people need, and needs no account. To choose the provider
     yourself, use ``gbfs``, ``website``, ``maps``, ``smou`` or ``bicing``: each returns its own
     shape. Every method says what it needs, and raises BicingAuthError without it.
 
-    Every call goes to the source: nothing is cached, retried or refreshed on its own.
+    Every call goes to the provider: nothing is cached, retried or refreshed on its own.
     """
 
     def __init__(

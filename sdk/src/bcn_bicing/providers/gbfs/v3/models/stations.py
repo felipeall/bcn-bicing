@@ -4,16 +4,16 @@ from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from ....._core.model import SourceModel
+from ....._core.model import ProviderModel
 from ...models import DockCount, VehicleCount
 
 
-class Text(SourceModel):
+class Text(ProviderModel):
     text: str
     language: str
 
 
-class StationInformation(SourceModel):
+class StationInformation(ProviderModel):
     station_id: str
     name: list[Text] = Field(min_length=1)
     short_name: list[Text] = []
@@ -33,7 +33,7 @@ class StationInformation(SourceModel):
     vehicle_docks_capacity: list[DockCount] = []
 
 
-class StationStatus(SourceModel):
+class StationStatus(ProviderModel):
     station_id: str
     num_vehicles_available: int
     num_vehicles_disabled: int | None = None
@@ -47,7 +47,7 @@ class StationStatus(SourceModel):
     last_reported: AwareDatetime
 
 
-class VehicleType(SourceModel):
+class VehicleType(ProviderModel):
     vehicle_type_id: str
     form_factor: str
     propulsion_type: str

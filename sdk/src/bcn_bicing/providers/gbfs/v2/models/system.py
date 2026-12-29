@@ -2,16 +2,16 @@
 
 from pydantic import Field
 
-from ....._core.model import SourceModel
+from ....._core.model import ProviderModel
 from ...models import MinutePrice
 
 
-class VehicleTotals(SourceModel):
+class VehicleTotals(ProviderModel):
     mechanical: int | None = Field(default=None, validation_alias="_mechanical_count")
     ebike: int | None = Field(default=None, validation_alias="_ebike_count")
 
 
-class SystemInformation(SourceModel):
+class SystemInformation(ProviderModel):
     system_id: str
     timezone: str
     language: str | None = None
@@ -26,7 +26,7 @@ class SystemInformation(SourceModel):
     mobile_minimum_supported_version: str | None = None
 
 
-class PricingPlan(SourceModel):
+class PricingPlan(ProviderModel):
     plan_id: str
     name: str | None = None
     currency: str

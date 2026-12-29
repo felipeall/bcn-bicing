@@ -8,7 +8,7 @@ uv add bcn-bicing   # or: pip install bcn-bicing
 
 Requires Python 3.12 or later.
 
-## Choosing a source
+## Choosing a provider
 
 Most people need only `get_stations()`, which needs no account. To choose where data comes from, use a section of the client. The same information is often in several, and each keeps its own shape.
 

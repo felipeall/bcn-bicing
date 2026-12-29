@@ -39,16 +39,16 @@ sdk/                        SDK, installs as bcn-bicing
 │   ├── models.py           Our station model
 │   ├── session.py          A signed-in account
 │   ├── errors.py           Public errors
-│   ├── _core/              What every source uses, and knows about none of them
-│   │   ├── request.py      One call to a source, described as data
+│   ├── _core/              What every provider uses, and knows about none of them
+│   │   ├── request.py      One call to a provider, described as data
 │   │   ├── credentials.py  What a route needs, and the only code that hands it over
 │   │   ├── http.py         Sends requests, sync and async
 │   │   ├── answer.py       Reads JSON as the type we expect
-│   │   ├── model.py        The base of every source's models
+│   │   ├── model.py        The base of every provider's models
 │   │   ├── types.py        Kinds of value that several models share
 │   │   └── section.py      The base of every section
 │   ├── _stations/          Reads and joins the three feeds of get_stations
-│   └── providers/          One package per source, all with the same layout
+│   └── providers/          One package per provider, all with the same layout
 │       ├── gbfs/           client.gbfs, with v1/, v2/ and v3/
 │       ├── website/        client.website
 │       ├── maps/           client.maps
@@ -72,11 +72,11 @@ api/                        Backend, installs as bcn-bicing-api
 └── tests/                  Mirrors app/
 ```
 
-Every source is a package in `providers/` with the same layout, and each part has one job. A test checks it.
+Every provider is a package in `providers/` with the same layout, and each part has one job. A test checks it.
 
 | Part | Its job |
 |---|---|
-| `models/` | What comes back, in the source's own shape |
+| `models/` | What comes back, in the provider's own shape |
 | `_routes/` | One function per route: its address, what comes back and what it needs. No models, checks or parsing |
 | `_section.py` | The public methods of the sync client, which only send a route |
 | `_async_section.py` | The same methods for asyncio |
@@ -85,7 +85,7 @@ Every source is a package in `providers/` with the same layout, and each part ha
 
 `models/` and `_routes/` have one file for each topic, with the same names in both. What the topics share is in `_base.py`, such as the address that every route starts with.
 
-| Source | Topics |
+| Provider | Topics |
 |---|---|
 | `gbfs/v1/`, `gbfs/v2/`, `gbfs/v3/` | `stations`, `system` |
 | `website/` | `stations` |
@@ -95,7 +95,7 @@ Every source is a package in `providers/` with the same layout, and each part ha
 
 `gbfs/` itself holds the three versions, and what they share: `models/` and `_inputs.py`.
 
-A source does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
+A provider does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
 
 The backend depends on the SDK, never the reverse.
 
@@ -115,13 +115,13 @@ Tests never use the network. The files in `sdk/tests/fixtures/` are real respons
 
 Account tests use made-up data written in the test itself. **Never save an answer from a real account**, even with names removed.
 
-The files in `sdk/tests/fixtures/sources/` are real public responses from 29 December 2026, cut down to two items each.
+The files in `sdk/tests/fixtures/providers/` are real public responses from 29 December 2026, cut down to two items each.
 
 To add a route:
 
 1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `_inputs.py`.
 2. Add a function to the same topic in `_routes/`, and the same method to `_section.py` and `_async_section.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
-3. Add it to the table in `test_sources.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
+3. Add it to the table in `test_providers.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
 4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
 
 ## Documentation

@@ -1111,7 +1111,7 @@ def test_a_complete_answer_exists_for_every_account_model() -> None:
         for value in vars(package).values()
         if isinstance(value, type)
         and issubclass(value, BaseModel)
-        # The answers of public routes are checked against real samples, in test_sources.py.
+        # The answers of public routes are checked against real samples, in test_providers.py.
         and not value.__module__.endswith((".lists", ".legal"))
     }
     assert len(models) > 20

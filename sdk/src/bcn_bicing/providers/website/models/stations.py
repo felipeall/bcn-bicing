@@ -2,10 +2,10 @@
 
 from pydantic import Field
 
-from ...._core.model import SourceModel
+from ...._core.model import ProviderModel
 
 
-class Station(SourceModel):
+class Station(ProviderModel):
     """``status``, ``type_bicing`` and ``disponibilidad`` are codes the website does not explain."""
 
     id: str

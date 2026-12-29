@@ -27,7 +27,7 @@ What you need depends on what you want:
 | You want | Use | Needs |
 |---|---|---|
 | Stations, the simple way | `client.get_stations()` | 🟢 Nothing |
-| Stations from a source you choose | `client.gbfs`, `client.website`, `client.maps` | 🟢 Nothing |
+| Stations from a provider you choose | `client.gbfs`, `client.website`, `client.maps` | 🟢 Nothing |
 | Predictions | `client.smou` | 🟢 Nothing |
 | Your plans, cards, ride totals and SMOU account | `client.smou` | 🟡 SMOU sign-in |
 | Your profile and trips, and reserving or unlocking a bike | `client.bicing` | 🔴 SMOU sign-in and Bicing's API key |
@@ -40,7 +40,7 @@ with BicingClient(api_key="...") as client:  # the key is only for client.bicing
     print(client.bicing.profile().can_reserve)  # needs the API key too
 ```
 
-Accounts, predictions and choosing a source need version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app.
+Accounts, predictions and choosing a provider need version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app.
 
 It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
 

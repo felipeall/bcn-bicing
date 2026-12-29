@@ -4,10 +4,10 @@ from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from ....._core.model import SourceModel
+from ....._core.model import ProviderModel
 
 
-class StationInformation(SourceModel):
+class StationInformation(ProviderModel):
     station_id: str
     name: str
     lat: float
@@ -29,12 +29,12 @@ class StationInformation(SourceModel):
     ride_code_support: bool | None = Field(default=None, validation_alias="_ride_code_support")
 
 
-class BikeTypeCounts(SourceModel):
+class BikeTypeCounts(ProviderModel):
     mechanical: int | None = None
     ebike: int | None = None
 
 
-class StationStatus(SourceModel):
+class StationStatus(ProviderModel):
     station_id: str
     status: str | None = None
     num_bikes_available: int
