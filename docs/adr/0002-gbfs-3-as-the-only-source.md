@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for station data. [ADR 0012](./0012-cover-smou-accounts-in-the-sdk.md) covers accounts. One reason below no longer holds: SMOU's map layer does have a report time for each station. The decision stands, because it repeats GBFS without being a documented standard.
+Superseded by [ADR 0014](./0014-offer-every-source.md) for the SDK, which now offers every source. It still holds for `get_stations()` and the HTTP API. [ADR 0012](./0012-cover-smou-accounts-in-the-sdk.md) covers accounts. One reason below no longer holds: SMOU's map layer does have a report time for each station. GBFS stays the default, because it is a documented standard.
 
 ## Context
 

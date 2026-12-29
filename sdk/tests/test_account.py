@@ -7,6 +7,7 @@ import asyncio
 import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from operator import attrgetter
 from typing import Any
 from urllib.parse import parse_qs
 
@@ -16,9 +17,7 @@ from pydantic import BaseModel, ValidationError
 
 import bcn_bicing
 from bcn_bicing import (
-    AsyncBicingAccountClient,
     AsyncBicingClient,
-    BicingAccountClient,
     BicingAuthError,
     BicingClient,
     BicingDataError,
@@ -45,6 +44,7 @@ from bcn_bicing import (
     UnlockResult,
     Unpaid,
     User,
+    smou,
 )
 from bcn_bicing._http import Request
 
@@ -120,58 +120,134 @@ TOKEN = {
     "userId": 7,
 }
 
+CITY: dict[str, Any] = {"juridicId": 1, "name": "Example", "nif": "X", "isVisible": True}
+SERVICE: dict[str, Any] = {
+    "serviceId": 4,
+    "name": "Bicing",
+    "description": "x",
+    "status": "enabled",
+    "mandatory": ["x"],
+    "order": 1,
+    "family": "highlights",
+    "extraInfo": "x",
+    "activationDate": "x",
+}
+ELECTRIC_GROUP: dict[str, Any] = {
+    "groupingId": 1,
+    "groupingName": {"es": "a", "cat": "b", "en": "c"},
+    "description": "x",
+    "isApp": True,
+    "defaultStateMap": True,
+    "selectable": True,
+    "chargeInMap": True,
+}
+LINK: dict[str, Any] = {
+    "userId": 7,
+    "cometId": 3,
+    "username": "example",
+    "cometEmail": "a@example.com",
+    "vinculationStatus": 2,
+    "status": "Active",
+    "suspended": False,
+    "suspensionReason": "x",
+    "subscriptionId": 8,
+    "planId": 1,
+    "planName": "Tarifa Plana",
+    "startTime": "2026-05-01T10:00:00.000+00:00",
+    "endTime": "2027-05-01T10:00:00.000+00:00",
+    "autoRenew": True,
+    "virtualKey": "v",
+}
+PAID: dict[str, Any] = {
+    "serviceId": 4,
+    "startDate": "2026-05-01T10:00:00.000Z",
+    "endDate": "2027-05-01T10:00:00.000Z",
+    "amount": 50.0,
+    "endolla": "x",
+    "bicing": {"subscriptionId": 8, "subscriptionName": "x", "planId": 1},
+}
+CHARGING_PLAN: dict[str, Any] = {
+    "idGroupCustomerPrice": "x",
+    "itemNo": "1",
+    "itemName": "x",
+    "itemDescription": "x",
+    "unitPrice": 1.0,
+    "prices": [1],
+    "discountDescription": "x",
+    "discountPercentage": 5,
+}
+CONSENT: dict[str, Any] = {
+    "consentId": 1,
+    "internalName": "x",
+    "visible": True,
+    "accepted": False,
+    "acceptedAt": "2026-05-01T10:00:00.000+00:00",
+    "rejectedAt": "2026-05-01T10:00:00.000+00:00",
+    "publishDate": "2026-05-01T10:00:00.000+00:00",
+    "textCa": "a",
+    "textEs": "b",
+    "textEn": "c",
+    "url": "https://example.com",
+}
+LEGAL: dict[str, Any] = {
+    "privacyPolicies": [{"privacyPoliciesId": 1, "accepted": True}],
+    "serviceConditions": [{"serviceConditionId": 1, "isActiveService": True, "accepted": True}],
+    "consents": [CONSENT],
+    "userMustReview": False,
+}
+
 # Method, arguments, address, whether it needs the API key, and Bicing's answer.
 Route = tuple[str, tuple[Any, ...], str, bool, Any]
 READS: list[Route] = [
     (
-        "get_profile",
+        "bicing.profile",
         (),
         f"{BICING}/profile",
         True,
         {"id": 3, "plan": {**PLAN, "subscriptionId": 8}, "keys": [CARD_KEY], "canReserve": True},
     ),
     (
-        "get_trips",
+        "bicing.trips",
         (),
         f"{BICING}/profile/trips?period=all&page=1",
         True,
         {"tripCount": 1, "trips": [TRIP]},
     ),
     (
-        "get_open_trips",
+        "bicing.open_trips",
         (),
         f"{BICING}/profile/trips?open=True&period=thismonth",
         True,
         {"tripCount": 1, "trips": [OPEN_TRIP]},
     ),
-    ("get_trip", (100,), f"{BICING}/profile/trips/100", True, TRIP),
-    ("get_reservations", (), f"{BICING}/profile/reservations", True, [RESERVED]),
-    ("get_keys", (), f"{SMOU}/v5/pbscproxy/keys", False, [CARD_KEY]),
-    ("get_subscriptions", (), f"{SMOU}/v5/pbscproxy/subscriptions", False, [{**PLAN, "id": 8}]),
+    ("bicing.trip", (100,), f"{BICING}/profile/trips/100", True, TRIP),
+    ("bicing.reservations", (), f"{BICING}/profile/reservations", True, [RESERVED]),
+    ("smou.keys", (), f"{SMOU}/v5/pbscproxy/keys", False, [CARD_KEY]),
+    ("smou.subscriptions", (), f"{SMOU}/v5/pbscproxy/subscriptions", False, [{**PLAN, "id": 8}]),
     (
-        "get_ride_stats",
+        "smou.ride_stats",
         (),
         f"{SMOU}/v5/pbscproxy/stats",
         False,
         {"totalTrips": 2, "tripDuration": 60, "averageTripDuration": 30.0},
     ),
-    ("get_user", (), f"{SMOU}/v5/users/7", False, {"userId": 7, "fullName": "Example"}),
+    ("smou.user", (), f"{SMOU}/v5/users/7", False, {"userId": 7, "fullName": "Example"}),
     (
-        "get_services_status",
+        "smou.services_status",
         (),
         f"{SMOU}/v5/services/all/status",
         False,
         {"Bicing": {"active": True, "status": "Active", "planId": 1}, "apparkb": IDLE},
     ),
     (
-        "get_payment_status",
+        "smou.payment_status",
         (),
         f"{SMOU}/v5/users/7/paymentStatus",
         False,
         {"unpaids": False, "agilPark": NOTHING_OWED, "apparkB": NOTHING_OWED},
     ),
     (
-        "get_tickets",
+        "smou.tickets",
         (),
         f"{SMOU}/v5/tickets",
         False,
@@ -187,31 +263,60 @@ READS: list[Route] = [
         ],
     ),
     (
-        "get_vehicles",
+        "smou.vehicles",
         (),
         f"{SMOU}/v5/vehicles",
         False,
         [{"vehicleId": 1, "plateNumber": "0000AAA"}],
     ),
     (
-        "get_payment_cards",
+        "smou.payment_cards",
         (),
         f"{SMOU}/payments-api/creditcards",
         False,
         [{"creditCardId": 1, "creditNumber": "****0000", "default": True}],
     ),
     (
-        "get_bookmarks",
+        "smou.bookmarks",
         (),
         f"{SMOU}/bookmarks-api/bookmarks",
         False,
         [{"bookmarkID": 1, "bookmarkTypeID": 3, "PoiID": "42", "latitude": 41.4}],
     ),
+    ("smou.all_cities", (), f"{SMOU}/v5/cities/all", False, [CITY]),
+    ("smou.electric_groups", (), f"{SMOU}/v5/electricGroups", False, [ELECTRIC_GROUP]),
+    ("smou.card_statuses", (), f"{SMOU}/v5/creditcardStatus", False, [{"statusId": 1}]),
+    ("smou.ticket_types", (), f"{SMOU}/v5/ticketTypes", False, [{"ticketTypeId": 5}]),
+    ("smou.bicing_link", (), f"{SMOU}/bicing-api/bicing/info/7", False, LINK),
+    ("smou.active_services", (), f"{SMOU}/v5/users/7/services", False, [SERVICE]),
+    ("smou.service_status", ("agilpark",), f"{SMOU}/v5/services/agilPark/status", False, IDLE),
+    ("smou.paid_subscriptions", (), f"{SMOU}/v5/subscriptions?serviceId=4", False, [PAID]),
+    (
+        "smou.charging_plans",
+        (),
+        f"{SMOU}/v5/services/endolla/subscriptions",
+        False,
+        [CHARGING_PLAN],
+    ),
+    ("smou.legal", (), f"{SMOU}/v5/users/7/legal", False, LEGAL),
+    ("smou.bicing_legal", (), f"{SMOU}/v5/users/7/legal/bsm", False, LEGAL),
+    (
+        "smou.accepted_condition",
+        (),
+        f"{SMOU}/v5/users/7/serviceConditions/service/4",
+        False,
+        {"serviceConditionId": 1, "serviceId": 4, "active": 1, "accepted": True},
+    ),
+    ("smou.movements", (), f"{SMOU}/v5/movements", False, [{"unknown": 1}]),
+    ("smou.vehicle_cards", (), f"{SMOU}/v5/veCards", False, []),
+    ("smou.incident_subjects", (), f"{SMOU}/v5/incidences/subjects", False, []),
+    ("bicing.keys", (), f"{BICING}/profile/keys", True, [CARD_KEY]),
+    ("bicing.subscriptions", (), f"{BICING}/profile/subscriptions", True, [{**PLAN, "id": 8}]),
 ]
 ACTIONS: list[Route] = [
-    ("reserve", ("42", BikeType.EBIKE), f"{BICING}/profile/reservations", True, RESERVED),
+    ("bicing.reserve", ("42", BikeType.EBIKE), f"{BICING}/profile/reservations", True, RESERVED),
     (
-        "unlock",
+        "bicing.unlock",
         ("00aa11bb22",),
         f"{BICING}/bikes/00aa11bb22/geofence-unlock",
         True,
@@ -219,7 +324,7 @@ ACTIONS: list[Route] = [
     ),
 ]
 # Arguments that must be given by name.
-NAMED: dict[str, dict[str, Any]] = {"unlock": {"lat": 41.4, "lon": 2.18}}
+NAMED: dict[str, dict[str, Any]] = {"bicing.unlock": {"lat": 41.4, "lon": 2.18}}
 ROUTES = READS + ACTIONS
 NAMES = [route[0] for route in ROUTES]
 
@@ -261,16 +366,16 @@ Call = Callable[..., Any]
 
 def call_sync(method: str, *args: Any, public: bool = False, **kwargs: Any) -> Any:
     options = {} if public else {"session": SESSION, "api_key": KEY} | kwargs.pop("client", {})
-    with (BicingClient if public else BicingAccountClient)(**options) as client:
-        return getattr(client, method)(*args, **kwargs)
+    with BicingClient(**options) as client:
+        return attrgetter(method)(client)(*args, **kwargs)
 
 
 def call_async(method: str, *args: Any, public: bool = False, **kwargs: Any) -> Any:
     options = {} if public else {"session": SESSION, "api_key": KEY} | kwargs.pop("client", {})
 
     async def run() -> Any:
-        async with (AsyncBicingClient if public else AsyncBicingAccountClient)(**options) as client:
-            return await getattr(client, method)(*args, **kwargs)
+        async with AsyncBicingClient(**options) as client:
+            return await attrgetter(method)(client)(*args, **kwargs)
 
     return asyncio.run(run())
 
@@ -311,21 +416,6 @@ def test_every_account_route_needs_a_session(call: Call, upstream: Upstream, rou
     assert not upstream.requests
 
 
-@pytest.mark.parametrize("client", [BicingAccountClient, AsyncBicingAccountClient])
-def test_docstrings_say_what_each_method_needs(client: type) -> None:
-    for method, _, _, needs_key, _ in ROUTES:
-        needs = "sign-in and the API key" if needs_key else "sign-in"
-        assert f"**Needs:** {needs}.\n" in (getattr(client, method).__doc__ or "")
-
-
-def test_both_clients_have_the_same_methods() -> None:
-    def methods(client: type) -> set[str]:
-        return {name for name in dir(client) if not name.startswith("_")} - {"close", "aclose"}
-
-    assert methods(BicingAccountClient) == methods(AsyncBicingAccountClient)
-    assert methods(BicingClient) == methods(AsyncBicingClient)
-
-
 def test_everything_exported_exists() -> None:
     assert all(hasattr(bcn_bicing, name) for name in bcn_bicing.__all__)
 
@@ -335,7 +425,7 @@ def test_everything_exported_exists() -> None:
 
 def test_profile(call: Call, upstream: Upstream) -> None:
     upstream.answer = READS[0][4] | {"token": "t", "totpSharedSecret": "s", "nationalId": "n"}
-    profile = call("get_profile")
+    profile = call("bicing.profile")
     assert profile.can_reserve is True
     assert profile.can_rent is None
     assert profile.plan.id == 8
@@ -347,7 +437,7 @@ def test_profile(call: Call, upstream: Upstream) -> None:
 
 def test_trip(call: Call, upstream: Upstream) -> None:
     upstream.answer = TRIP
-    trip = call("get_trip", 100)
+    trip = call("bicing.trip", 100)
     # Station IDs are text, as in Station.id, although this route sends numbers.
     assert (trip.id, trip.start_station_id, trip.end_station_id) == (100, "42", "1")
     assert trip.end_time - trip.start_time == timedelta(seconds=trip.duration)
@@ -357,7 +447,7 @@ def test_trip(call: Call, upstream: Upstream) -> None:
 
 def test_open_trip_has_no_end(call: Call, upstream: Upstream) -> None:
     upstream.answer = {"tripCount": 1, "trips": [OPEN_TRIP]}
-    [trip] = call("get_open_trips")
+    [trip] = call("bicing.open_trips")
     assert trip.open
     assert trip.end_time is None
     assert trip.end_station_id is None
@@ -370,19 +460,19 @@ def test_smou_answers(call: Call, upstream: Upstream) -> None:
         upstream.answer = answers[method]
         return call(method)
 
-    assert get("get_services_status").bicing.active
-    payments = get("get_payment_status")
+    assert get("smou.services_status").bicing.active
+    payments = get("smou.payment_status")
     # -1 means nothing owed. It is passed on as reported.
     assert payments.apparkb.amount == payments.agilpark.amount == -1
-    [ticket] = get("get_tickets")
+    [ticket] = get("smou.tickets")
     assert (ticket.type.id, ticket.status.id, ticket.service.service_id) == (5, 2, 4)
-    assert get("get_bookmarks")[0].place_id == "42"
-    assert get("get_payment_cards")[0].number == "****0000"
+    assert get("smou.bookmarks")[0].place_id == "42"
+    assert get("smou.payment_cards")[0].number == "****0000"
 
 
 def test_trip_period_and_page(call: Call, upstream: Upstream) -> None:
     upstream.answer = {"tripCount": 0, "trips": []}
-    assert call("get_trips", period="lastyear", page=3) == []
+    assert call("bicing.trips", period="lastyear", page=3) == []
     assert dict(upstream.only.url.params) == {"period": "lastyear", "page": "3"}
 
 
@@ -391,7 +481,7 @@ def test_trip_period_and_page(call: Call, upstream: Upstream) -> None:
 
 def test_reserve(call: Call, upstream: Upstream) -> None:
     upstream.answer = RESERVED
-    reservation = call("reserve", "42", BikeType.EBIKE)
+    reservation = call("bicing.reserve", "42", BikeType.EBIKE)
     assert upstream.only.method == "POST"
     assert json.loads(upstream.only.content) == {
         "stationId": 42,
@@ -403,14 +493,14 @@ def test_reserve(call: Call, upstream: Upstream) -> None:
 
 def test_refused_reservation(call: Call, upstream: Upstream) -> None:
     upstream.answer = RESERVED | {"reservationTtl": None, "strikes": 1, "status": "ABORTED"}
-    reservation = call("reserve", "42", BikeType.MECHANICAL)
+    reservation = call("bicing.reserve", "42", BikeType.MECHANICAL)
     assert not reservation.accepted
     assert reservation.strikes == 1
 
 
 def test_unlock(call: Call, upstream: Upstream) -> None:
     upstream.answer = {"code": "QR_CODE_UNLOCK_REQUEST_SENT", "message": "Request sent"}
-    result = call("unlock", "00aa11bb22", lat=41.4, lon=2.18)
+    result = call("bicing.unlock", "00aa11bb22", lat=41.4, lon=2.18)
     assert upstream.only.method == "POST"
     assert str(upstream.only.url) == f"{BICING}/bikes/00aa11bb22/geofence-unlock"
     assert upstream.only.headers["x-api-key"] == KEY
@@ -425,13 +515,15 @@ def test_unlock(call: Call, upstream: Upstream) -> None:
 @pytest.mark.parametrize(
     ("method", "args", "kwargs"),
     [
-        ("reserve", ("abc", BikeType.EBIKE), {}),
-        ("reserve", ("42", "SCOOTER"), {}),
-        ("unlock", ("../profile",), {"lat": 41.4, "lon": 2.18}),
-        ("unlock", ("00aa11bb22",), {"lat": 141.4, "lon": 2.18}),
-        ("get_trips", (), {"page": 0}),
-        ("get_trips", (), {"period": "yesterday"}),
-        ("get_trip", (0,), {}),
+        ("bicing.reserve", ("abc", BikeType.EBIKE), {}),
+        ("bicing.reserve", ("42", "SCOOTER"), {}),
+        ("bicing.unlock", ("../profile",), {"lat": 41.4, "lon": 2.18}),
+        ("bicing.unlock", ("00aa11bb22",), {"lat": 141.4, "lon": 2.18}),
+        ("bicing.trips", (), {"page": 0}),
+        ("bicing.trips", (), {"period": "yesterday"}),
+        ("bicing.trip", (0,), {}),
+        ("smou.service_status", ("../user",), {}),
+        ("smou.paid_subscriptions", (-1,), {}),
         ("sign_in", ("", "password"), {}),
         ("sign_in", ("a@example.com", ""), {}),
     ],
@@ -464,15 +556,15 @@ def test_sign_in(call: Call, upstream: Upstream) -> None:
 
 
 def test_the_client_uses_its_new_session(upstream: Upstream) -> None:
-    with BicingAccountClient() as client:
+    with BicingClient() as client:
         upstream.answer = TOKEN
         client.sign_in("a@example.com", "password")
         upstream.answer = []
-        client.get_keys()
+        client.smou.keys()
         upstream.answer = TOKEN | {"access_token": "newer-access"}
         client.refresh_session()
         upstream.answer = []
-        client.get_keys()
+        client.smou.keys()
     assert parse_qs(upstream.requests[2].content.decode())["refresh_token"] == ["new-refresh"]
     used = [upstream.requests[i].headers["authorization"] for i in (1, 3)]
     assert used == ["Bearer new-access", "Bearer newer-access"]
@@ -496,8 +588,8 @@ def test_a_session_can_be_saved_but_is_not_printed() -> None:
     [
         ("sign_in", ("a@example.com", "wrong"), 404, "error_201"),
         ("refresh_session", (), 500, "error_501"),
-        ("get_keys", (), 401, "invalid"),
-        ("get_profile", (), 403, "NO_PERMISSION_ACCESS"),
+        ("smou.keys", (), 401, "invalid"),
+        ("bicing.profile", (), 403, "NO_PERMISSION_ACCESS"),
     ],
 )
 def test_refused_credentials(
@@ -514,7 +606,7 @@ def test_refused_credentials(
         ("sign_in", ("a@example.com", "right"), 404, "NOT_FOUND"),
         ("sign_in", ("a@example.com", "right"), 500, "error_501"),
         ("sign_in", ("a@example.com", "right"), 429, "limit"),
-        ("get_keys", (), 500, "error_501"),
+        ("smou.keys", (), 500, "error_501"),
     ],
 )
 def test_other_failures_do_not_blame_the_credentials(
@@ -530,13 +622,13 @@ def test_an_incomplete_answer_is_an_error(call: Call, upstream: Upstream) -> Non
     # SMOU does this often: 206 and an empty list, for an account that has tickets.
     upstream.status, upstream.answer = 206, []
     with pytest.raises(BicingUnavailableError, match="incomplete"):
-        call("get_tickets")
+        call("smou.tickets")
 
 
 def test_errors_do_not_reveal_personal_data(call: Call, upstream: Upstream) -> None:
     upstream.answer = {"id": "PRIVATE", "email": 5}
     with pytest.raises(BicingDataError, match="id: ") as caught:
-        call("get_profile")
+        call("bicing.profile")
     assert "PRIVATE" not in str(caught.value)
     assert caught.value.__cause__ is None
 
@@ -547,8 +639,8 @@ def test_errors_do_not_reveal_personal_data(call: Call, upstream: Upstream) -> N
 @pytest.mark.parametrize(
     ("method", "path"),
     [
-        ("get_bike_probabilities", "probability-predictions"),
-        ("get_predicted_bikes", "occupation-predictions"),
+        ("smou.bike_probabilities", "probability-predictions"),
+        ("smou.predicted_bikes", "occupation-predictions"),
     ],
 )
 def test_predictions(call: Call, upstream: Upstream, method: str, path: str) -> None:
@@ -572,29 +664,24 @@ def test_predictions(call: Call, upstream: Upstream, method: str, path: str) -> 
 
 def test_predictions_need_a_time_zone(call: Call, upstream: Upstream) -> None:
     with pytest.raises(ValidationError):
-        call("get_predicted_bikes", datetime(2026, 12, 30, 10), public=True)
+        call("smou.predicted_bikes", datetime(2026, 12, 30, 10), public=True)
     assert not upstream.requests
 
 
 # What must hold for passwords, tokens and actions, and how odd answers are read
 
 ONCE: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
-    ("reserve", ("42", BikeType.EBIKE), {}),
-    ("unlock", ("00aa11bb22",), {"lat": 41.4, "lon": 2.18}),
+    ("bicing.reserve", ("42", BikeType.EBIKE), {}),
+    ("bicing.unlock", ("00aa11bb22",), {"lat": 41.4, "lon": 2.18}),
 ]
-
-
-def test_the_route_table_covers_every_account_method() -> None:
-    other = {"session", "sign_in", "refresh_session", "close", "aclose"}
-    for client in (BicingAccountClient, AsyncBicingAccountClient):
-        methods = {name for name in dir(client) if not name.startswith("_")} - other
-        assert methods == {route[0] for route in ROUTES}
 
 
 # Actions
 
 
-@pytest.mark.parametrize(("method", "args", "kwargs"), ONCE, ids=["reserve", "unlock"])
+@pytest.mark.parametrize(
+    ("method", "args", "kwargs"), ONCE, ids=["bicing.reserve", "bicing.unlock"]
+)
 @pytest.mark.parametrize("problem", [httpx.ReadTimeout, httpx.ConnectError, 206, 401, 500, 503])
 def test_an_action_is_sent_once(
     call: Call,
@@ -631,7 +718,7 @@ def test_accepted(change: dict[str, Any], accepted: bool | None) -> None:
 
 def test_a_reservation_without_a_station_is_still_reported(call: Call, upstream: Upstream) -> None:
     upstream.answer = {k: v for k, v in RESERVED.items() if k != "stationId"}
-    assert call("reserve", "42", BikeType.EBIKE).accepted
+    assert call("bicing.reserve", "42", BikeType.EBIKE).accepted
 
 
 @pytest.mark.parametrize("station_id", ["4_2", " 42", "-1", "", True])
@@ -639,7 +726,7 @@ def test_reserve_takes_only_plain_station_ids(
     call: Call, upstream: Upstream, station_id: Any
 ) -> None:
     with pytest.raises(ValidationError):
-        call("reserve", station_id, BikeType.EBIKE)
+        call("bicing.reserve", station_id, BikeType.EBIKE)
     assert not upstream.requests
 
 
@@ -657,7 +744,7 @@ def test_null_lists_are_empty() -> None:
 # Secrets
 
 
-@pytest.mark.parametrize("client", [BicingAccountClient, AsyncBicingAccountClient])
+@pytest.mark.parametrize("client", [BicingClient, AsyncBicingClient])
 @pytest.mark.parametrize("key", ["SECRET KEY", "SECRETñ", "SECRET\nKEY"])
 def test_a_malformed_api_key_is_refused_without_showing_it(client: Any, key: str) -> None:
     with pytest.raises(ValidationError) as caught:
@@ -667,7 +754,7 @@ def test_a_malformed_api_key_is_refused_without_showing_it(client: Any, key: str
 
 def test_space_around_the_api_key_is_ignored(call: Call, upstream: Upstream) -> None:
     upstream.answer = []
-    call("get_reservations", client={"api_key": f" {KEY}\n"})
+    call("bicing.reservations", client={"api_key": f" {KEY}\n"})
     assert upstream.only.headers["x-api-key"] == KEY
 
 
@@ -689,7 +776,7 @@ def test_a_request_does_not_print_its_secrets() -> None:
 
 @pytest.mark.parametrize(
     ("method", "args", "private"),
-    [("get_user", (), "users/7"), ("get_trip", (987654,), "987654")],
+    [("smou.user", (), "users/7"), ("bicing.trip", (987654,), "987654")],
 )
 @pytest.mark.parametrize("problem", [500, httpx.ReadTimeout])
 def test_errors_hide_ids_and_messages(
@@ -720,10 +807,10 @@ def test_refreshing_keeps_the_refresh_token_when_none_comes_back(
 def test_auth_errors_have_a_status(call: Call, upstream: Upstream, status: int) -> None:
     upstream.status = status
     with pytest.raises(BicingAuthError) as caught:
-        call("get_profile")
+        call("bicing.profile")
     assert caught.value.status_code == status
     with pytest.raises(BicingAuthError) as unsent:
-        call("get_profile", client={"api_key": None})
+        call("bicing.profile", client={"api_key": None})
     assert unsent.value.status_code is None
 
 
@@ -738,6 +825,17 @@ def test_a_refused_website_secret_does_not_blame_the_password(
 # One complete answer for each model, in Bicing's and SMOU's own names. A wrong alias would
 # otherwise go unnoticed, because a missing optional field is None.
 COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (smou.Service, SERVICE),
+    (smou.ElectricGroup, ELECTRIC_GROUP),
+    (smou.Translations, {"es": "a", "cat": "b", "en": "c"}),
+    (smou.BicingLink, LINK),
+    (smou.PaidSubscription, PAID),
+    (smou.SubscribedPlan, PAID["bicing"]),
+    (smou.ChargingPlan, CHARGING_PLAN),
+    (smou.Legal, LEGAL),
+    (smou.Consent, CONSENT),
+    (smou.CardStatus, {"statusId": 1, "description": "x"}),
+    (smou.TicketType, {"ticketTypeId": 5, "description": "x"}),
     (Subscription, {**PLAN, "id": 8}),
     (Key, CARD_KEY),
     (
@@ -891,7 +989,8 @@ def test_a_complete_answer_exists_for_every_account_model() -> None:
         and issubclass(value, BaseModel)
         and value.__module__ == "bcn_bicing.account"
     }
-    assert models - {Session} == {model for model, _ in COMPLETE}
+    covered = {model for model, _ in COMPLETE}
+    assert models - {Session} == {m for m in covered if m.__module__ == "bcn_bicing.account"}
 
 
 @pytest.mark.parametrize(

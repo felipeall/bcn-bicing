@@ -1,0 +1,85 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "POI_AMBICI_V1.186607782",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.267271,
+     41.460101
+    ]
+   },
+   "geometry_name": "GEOM",
+   "properties": {
+    "STATION_ID": "186607782",
+    "SHORT_NAME": "34724",
+    "NAME": "Platja del Manresà",
+    "CAPACITY": 16,
+    "NUM_AV": 10,
+    "DOCKS_AV": 6,
+    "IS_INSTALLED": 1,
+    "IS_RENTING": 1,
+    "IS_RETURNING": 1,
+    "LR": "2026-12-29T22:16:29Z",
+    "RENTAL_URI_ANDROID": "https://ambici.nextbike.app/station?id=186607782",
+    "RENTAL_URI_IOS": "https://ambici.nextbike.app/station?id=186607782"
+   },
+   "bbox": [
+    2.267271,
+    41.460101,
+    2.267271,
+    41.460101
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "POI_AMBICI_V1.186608041",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.241144,
+     41.45781
+    ]
+   },
+   "geometry_name": "GEOM",
+   "properties": {
+    "STATION_ID": "186608041",
+    "SHORT_NAME": "34725",
+    "NAME": "Martí Pujol - Bufalà",
+    "CAPACITY": 16,
+    "NUM_AV": 0,
+    "DOCKS_AV": 16,
+    "IS_INSTALLED": 1,
+    "IS_RENTING": 1,
+    "IS_RETURNING": 1,
+    "LR": "2026-12-29T22:16:29Z",
+    "RENTAL_URI_ANDROID": "https://ambici.nextbike.app/station?id=186608041",
+    "RENTAL_URI_IOS": "https://ambici.nextbike.app/station?id=186608041"
+   },
+   "bbox": [
+    2.241144,
+    41.45781,
+    2.241144,
+    41.45781
+   ]
+  }
+ ],
+ "totalFeatures": 237,
+ "numberMatched": 237,
+ "numberReturned": 237,
+ "timeStamp": "2026-12-29T22:17:47.654Z",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "bbox": [
+  1.943849,
+  41.265438,
+  2.267271,
+  41.482205
+ ]
+}

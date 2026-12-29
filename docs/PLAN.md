@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026, and extended to SMOU accounts and predictions on 29 December. The API is live and the SDK is on PyPI. Step 6 is built but not yet released.
+**Status:** agreed on 25 December 2026, and extended to every source, SMOU accounts and predictions on 29 December. The API is live and the SDK is on PyPI. Step 6 is built but not yet released.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -8,7 +8,7 @@ Items marked **(proposed)** in any document have not been confirmed yet. They ar
 
 Build two Python packages in this repository:
 
-1. **`bcn-bicing`**: a typed SDK for Bicing's stations, SMOU's predictions, and a person's own SMOU and Bicing account. See [SDK](./SDK.md).
+1. **`bcn-bicing`**: a typed SDK for every known source of Bicing data, and a person's own SMOU and Bicing account. See [SDK](./SDK.md).
 2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the station data. See [API](./API.md).
 
 Their consumers live in other repositories: an app, and possibly analytics projects. The app calls the backend. Python projects can use the SDK directly.
@@ -18,7 +18,7 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 - History, storage and analytics. Open Data BCN already publishes monthly archives with 5-minute snapshots.
 - Forecasts of our own: the SDK only passes on SMOU's
 - Scanning for stations that are missing from the main feed
-- A fallback data source
+- Merging sources, or falling back from one to another. The caller chooses
 - Accounts and predictions in the HTTP API
 - Account changes whose request shape is unknown, such as buying a plan. See [Routes](./ROUTES.md#actions-we-have-not-tried)
 - Other bike systems, and any user interface
@@ -36,7 +36,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
-| 6 | SMOU accounts and predictions in the SDK | Built, not released |
+| 6 | Every source, SMOU accounts and predictions in the SDK | Built, not released |
 
 **Done when:**
 
@@ -54,7 +54,7 @@ Nothing at the moment.
 ## To verify
 
 - `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
-- An open trip on a real account, and whether `get_open_trips` lists one that began in the previous month.
+- An open trip on a real account, and whether `bicing.open_trips` lists one that began in the previous month.
 - Whether signing in works for accounts with two-step verification.
 - Whether SMOU's terms allow using its account routes.
 - Vercel's Hobby plan allows the app's use, particularly if it ever makes money.

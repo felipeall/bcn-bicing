@@ -1,0 +1,21 @@
+{
+ "ads": [],
+ "systemConfigs": [
+  {
+   "configurationId": "app.endolla.activation.live.activity",
+   "description": "Notificacions dinàmiques Endolla - Flag d'activació",
+   "valueType": "boolean",
+   "unit": null,
+   "value": "false",
+   "family": "dynamicnotification"
+  },
+  {
+   "configurationId": "app.general.activation.live.activity",
+   "description": "Notificacions dinàmiques - Flag d'activació",
+   "valueType": "BOOLEAN",
+   "unit": null,
+   "value": "true",
+   "family": "dynamicnotification"
+  }
+ ]
+}

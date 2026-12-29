@@ -1,0 +1,18 @@
+[
+ {
+  "configurationId": "payment.payment.configuration.validate.card.only",
+  "description": "Payment - Si només cal que verifiquem la targeta en la creació.",
+  "valueType": "boolean",
+  "unit": null,
+  "value": "true",
+  "family": "payment"
+ },
+ {
+  "configurationId": "electromobilitat.endolla.activation.monthly.subscriptions",
+  "description": "Indica si les subscripcions d'Endolla son mensuals",
+  "valueType": "boolean",
+  "unit": null,
+  "value": "true",
+  "family": "electromobilitat"
+ }
+]

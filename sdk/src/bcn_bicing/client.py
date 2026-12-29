@@ -1,46 +1,159 @@
 import asyncio
-from datetime import datetime
+from types import TracebackType
+from typing import Self
 
-from . import _gbfs, _smou
-from ._http import AsyncHttp, SyncHttp
-from .models import Prediction, Station
+from . import _gbfs
+from ._async_sections import AsyncBicing, AsyncGbfs, AsyncMaps, AsyncSmou, AsyncWebsite
+from ._http import DEFAULT_TIMEOUT, AsyncHttp, Credentials, SyncHttp
+from ._routes import smou as _smou_routes
+from ._sections import Bicing, Gbfs, Maps, Smou, Website
+from .account import Session
+from .models import Station
 
 
-class BicingClient(SyncHttp):
-    """Fetches station data. Needs nothing: no sign-in and no API key.
+class BicingClient:
+    """Reads Bicing and SMOU, with one section for each source.
 
-    Every call goes to Bicing: nothing is cached or retried.
+    ``get_stations`` is all that most people need, and needs no account. To choose the source
+    yourself, use ``gbfs``, ``website``, ``maps``, ``smou`` or ``bicing``: each returns its own
+    shape. Every method says what it needs, and raises BicingAuthError without it.
+
+    Every call goes to the source: nothing is cached, retried or refreshed on its own.
     """
 
+    def __init__(
+        self,
+        *,
+        api_key: str | None = None,
+        session: Session | None = None,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        self._http = SyncHttp(Credentials(api_key, session), timeout=timeout)
+        self.gbfs = Gbfs(self._http)
+        self.website = Website(self._http)
+        self.maps = Maps(self._http)
+        self.smou = Smou(self._http)
+        self.bicing = Bicing(self._http)
+
+    @property
+    def session(self) -> Session | None:
+        """The session in use, which can be saved and passed to another client."""
+        return self._http.credentials.session
+
+    def sign_in(self, email: str, password: str) -> Session:
+        """Sign in to SMOU, and use the new session from now on, for ``smou`` and ``bicing``.
+
+        The email and password are not kept.
+
+        **Needs:** nothing but the email and password.
+        """
+        session = self._http.send(_smou_routes.sign_in(email, password))
+        self._http.credentials.session = session
+        return session
+
+    def refresh_session(self) -> Session:
+        """Replace the session with a new one, without the password.
+
+        **Needs:** a session from an earlier sign-in.
+        """
+        token = self._http.credentials.refresh_token()
+        session = self._http.send(_smou_routes.refresh(token))
+        self._http.credentials.session = session
+        return session
+
     def get_stations(self) -> list[Station]:
-        """Return every listed station, using three requests."""
+        """Return every listed station, using three requests.
+
+        **Needs:** nothing.
+        """
         return _gbfs.build_stations(
             self.get_station_information(), self.get_station_status(), self.get_vehicle_types()
         )
 
     def get_station_information(self) -> list[_gbfs.StationInformation]:
-        return self._send(_gbfs.STATION_INFORMATION)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
+
+        **Needs:** nothing.
+        """
+        return self._http.send(_gbfs.STATION_INFORMATION)
 
     def get_station_status(self) -> list[_gbfs.StationStatus]:
-        return self._send(_gbfs.STATION_STATUS)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
+
+        **Needs:** nothing.
+        """
+        return self._http.send(_gbfs.STATION_STATUS)
 
     def get_vehicle_types(self) -> list[_gbfs.VehicleType]:
-        return self._send(_gbfs.VEHICLE_TYPES)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
-    def get_bike_probabilities(self, at: datetime) -> list[Prediction]:
-        """Return SMOU's predicted chance, from 0 to 1, of finding a bike at each station."""
-        return self._send(_smou.bike_probabilities(at))
+        **Needs:** nothing.
+        """
+        return self._http.send(_gbfs.VEHICLE_TYPES)
 
-    def get_predicted_bikes(self, at: datetime) -> list[Prediction]:
-        """Return SMOU's predicted number of bikes at each station."""
-        return self._send(_smou.predicted_bikes(at))
+    def close(self) -> None:
+        self._http.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()
 
 
-class AsyncBicingClient(AsyncHttp):
-    """The asyncio version of :class:`BicingClient`, with the same methods."""
+class AsyncBicingClient:
+    """The asyncio version of :class:`BicingClient`, with the same sections and methods."""
+
+    def __init__(
+        self,
+        *,
+        api_key: str | None = None,
+        session: Session | None = None,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        self._http = AsyncHttp(Credentials(api_key, session), timeout=timeout)
+        self.gbfs = AsyncGbfs(self._http)
+        self.website = AsyncWebsite(self._http)
+        self.maps = AsyncMaps(self._http)
+        self.smou = AsyncSmou(self._http)
+        self.bicing = AsyncBicing(self._http)
+
+    @property
+    def session(self) -> Session | None:
+        """The session in use, which can be saved and passed to another client."""
+        return self._http.credentials.session
+
+    async def sign_in(self, email: str, password: str) -> Session:
+        """Sign in to SMOU, and use the new session from now on, for ``smou`` and ``bicing``.
+
+        The email and password are not kept.
+
+        **Needs:** nothing but the email and password.
+        """
+        session = await self._http.send(_smou_routes.sign_in(email, password))
+        self._http.credentials.session = session
+        return session
+
+    async def refresh_session(self) -> Session:
+        """Replace the session with a new one, without the password.
+
+        **Needs:** a session from an earlier sign-in.
+        """
+        token = self._http.credentials.refresh_token()
+        session = await self._http.send(_smou_routes.refresh(token))
+        self._http.credentials.session = session
+        return session
 
     async def get_stations(self) -> list[Station]:
-        """Return every listed station, using three requests made at the same time."""
+        """Return every listed station, using three requests made at the same time.
+
+        **Needs:** nothing.
+        """
         try:
             async with asyncio.TaskGroup() as group:
                 information = group.create_task(self.get_station_information())
@@ -52,18 +165,36 @@ class AsyncBicingClient(AsyncHttp):
         return _gbfs.build_stations(information.result(), status.result(), vehicle_types.result())
 
     async def get_station_information(self) -> list[_gbfs.StationInformation]:
-        return await self._send(_gbfs.STATION_INFORMATION)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
+
+        **Needs:** nothing.
+        """
+        return await self._http.send(_gbfs.STATION_INFORMATION)
 
     async def get_station_status(self) -> list[_gbfs.StationStatus]:
-        return await self._send(_gbfs.STATION_STATUS)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
+
+        **Needs:** nothing.
+        """
+        return await self._http.send(_gbfs.STATION_STATUS)
 
     async def get_vehicle_types(self) -> list[_gbfs.VehicleType]:
-        return await self._send(_gbfs.VEHICLE_TYPES)
+        """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
-    async def get_bike_probabilities(self, at: datetime) -> list[Prediction]:
-        """Return SMOU's predicted chance, from 0 to 1, of finding a bike at each station."""
-        return await self._send(_smou.bike_probabilities(at))
+        **Needs:** nothing.
+        """
+        return await self._http.send(_gbfs.VEHICLE_TYPES)
 
-    async def get_predicted_bikes(self, at: datetime) -> list[Prediction]:
-        """Return SMOU's predicted number of bikes at each station."""
-        return await self._send(_smou.predicted_bikes(at))
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.aclose()

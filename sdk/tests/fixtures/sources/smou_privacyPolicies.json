@@ -1,0 +1,32 @@
+[
+ {
+  "privacyPoliciesId": 25,
+  "version": 3,
+  "active": 1,
+  "publishDate": "2024-04-11T07:00:00.000Z",
+  "url": "https://www.smou.cat/#LANG#/privacitat-2024",
+  "type": {
+   "privacyPolicyType": 1,
+   "description": "basic",
+   "level": 1
+  },
+  "url_ca": "https://www.smou.cat/ca/privacitat-2024",
+  "url_es": "https://www.smou.cat/es/privacitat-2024",
+  "url_en": "https://www.smou.cat/en/privacitat-2024"
+ },
+ {
+  "privacyPoliciesId": 4,
+  "version": 2,
+  "active": 0,
+  "publishDate": "2019-03-27T23:00:00.000Z",
+  "url": "https://www.smou.cat/#LANG#/privacitat",
+  "type": {
+   "privacyPolicyType": 1,
+   "description": "basic",
+   "level": 1
+  },
+  "url_ca": "https://www.smou.cat/ca/privacitat",
+  "url_es": "https://www.smou.cat/es/privacitat",
+  "url_en": "https://www.smou.cat/en/privacitat"
+ }
+]

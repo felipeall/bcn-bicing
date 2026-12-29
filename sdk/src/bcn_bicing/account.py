@@ -20,6 +20,8 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
+from ._model import SourceModel
+
 # Bicing sends some dates in UTC without saying so.
 _UTCDatetime = Annotated[
     datetime, AfterValidator(lambda value: value if value.tzinfo else value.replace(tzinfo=UTC))
@@ -37,9 +39,6 @@ Secret = Annotated[str, Field(pattern=r"^[!-~]+$")]
 # Account routes send station IDs as numbers, but ours are always text.
 _StationId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, int) else v)]
 
-# SMOU often sends null where there is nothing.
-_NULL_IS_EMPTY = BeforeValidator(lambda value: [] if value is None else value)
-
 TripPeriod = Literal["today", "thisweek", "thismonth", "lastmonth", "thisyear", "lastyear", "all"]
 
 
@@ -50,10 +49,8 @@ class BikeType(StrEnum):
     EBIKE = "ELECTRICAL_BIKE"
 
 
-class _Account(BaseModel):
-    model_config = ConfigDict(
-        frozen=True, alias_generator=to_camel, populate_by_name=True, hide_input_in_errors=True
-    )
+class _Account(SourceModel):
+    model_config = ConfigDict(alias_generator=to_camel)
 
 
 class Session(BaseModel):
@@ -105,7 +102,7 @@ class Profile(_Account):
     email: str | None = None
     phone_number: str | None = None
     plan: Subscription | None = None
-    keys: Annotated[list[Key], _NULL_IS_EMPTY] = []
+    keys: list[Key] = []
     virtual_key: str | None = None
     suspended: bool | None = None
     can_reserve: bool | None = None
@@ -216,7 +213,7 @@ class User(_Account):
 class ServiceStatus(_Account):
     active: bool
     active_ticket_id: int | None = None
-    active_tickets_ids: Annotated[list[int], _NULL_IS_EMPTY] = []
+    active_tickets_ids: list[int] = []
 
 
 class BicingStatus(_Account):
@@ -244,7 +241,7 @@ class Unpaid(_Account):
 
     amount: float | None = None
     ticket_id: int | None = None
-    ticket_list: Annotated[list[int], _NULL_IS_EMPTY] = []
+    ticket_list: list[int] = []
     reason: str | None = None
 
 

@@ -1,0 +1,24 @@
+[
+ {
+  "serviceConditionId": 150,
+  "version": 2,
+  "serviceId": 3,
+  "active": 0,
+  "publishDate": null,
+  "url_ca": "https://www.smou.cat/ca/condicions-recarrega",
+  "url_es": "https://www.smou.cat/es/condicions-recarrega",
+  "url_en": "https://www.smou.cat/en/condicions-recarrega",
+  "url": "https://www.smou.cat/#LANG#/condicions-recarrega"
+ },
+ {
+  "serviceConditionId": 130,
+  "version": 2,
+  "serviceId": 2,
+  "active": 1,
+  "publishDate": "2025-05-28T07:22:20.000+00:00",
+  "url_ca": "https://www.smou.cat/ca/condicions-parquing-via-app-2025",
+  "url_es": "https://www.smou.cat/es/condicions-parquing-via-app-2025",
+  "url_en": "https://www.smou.cat/en/condicions-parquing-via-app-2025",
+  "url": "https://www.smou.cat/#LANG#/condicions-parquing-via-app-2025"
+ }
+]

@@ -5,15 +5,56 @@ Each route is described once, as a :class:`Request`, and both the sync and async
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from types import TracebackType
-from typing import Any, Self
+from enum import Enum
+from typing import Any
 
 import httpx
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ConfigDict, TypeAdapter, ValidationError
 
+from .account import Secret, Session
 from .errors import BicingAuthError, BicingDataError, BicingUnavailableError
 
 DEFAULT_TIMEOUT = 10.0
+
+_api_key = TypeAdapter(Secret, config=ConfigDict(hide_input_in_errors=True))
+
+
+class Needs(Enum):
+    """What a route needs from the caller. Nothing else decides which credentials are sent."""
+
+    NOTHING = "nothing"
+    SIGN_IN = "sign-in"
+    API_KEY = "sign-in and the API key"
+
+
+class Credentials:
+    """What a client was given, and the only place that adds it to a request."""
+
+    def __init__(self, api_key: str | None, session: Session | None) -> None:
+        # A key read from a file often ends with a line break.
+        self._api_key = _api_key.validate_python(api_key.strip()) if api_key else None
+        self.session = session
+
+    def signed_in(self) -> Session:
+        if self.session is None:
+            raise BicingAuthError("Not signed in: call sign_in first")
+        return self.session
+
+    def refresh_token(self) -> str:
+        token = self.signed_in().refresh_token
+        if not token:
+            raise BicingAuthError("This session cannot be refreshed: call sign_in again")
+        return token
+
+    def headers(self, needs: Needs) -> dict[str, str]:
+        if needs is Needs.NOTHING:
+            return {}
+        headers = {"Authorization": f"Bearer {self.signed_in().access_token}"}
+        if needs is Needs.API_KEY:
+            if not self._api_key:
+                raise BicingAuthError("This needs Bicing's API key: pass api_key to the client")
+            headers["x-api-key"] = self._api_key
+        return headers
 
 
 @dataclass(frozen=True)
@@ -22,16 +63,16 @@ class Request[T]:
 
     url: str
     parse: Callable[[bytes], T]
+    needs: Needs = Needs.NOTHING
     method: str = "GET"
     params: Mapping[str, Any] | None = None
     # These three can hold passwords and tokens, so they stay out of the repr.
     headers: Mapping[str, str] | None = field(default=None, repr=False)
     form: Mapping[str, Any] | None = field(default=None, repr=False)
     json: Mapping[str, Any] | None = field(default=None, repr=False)
-    # Whether an error answer means that the caller's credentials were refused.
-    is_refusal: Callable[[httpx.Response], bool] = lambda response: (
-        response.status_code in {401, 403}
-    )
+    # Whether an error answer means that the caller's credentials were refused. By default, a 401
+    # or 403 from a route that needs credentials. Anywhere else, a 403 means that we are blocked.
+    is_refusal: Callable[[httpx.Response], bool] | None = None
     # Stands for the address in errors, when the address itself holds something personal.
     label: str = ""
 
@@ -39,12 +80,12 @@ class Request[T]:
     def name(self) -> str:
         return self.label or self.url
 
-    def options(self) -> dict[str, Any]:
+    def options(self, credentials: Mapping[str, str]) -> dict[str, Any]:
         return {
             "method": self.method,
             "url": self.url,
             "params": self.params,
-            "headers": self.headers,
+            "headers": {**(self.headers or {}), **credentials},
             "data": self.form,
             "json": self.json,
         }
@@ -57,63 +98,49 @@ class Request[T]:
             raise BicingUnavailableError(f"{problem}: the data is incomplete", status_code=206)
         if response.is_success:
             return self.parse(response.content)
-        # Without credentials there is nothing to refuse: a 403 then means that we are blocked.
-        if self.headers and self.is_refusal(response):
+        if self._refused(response):
             raise BicingAuthError(problem, status_code=response.status_code)
         raise BicingUnavailableError(problem, status_code=response.status_code)
 
+    def _refused(self, response: httpx.Response) -> bool:
+        if self.is_refusal:
+            return self.is_refusal(response)
+        return self.needs is not Needs.NOTHING and response.status_code in {401, 403}
+
 
 class SyncHttp:
-    """What the sync clients share."""
+    """Sends requests for the sync client and its sections."""
 
-    def __init__(self, *, timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(self, credentials: Credentials, *, timeout: float) -> None:
+        self.credentials = credentials
         self._http = httpx.Client(timeout=timeout)
 
     def close(self) -> None:
         self._http.close()
 
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
-        self.close()
-
-    def _send[T](self, request: Request[T]) -> T:
+    def send[T](self, request: Request[T]) -> T:
+        options = request.options(self.credentials.headers(request.needs))
         try:
-            response = self._http.request(**request.options())
+            response = self._http.request(**options)
         except httpx.HTTPError as error:
             raise _unreachable(request.name, error) from error
         return request.read(response)
 
 
 class AsyncHttp:
-    """What the async clients share."""
+    """Sends requests for the async client and its sections."""
 
-    def __init__(self, *, timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(self, credentials: Credentials, *, timeout: float) -> None:
+        self.credentials = credentials
         self._http = httpx.AsyncClient(timeout=timeout)
 
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> Self:
-        return self
-
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
-        await self.aclose()
-
-    async def _send[T](self, request: Request[T]) -> T:
+    async def send[T](self, request: Request[T]) -> T:
+        options = request.options(self.credentials.headers(request.needs))
         try:
-            response = await self._http.request(**request.options())
+            response = await self._http.request(**options)
         except httpx.HTTPError as error:
             raise _unreachable(request.name, error) from error
         return request.read(response)

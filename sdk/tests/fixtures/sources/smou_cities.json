@@ -1,0 +1,16 @@
+[
+ {
+  "isVisible": true,
+  "juridicId": 1,
+  "nif": "P-0801900B",
+  "name": "Barcelona",
+  "crmCode": "0193"
+ },
+ {
+  "isVisible": true,
+  "juridicId": 2,
+  "nif": "A58587429",
+  "name": "Santa Coloma de Gramenet",
+  "crmCode": "2457"
+ }
+]

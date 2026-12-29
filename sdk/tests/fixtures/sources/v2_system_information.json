@@ -1,0 +1,22 @@
+{
+ "last_updated": 1798582667,
+ "ttl": 0,
+ "data": {
+  "system_id": "bike_barcelona",
+  "timezone": "Europe/Madrid",
+  "build_version": "2026.9",
+  "build_label": "2026-12-14",
+  "build_hash": "a4c6a63",
+  "build_number": "7",
+  "mobile_head_version": "2",
+  "mobile_minimum_supported_version": "1",
+  "_vehicle_count": {
+   "_mechanical_count": 3051,
+   "_ebike_count": 4949
+  },
+  "_station_count": 544,
+  "language": "en",
+  "name": "Bike Barcelona"
+ },
+ "version": "2.3"
+}

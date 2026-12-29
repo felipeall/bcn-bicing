@@ -1,0 +1,101 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "POI_BICING_V1.1",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.1801069,
+     41.3979779
+    ]
+   },
+   "geometry_name": "GEOM",
+   "properties": {
+    "STATION_ID": "1",
+    "OBCN": "1",
+    "NUM_AV": 9,
+    "NUM_AV_M": 1,
+    "NUM_AV_E": 8,
+    "NUM_DIS": 5,
+    "DOCKS_AV": 32,
+    "DOCKS_DIS": 0,
+    "IS_INSTALLED": 1,
+    "IS_RENTING": 1,
+    "IS_RETURNING": 1,
+    "LR": "2026-12-29T22:17:01Z",
+    "STATUS": "IN_SERVICE",
+    "ADDRESS": "GRAN VIA CORTS CATALANES, 760",
+    "CAPACITY": 46,
+    "ALTITUDE": 16,
+    "PR_DOCK_START": null,
+    "PR_DOCK_END": null,
+    "PR_UNDO_START": null,
+    "PR_UNDO_END": null
+   },
+   "bbox": [
+    2.1801069,
+    41.3979779,
+    2.1801069,
+    41.3979779
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "POI_BICING_V1.2",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.1771985,
+     41.3954877
+    ]
+   },
+   "geometry_name": "GEOM",
+   "properties": {
+    "STATION_ID": "2",
+    "OBCN": "2",
+    "NUM_AV": 6,
+    "NUM_AV_M": 4,
+    "NUM_AV_E": 2,
+    "NUM_DIS": 1,
+    "DOCKS_AV": 22,
+    "DOCKS_DIS": 0,
+    "IS_INSTALLED": 1,
+    "IS_RENTING": 1,
+    "IS_RETURNING": 1,
+    "LR": "2026-12-29T22:16:09Z",
+    "STATUS": "IN_SERVICE",
+    "ADDRESS": "C/ ROGER DE FLOR, 126",
+    "CAPACITY": 29,
+    "ALTITUDE": 17,
+    "PR_DOCK_START": null,
+    "PR_DOCK_END": null,
+    "PR_UNDO_START": null,
+    "PR_UNDO_END": null
+   },
+   "bbox": [
+    2.1771985,
+    41.3954877,
+    2.1771985,
+    41.3954877
+   ]
+  }
+ ],
+ "totalFeatures": 548,
+ "numberMatched": 548,
+ "numberReturned": 548,
+ "timeStamp": "2026-12-29T22:17:47.708Z",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "bbox": [
+  2.1091535,
+  41.3467746,
+  2.2206913,
+  41.462095
+ ]
+}

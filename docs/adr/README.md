@@ -17,6 +17,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0011](./0011-offer-the-nearest-stations.md) | Offer the nearest stations to a location |
 | [0012](./0012-cover-smou-accounts-in-the-sdk.md) | Cover SMOU accounts in the SDK |
 | [0013](./0013-offer-smou-predictions.md) | Offer SMOU's predictions |
+| [0014](./0014-offer-every-source.md) | Offer every source, and let the caller choose |
 
 ## When to write one
 

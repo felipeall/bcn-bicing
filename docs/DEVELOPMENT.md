@@ -35,15 +35,18 @@ CLAUDE.md                   Instructions for coding agents
 docs/                       Documentation
 sdk/                        SDK, installs as bcn-bicing
 ├── src/bcn_bicing/
-│   ├── client.py           Station clients, sync and async: no sign-in
-│   ├── account_client.py   Account clients, sync and async: sign-in
-│   ├── models.py           Public station and prediction models
-│   ├── account.py          Public account models
+│   ├── client.py           Both clients: signing in, sections and get_stations
+│   ├── models.py           Our station and prediction models
+│   ├── account.py          Account models
+│   ├── gbfs_v1.py, gbfs_v2.py, gbfs_v3.py, website.py, maps.py, smou.py
+│   │                       Models in each source's own shape
 │   ├── errors.py           Public errors
-│   ├── _http.py            Sends requests and turns failures into our errors
-│   ├── _gbfs.py            The only module that knows about GBFS
-│   ├── _smou.py            Every SMOU route: sign-in and predictions too
-│   └── _pbsc.py            Bicing's account routes, which need the API key
+│   ├── _http.py            Adds credentials, sends requests, turns failures into our errors
+│   ├── _sections.py        One class per source, with a method per route
+│   ├── _async_sections.py  The same for asyncio
+│   ├── _model.py           The base of the models that keep a source's shape
+│   ├── _gbfs.py            Joins three feeds for get_stations
+│   └── _routes/            Every route, one module per source
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
 ├── app/
@@ -80,7 +83,14 @@ Tests never use the network. The files in `sdk/tests/fixtures/` are real respons
 
 Account tests use made-up data written in the test itself. **Never save an answer from a real account**, even with names removed.
 
-To add a route, describe it once as a `Request` in `_smou.py` or `_pbsc.py`, and add one method to each client that says what it needs. Then add it to [Routes](./ROUTES.md) and to the table in `test_account.py`.
+The files in `sdk/tests/fixtures/sources/` are real public responses from 29 December 2026, cut down to two items each.
+
+To add a route:
+
+1. Describe it once as a `Request` in its source's module in `_routes/`, with what it `needs`.
+2. Add the same method to `_sections.py` and `_async_sections.py`, ending its docstring with **Needs:**.
+3. Add it to the table in `test_sources.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
+4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
 
 ## Documentation
 

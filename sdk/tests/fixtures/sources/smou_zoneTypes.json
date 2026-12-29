@@ -1,0 +1,22 @@
+[
+ {
+  "zoneTypeId": 1,
+  "name": "AZL",
+  "rgb": "005eb8",
+  "description": {
+   "es": "Zona azul",
+   "cat": "Zona blava",
+   "en": "Blue zone"
+  }
+ },
+ {
+  "zoneTypeId": 2,
+  "name": "VR",
+  "rgb": "64a70b",
+  "description": {
+   "es": "Zona verde residentes",
+   "cat": "Zona verda residents",
+   "en": "Green zone residents"
+  }
+ }
+]
