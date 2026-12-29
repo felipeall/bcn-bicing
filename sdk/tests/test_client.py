@@ -98,11 +98,12 @@ def test_nothing_is_cached(call: Call, bicing: Upstream) -> None:
     assert len(bicing.requests) == 2
 
 
-@pytest.mark.parametrize("status", [302, 404, 500, 503])
+@pytest.mark.parametrize("status", [302, 401, 403, 404, 500, 503])
 def test_http_error_status(call: Call, bicing: Upstream, status: int) -> None:
     bicing.failures["station_status"] = lambda _: httpx.Response(status)
-    with pytest.raises(BicingUnavailableError, match="station_status"):
+    with pytest.raises(BicingUnavailableError, match="station_status") as caught:
         call("get_stations")
+    assert caught.value.status_code == status
 
 
 @pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadTimeout])

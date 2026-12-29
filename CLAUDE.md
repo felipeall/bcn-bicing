@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Unofficial Barcelona Bicing station data: a Python SDK (`sdk/`, installs as `bcn-bicing`) and an HTTP backend (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`) and an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
 ## Workflow
 
@@ -39,7 +39,9 @@ A released version never changes: fix a bad release with a new one. The API is v
 ## Rules
 
 - **Report, don't interpret.** Return what Bicing reports, including counts that disagree and stations that look dead. Judgements such as "stale" or "usable" belong to clients.
-- **GBFS stays in `_gbfs.py`.** Every other module works with our own models.
+- **Upstream routes stay in `_gbfs.py`, `_smou.py` and `_pbsc.py`.** Every other module works with our own models.
+- **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `docs/SDK.md` and `docs/ROUTES.md` in step.
+- **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
 - **The dependency goes one way:** the backend depends on the SDK.
 - **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
 - **Use the glossary's terms** in code, docs and API fields.
@@ -49,7 +51,8 @@ A released version never changes: fix a bad release with a new one. The API is v
 - `docs/PLAN.md`: before starting any work, for scope, next step and open points.
 - `docs/GLOSSARY.md`: when naming something. New terms go here, not in a root `GLOSSARY.md`.
 - `docs/DATA-SOURCE.md`: when parsing feeds, adding or removing a station field (update its field mapping), or when upstream data looks wrong; it may be a known quirk.
-- `docs/SDK.md`: when changing the station model, clients or errors.
+- `docs/SDK.md`: when changing models, clients or errors.
+- `docs/ROUTES.md`: before adding an SMOU or Bicing route, for what it needs and its known quirks.
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
 - `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.

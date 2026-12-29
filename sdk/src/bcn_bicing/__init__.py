@@ -1,22 +1,75 @@
-"""Unofficial typed SDK for Barcelona Bicing station data."""
+"""Unofficial typed SDK for Barcelona Bicing stations and accounts."""
 
 from ._gbfs import StationInformation, StationStatus, VehicleType, build_stations
+from .account import (
+    BicingStatus,
+    Bookmark,
+    Key,
+    PaymentCard,
+    PaymentStatus,
+    Profile,
+    Reservation,
+    RideStats,
+    ServicesStatus,
+    ServiceStatus,
+    Session,
+    Subscription,
+    Ticket,
+    TicketKind,
+    TicketService,
+    Trip,
+    TripBike,
+    TripPeriod,
+    UnlockResult,
+    Unpaid,
+    User,
+    Vehicle,
+    VehicleCategory,
+)
+from .account_client import AsyncBicingAccountClient, BicingAccountClient
 from .client import AsyncBicingClient, BicingClient
-from .errors import BicingDataError, BicingError, BicingUnavailableError
-from .models import Area, Bikes, Docks, Station
+from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
+from .models import Area, Bikes, Docks, Prediction, Station
 
 __all__ = [
     "Area",
+    "AsyncBicingAccountClient",
     "AsyncBicingClient",
+    "BicingAccountClient",
+    "BicingAuthError",
     "BicingClient",
     "BicingDataError",
     "BicingError",
+    "BicingStatus",
     "BicingUnavailableError",
     "Bikes",
+    "Bookmark",
     "Docks",
+    "Key",
+    "PaymentCard",
+    "PaymentStatus",
+    "Prediction",
+    "Profile",
+    "Reservation",
+    "RideStats",
+    "ServiceStatus",
+    "ServicesStatus",
+    "Session",
     "Station",
     "StationInformation",
     "StationStatus",
+    "Subscription",
+    "Ticket",
+    "TicketKind",
+    "TicketService",
+    "Trip",
+    "TripBike",
+    "TripPeriod",
+    "UnlockResult",
+    "Unpaid",
+    "User",
+    "Vehicle",
+    "VehicleCategory",
     "VehicleType",
     "build_stations",
 ]

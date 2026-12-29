@@ -37,3 +37,37 @@ _Avoid_: Unavailable bike, broken bike
 **Available dock**:
 An empty dock at a station that can accept a returned bike.
 _Avoid_: Free slot
+
+**Prediction**:
+What SMOU expects at one station at one time: the chance of finding a bike, or the number of bikes.
+_Avoid_: Forecast of our own, live data
+
+## Accounts
+
+**SMOU**:
+The city's mobility app, and the account that people use to rent Bicing bikes.
+_Avoid_: Bicing app
+
+**Session**:
+Proof that someone signed in to a SMOU account. It works for Bicing too, until it expires.
+_Avoid_: Login, API key
+
+**API key**:
+The official app's key, which Bicing's own account routes need as well as a session. It identifies the app, not a person.
+_Avoid_: Token, password
+
+**Trip**:
+One ride, from unlocking a bike to docking it. It is open until the bike is docked.
+_Avoid_: Journey, rental
+
+**Reservation**:
+A bike held at a station for a few minutes. It cannot be cancelled.
+_Avoid_: Booking
+
+**Strike**:
+What Bicing counts when a reservation is not used in time.
+_Avoid_: Penalty, fine
+
+**City bike number**:
+The number painted on a bike (called `obcn` upstream). It is not the code that unlocks it.
+_Avoid_: Bike ID, QR code

@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Live Barcelona Bicing station data for Python, with types and both sync and async clients.
+Barcelona Bicing for Python: live stations, predictions and your own account, with types and both sync and async clients.
 
 **Unofficial.** Not affiliated with Bicing, its operators or Barcelona City Council.
 
@@ -16,6 +16,12 @@ with BicingClient() as client:
         print(station.name, station.bikes.mechanical, station.bikes.ebike)
 ```
 
-Each call fetches from Bicing's public feeds, so avoid calling it more often than you need. Stations are returned as Bicing reports them: check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
+| You want | Client | Needs |
+|---|---|---|
+| Stations and predictions | `BicingClient` | 🟢 Nothing |
+| Your plans, cards, ride totals and SMOU account | `BicingAccountClient` | 🟡 SMOU sign-in |
+| Your profile and trips, and reserving or unlocking a bike | `BicingAccountClient` | 🔴 SMOU sign-in and Bicing's API key |
 
-See the [documentation](https://github.com/felipeall/bcn-bicing/blob/main/docs/SDK.md) for the async client, every field and the errors.
+Each call fetches from Bicing or SMOU, so avoid calling it more often than you need. Stations are returned as Bicing reports them: check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
+
+See the [documentation](https://github.com/felipeall/bcn-bicing/blob/main/docs/SDK.md) for signing in, the async clients, every field and the errors.

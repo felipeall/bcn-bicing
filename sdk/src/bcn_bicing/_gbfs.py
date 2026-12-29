@@ -3,16 +3,12 @@
 import re
 from collections.abc import Iterable
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from .errors import BicingDataError
+from ._http import Request, parser
 from .models import Area, Bikes, Docks, Station
 
 _BASE_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0"
-STATION_INFORMATION_URL = f"{_BASE_URL}/station_information"
-STATION_STATUS_URL = f"{_BASE_URL}/station_status"
-VEHICLE_TYPES_URL = f"{_BASE_URL}/vehicle_types"
-
 # The feed squashes some of these, as in "CiutatVella" and "Sarrià-StGervasi".
 _DISTRICT_NAMES = {
     "01": "Ciutat Vella",
@@ -99,16 +95,26 @@ class _VehicleTypesFeed(_Upstream):
     data: _VehicleTypesData
 
 
+_parse_information = parser(_InformationFeed, "the station_information feed")
+_parse_status = parser(_StatusFeed, "the station_status feed")
+_parse_vehicle_types = parser(_VehicleTypesFeed, "the vehicle_types feed")
+
+
 def parse_station_information(body: bytes) -> list[StationInformation]:
-    return _parse(_InformationFeed, body, "station_information").data.stations
+    return _parse_information(body).data.stations
 
 
 def parse_station_status(body: bytes) -> list[StationStatus]:
-    return _parse(_StatusFeed, body, "station_status").data.stations
+    return _parse_status(body).data.stations
 
 
 def parse_vehicle_types(body: bytes) -> list[VehicleType]:
-    return _parse(_VehicleTypesFeed, body, "vehicle_types").data.vehicle_types
+    return _parse_vehicle_types(body).data.vehicle_types
+
+
+STATION_INFORMATION = Request(f"{_BASE_URL}/station_information", parse_station_information)
+STATION_STATUS = Request(f"{_BASE_URL}/station_status", parse_station_status)
+VEHICLE_TYPES = Request(f"{_BASE_URL}/vehicle_types", parse_vehicle_types)
 
 
 def build_stations(
@@ -174,10 +180,3 @@ def _parse_cross_street(value: str | None) -> tuple[Area | None, Area | None]:
         Area(code=district_code, name=_DISTRICT_NAMES.get(district_code, district)),
         Area(code=neighbourhood_code, name=neighbourhood),
     )
-
-
-def _parse[T: BaseModel](model: type[T], body: bytes, feed: str) -> T:
-    try:
-        return model.model_validate_json(body)
-    except ValidationError as error:
-        raise BicingDataError(f"Unexpected data in the {feed} feed: {error}") from error

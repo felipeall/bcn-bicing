@@ -8,6 +8,16 @@ uv add bcn-bicing   # or: pip install bcn-bicing
 
 Requires Python 3.12 or later.
 
+## What needs what
+
+| You want | Client | Needs |
+|---|---|---|
+| Stations and predictions | `BicingClient` | 🟢 Nothing |
+| Your plans, cards, ride totals and SMOU account | `BicingAccountClient` | 🟡 SMOU sign-in |
+| Your profile and trips, and reserving or unlocking a bike | `BicingAccountClient` | 🔴 SMOU sign-in and Bicing's API key |
+
+Every method is listed with what it needs under [Client methods](#client-methods) and [Account methods](#account-methods). [Routes](./ROUTES.md) has the addresses behind them.
+
 ## Usage
 
 ```python
@@ -28,7 +38,7 @@ Each call fetches from Bicing. The clients never poll, cache or retry. `get_stat
 
 ## Client methods
 
-Both clients have the same methods.
+🟢 `BicingClient` and `AsyncBicingClient` need **nothing**: no sign-in and no API key. Both have the same methods.
 
 | Method | Returns |
 |---|---|
@@ -36,14 +46,76 @@ Both clients have the same methods.
 | `get_station_information()` | `list[StationInformation]` |
 | `get_station_status()` | `list[StationStatus]` |
 | `get_vehicle_types()` | `list[VehicleType]` |
+| `get_bike_probabilities(at)` | `list[Prediction]`: SMOU's chance, from 0 to 1, of finding a bike |
+| `get_bike_forecasts(at)` | `list[Prediction]`: SMOU's expected number of bikes |
 
-The last three let the backend cache each feed for a different time. `build_stations(information, statuses, vehicle_types)` joins their results. Treat those three types as opaque: they follow Bicing's feeds and can change. Most users only need `get_stations()`.
+The three methods for single feeds let the backend cache each feed for a different time. `build_stations(information, statuses, vehicle_types)` joins their results. Treat those three types as opaque: they follow Bicing's feeds and can change. Most users only need `get_stations()`.
+
+`at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`. Predictions include some stations that `get_stations()` does not.
 
 Constructor option: `timeout`, in seconds, 10 by default. It limits each network step, such as connecting or waiting for data, not the whole call.
 
 Outside a `with` block, call `client.close()` or `await client.aclose()` when finished.
 
 The async client works with `asyncio` and makes the three requests of `get_stations()` at the same time.
+
+## Account methods
+
+```python
+from bcn_bicing import BicingAccountClient
+
+with BicingAccountClient(api_key="...") as client:
+    client.sign_in("you@example.com", "your password")
+    for trip in client.get_trips():
+        print(trip.start_time, trip.start_station_name, trip.final_price)
+```
+
+`AsyncBicingAccountClient` has the same methods. `api_key` is optional: only the methods marked 🔴 need it.
+
+| Needs | Method | Returns |
+|---|---|---|
+| 🟢 Email and password | `sign_in(email, password)` | `Session` |
+| 🟢 A refresh token | `refresh_session()` | `Session` |
+| 🟡 Sign-in | `get_keys()` | `list[Key]` |
+| 🟡 Sign-in | `get_subscriptions()` | `list[Subscription]` |
+| 🟡 Sign-in | `get_ride_stats()` | `RideStats` |
+| 🟡 Sign-in | `get_user()` | `User` |
+| 🟡 Sign-in | `get_services_status()` | `ServicesStatus` |
+| 🟡 Sign-in | `get_payment_status()` | `PaymentStatus` |
+| 🟡 Sign-in | `get_tickets()` | `list[Ticket]` |
+| 🟡 Sign-in | `get_vehicles()` | `list[Vehicle]` |
+| 🟡 Sign-in | `get_payment_cards()` | `list[PaymentCard]` |
+| 🟡 Sign-in | `get_bookmarks()` | `list[Bookmark]` |
+| 🔴 Sign-in + API key | `get_profile()` | `Profile` |
+| 🔴 Sign-in + API key | `get_trips(period="all", page=1)` | `list[Trip]`, up to 50 |
+| 🔴 Sign-in + API key | `get_open_trips()` | `list[Trip]` |
+| 🔴 Sign-in + API key | `get_trip(trip_id)` | `Trip` |
+| 🔴 Sign-in + API key | `get_reservations()` | `list[Reservation]` |
+| 🔴 Sign-in + API key | `reserve(station_id, category)` | `Reservation` |
+| 🔴 Sign-in + API key | `unlock(qr_code, lat=, lon=)` | `UnlockResult` |
+
+**The API key** is the official app's key for Bicing. The SDK does not include it, and Bicing does not hand it out.
+
+### Sessions
+
+The client keeps the session, not the password. A session lasts 24 hours, until `expires_at`, and is never refreshed on its own. To reuse one, save `client.session.model_dump_json()`, read it with `Session.model_validate_json()`, and pass it as `BicingAccountClient(session=...)`. **Store it like a password.**
+
+### Reserving and unlocking
+
+**Neither has been tested against Bicing.** They follow requests that someone else captured from the official app.
+
+- A reservation cannot be cancelled, and Bicing counts a strike if it is not used in time.
+- **Check `reservation.accepted`.** Bicing refuses a reservation without an HTTP error, so nothing is raised.
+- `unlock` only confirms that the request was sent. `get_open_trips()` shows whether the ride started.
+- After a timeout, the action may still have happened. Check before trying again.
+
+### Account data
+
+- Most fields can be `None`: the routes are undocumented, and we have seen one account.
+- Each page of `get_trips()` lists its oldest trip first, although page 1 has the newest trips. A page past the end is empty.
+- `get_tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
+- In `PaymentStatus`, `-1` means that nothing is owed.
+- The profile's own token, one-time-password secret and national ID are left out.
 
 ## Station
 
@@ -80,9 +152,12 @@ Models are immutable.
 
 ## Errors
 
-All errors inherit from `BicingError`.
+All errors about an answer inherit from `BicingError`. Their messages never include values from an account.
 
 | Error | Meaning |
 |---|---|
 | `BicingDataError` | Bicing answered with data of an unexpected shape. The whole call fails, so stations are never dropped silently |
-| `BicingUnavailableError` | Network failure, timeout or an HTTP error status |
+| `BicingUnavailableError` | Network failure, timeout, an incomplete answer or an HTTP error status, which is in `status_code` |
+| `BicingAuthError` | The sign-in, session or API key is missing or was refused |
+
+Input that cannot be right, such as a time without a time zone, raises Pydantic's `ValidationError` before anything is sent.
