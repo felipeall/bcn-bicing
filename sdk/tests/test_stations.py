@@ -5,13 +5,8 @@ from typing import Any
 
 import pytest
 
-from bcn_bicing import Area, BicingDataError, Bikes, Docks, Station
-from bcn_bicing._stations import (
-    build_stations,
-    parse_station_information,
-    parse_station_status,
-    parse_vehicle_types,
-)
+from bcn_bicing import Area, BicingDataError, Bikes, Docks, Station, build_stations
+from bcn_bicing._stations import routes
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -29,9 +24,9 @@ def feeds() -> Feeds:
 
 def build(feeds: Feeds) -> dict[str, Station]:
     stations = build_stations(
-        parse_station_information(json.dumps(feeds["station_information"]).encode()),
-        parse_station_status(json.dumps(feeds["station_status"]).encode()),
-        parse_vehicle_types(json.dumps(feeds["vehicle_types"]).encode()),
+        routes.station_information().parse(json.dumps(feeds["station_information"]).encode()),
+        routes.station_status().parse(json.dumps(feeds["station_status"]).encode()),
+        routes.vehicle_types().parse(json.dumps(feeds["vehicle_types"]).encode()),
     )
     return {station.id: station for station in stations}
 
@@ -161,9 +156,9 @@ def test_leaves_out_a_station_missing_from_one_feed(feeds: Feeds, feed: str) -> 
 @pytest.mark.parametrize(
     ("parse", "feed"),
     [
-        (parse_station_information, "station_information"),
-        (parse_station_status, "station_status"),
-        (parse_vehicle_types, "vehicle_types"),
+        (routes.station_information().parse, "station_information"),
+        (routes.station_status().parse, "station_status"),
+        (routes.vehicle_types().parse, "vehicle_types"),
     ],
 )
 @pytest.mark.parametrize("body", [b"<html>", b"{}", b'{"data": {}}'])

@@ -1,24 +1,7 @@
 """What SMOU returns, by topic."""
 
-from .account import (
-    BicingLink,
-    BicingStatus,
-    Bookmark,
-    ChargingPlan,
-    PaidSubscription,
-    PaymentCard,
-    PaymentStatus,
-    PrivateVehicle,
-    RideStats,
-    ServicesStatus,
-    ServiceStatus,
-    SubscribedPlan,
-    Ticket,
-    TicketKind,
-    TicketService,
-    Unpaid,
-    User,
-)
+from .account import BicingStatus, Bookmark, PrivateVehicle, ServicesStatus, ServiceStatus, User
+from .bicing import BicingLink, Prediction, RideStats
 from .legal import Consent, Legal, PolicyType, PrivacyPolicy, ServiceCondition
 from .lists import (
     AppSettings,
@@ -32,7 +15,17 @@ from .lists import (
     Translations,
     ZoneType,
 )
-from .predictions import Prediction
+from .payments import (
+    ChargingPlan,
+    PaidSubscription,
+    PaymentCard,
+    PaymentStatus,
+    SubscribedPlan,
+    Ticket,
+    TicketKind,
+    TicketService,
+    Unpaid,
+)
 
 __all__ = [
     "AppSettings",

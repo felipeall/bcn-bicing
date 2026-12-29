@@ -1,41 +1,45 @@
 from typing import Any
 
-from ..._http import Request
-from .._feeds import reader
+from ..._core.request import Request
 from ..models import FeedLink, Version
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
 
-_BASE_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0"
+_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0"
 
-FEEDS = Request(f"{_BASE_URL}/gbfs.json", reader(list[FeedLink], "the GBFS 3.0 index", "feeds"))
-VERSIONS = Request(
-    f"{_BASE_URL}/gbfs_versions",
-    reader(list[Version], "the GBFS 3.0 versions feed", "versions"),
-)
-STATION_INFORMATION = Request(
-    f"{_BASE_URL}/station_information",
-    reader(list[StationInformation], "the GBFS 3.0 station information", "stations"),
-)
-STATION_STATUS = Request(
-    f"{_BASE_URL}/station_status",
-    reader(list[StationStatus], "the GBFS 3.0 station status", "stations"),
-)
-VEHICLE_TYPES = Request(
-    f"{_BASE_URL}/vehicle_types",
-    reader(list[VehicleType], "the GBFS 3.0 vehicle types", "vehicle_types"),
-)
-SYSTEM_INFORMATION = Request(
-    f"{_BASE_URL}/system_information",
-    reader(SystemInformation, "the GBFS 3.0 system information"),
-)
-PRICING_PLANS = Request(
-    f"{_BASE_URL}/system_pricing_plans",
-    reader(list[PricingPlan], "the GBFS 3.0 pricing plans", "plans"),
-)
-REGIONS = Request(
-    f"{_BASE_URL}/system_regions",
-    reader(list[dict[str, Any]], "the GBFS 3.0 regions", "regions"),
-)
-GEOFENCING_ZONES = Request(
-    f"{_BASE_URL}/geofencing_zones", reader(dict[str, Any], "the GBFS 3.0 geofencing zones")
-)
+
+def feeds() -> Request[list[FeedLink]]:
+    return Request(_URL + "/gbfs.json", list[FeedLink], inside=("data", "feeds"))
+
+
+def versions() -> Request[list[Version]]:
+    return Request(_URL + "/gbfs_versions", list[Version], inside=("data", "versions"))
+
+
+def station_information() -> Request[list[StationInformation]]:
+    return Request(
+        _URL + "/station_information", list[StationInformation], inside=("data", "stations")
+    )
+
+
+def station_status() -> Request[list[StationStatus]]:
+    return Request(_URL + "/station_status", list[StationStatus], inside=("data", "stations"))
+
+
+def vehicle_types() -> Request[list[VehicleType]]:
+    return Request(_URL + "/vehicle_types", list[VehicleType], inside=("data", "vehicle_types"))
+
+
+def system_information() -> Request[SystemInformation]:
+    return Request(_URL + "/system_information", SystemInformation, inside=("data",))
+
+
+def pricing_plans() -> Request[list[PricingPlan]]:
+    return Request(_URL + "/system_pricing_plans", list[PricingPlan], inside=("data", "plans"))
+
+
+def regions() -> Request[list[dict[str, Any]]]:
+    return Request(_URL + "/system_regions", list[dict[str, Any]], inside=("data", "regions"))
+
+
+def geofencing_zones() -> Request[dict[str, Any]]:
+    return Request(_URL + "/geofencing_zones", dict[str, Any], inside=("data",))

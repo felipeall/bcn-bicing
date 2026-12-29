@@ -1,4 +1,4 @@
-from .._http import AsyncHttp
+from .._core.http import AsyncHttp
 from .v1._async_section import AsyncGbfsV1
 from .v2._async_section import AsyncGbfsV2
 from .v3._async_section import AsyncGbfsV3

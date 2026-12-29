@@ -1,6 +1,6 @@
 """What is the same in more than one version of GBFS."""
 
-from .._model import SourceModel
+from .._core.model import SourceModel
 
 
 class FeedLink(SourceModel):

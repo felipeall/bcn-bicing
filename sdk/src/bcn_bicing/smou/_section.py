@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import Any
 
-from .._section import Section
+from .._core.section import Section
 from ..bicing.models import Key, Subscription
-from ._routes import account, legal, lists, predictions
-from ._routes.account import ServiceName
+from ._inputs import ServiceName
+from ._routes import account, bicing, legal, lists, payments
 from .models import (
     AppSettings,
     BicingLink,
@@ -42,14 +42,14 @@ class Smou(Section):
 
         **Needs:** nothing.
         """
-        return self._http.send(predictions.bike_probabilities(at))
+        return self._http.send(bicing.bike_probabilities(at))
 
     def predicted_bikes(self, at: datetime) -> list[Prediction]:
         """Return the predicted number of bikes at each station.
 
         **Needs:** nothing.
         """
-        return self._http.send(predictions.predicted_bikes(at))
+        return self._http.send(bicing.predicted_bikes(at))
 
     def app_settings(self) -> AppSettings:
         """Return the settings of the SMOU app.
@@ -140,45 +140,42 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.keys())
+        return self._http.send(bicing.keys())
 
     def subscriptions(self) -> list[Subscription]:
         """Return current and past Bicing plans.
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.subscriptions())
+        return self._http.send(bicing.subscriptions())
 
     def ride_stats(self) -> RideStats:
         """Return the account's Bicing totals.
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.ride_stats())
+        return self._http.send(bicing.ride_stats())
 
     def bicing_link(self) -> BicingLink:
         """Return how the SMOU account is linked to Bicing.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(account.bicing_link(session))
+        return self._http.send(bicing.bicing_link())
 
     def user(self) -> User:
         """Return the SMOU account.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(account.user(session))
+        return self._http.send(account.user())
 
     def active_services(self) -> list[Service]:
         """Return the services that the account uses.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(account.active_services(session))
+        return self._http.send(account.active_services())
 
     def services_status(self) -> ServicesStatus:
         """Return what is in use now in each service.
@@ -199,22 +196,21 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(account.payment_status(session))
+        return self._http.send(payments.payment_status())
 
     def paid_subscriptions(self, service_id: int = 4) -> list[PaidSubscription]:
         """Return subscriptions to one service, with their cost. Bicing is service 4.
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.paid_subscriptions(service_id))
+        return self._http.send(payments.paid_subscriptions(service_id))
 
     def charging_plans(self) -> list[ChargingPlan]:
         """Return the plans of Endolla, the city's car chargers.
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.charging_plans())
+        return self._http.send(payments.charging_plans())
 
     def tickets(self) -> list[Ticket]:
         """Return the charges from every service.
@@ -223,7 +219,7 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.tickets())
+        return self._http.send(payments.tickets())
 
     def vehicles(self) -> list[PrivateVehicle]:
         """Return the person's own vehicles.
@@ -237,7 +233,7 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        return self._http.send(account.payment_cards())
+        return self._http.send(payments.payment_cards())
 
     def bookmarks(self) -> list[Bookmark]:
         """Return the saved places.
@@ -251,16 +247,14 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(legal.legal(session))
+        return self._http.send(legal.legal())
 
     def bsm_legal(self) -> Legal:
         """Return the same as ``legal``, from SMOU's route for its operator, BSM.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(legal.bsm_legal(session))
+        return self._http.send(legal.bsm_legal())
 
     def accepted_condition(self, service_id: int = 4) -> ServiceCondition:
         """Return the terms of one service, and whether the account accepted them.
@@ -269,8 +263,7 @@ class Smou(Section):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return self._http.send(legal.accepted_condition(session, service_id))
+        return self._http.send(legal.accepted_condition(service_id))
 
     def movements(self) -> list[dict[str, Any]]:
         """Return movements. Always empty when we looked, so the fields are unknown.

@@ -1,4 +1,4 @@
-from .._section import Section
+from .._core.section import Section
 from . import _routes
 from .models import AmbiciStation, BicingStation, StationAvailability
 
@@ -11,18 +11,18 @@ class Maps(Section):
 
         **Needs:** nothing.
         """
-        return self._http.send(_routes.STATION_AVAILABILITY)
+        return self._http.send(_routes.station_availability())
 
     def bicing_stations(self) -> list[BicingStation]:
         """Return every Bicing station, with its altitude and status.
 
         **Needs:** nothing.
         """
-        return self._http.send(_routes.BICING_STATIONS)
+        return self._http.send(_routes.bicing_stations())
 
     def ambici_stations(self) -> list[AmbiciStation]:
         """Return every station of AMBici, the metropolitan bikes.
 
         **Needs:** nothing.
         """
-        return self._http.send(_routes.AMBICI_STATIONS)
+        return self._http.send(_routes.ambici_stations())

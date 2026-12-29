@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import Any
 
-from .._section import AsyncSection
+from .._core.section import AsyncSection
 from ..bicing.models import Key, Subscription
-from ._routes import account, legal, lists, predictions
-from ._routes.account import ServiceName
+from ._inputs import ServiceName
+from ._routes import account, bicing, legal, lists, payments
 from .models import (
     AppSettings,
     BicingLink,
@@ -42,14 +42,14 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** nothing.
         """
-        return await self._http.send(predictions.bike_probabilities(at))
+        return await self._http.send(bicing.bike_probabilities(at))
 
     async def predicted_bikes(self, at: datetime) -> list[Prediction]:
         """Return the predicted number of bikes at each station.
 
         **Needs:** nothing.
         """
-        return await self._http.send(predictions.predicted_bikes(at))
+        return await self._http.send(bicing.predicted_bikes(at))
 
     async def app_settings(self) -> AppSettings:
         """Return the settings of the SMOU app.
@@ -140,45 +140,42 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.keys())
+        return await self._http.send(bicing.keys())
 
     async def subscriptions(self) -> list[Subscription]:
         """Return current and past Bicing plans.
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.subscriptions())
+        return await self._http.send(bicing.subscriptions())
 
     async def ride_stats(self) -> RideStats:
         """Return the account's Bicing totals.
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.ride_stats())
+        return await self._http.send(bicing.ride_stats())
 
     async def bicing_link(self) -> BicingLink:
         """Return how the SMOU account is linked to Bicing.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(account.bicing_link(session))
+        return await self._http.send(bicing.bicing_link())
 
     async def user(self) -> User:
         """Return the SMOU account.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(account.user(session))
+        return await self._http.send(account.user())
 
     async def active_services(self) -> list[Service]:
         """Return the services that the account uses.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(account.active_services(session))
+        return await self._http.send(account.active_services())
 
     async def services_status(self) -> ServicesStatus:
         """Return what is in use now in each service.
@@ -199,22 +196,21 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(account.payment_status(session))
+        return await self._http.send(payments.payment_status())
 
     async def paid_subscriptions(self, service_id: int = 4) -> list[PaidSubscription]:
         """Return subscriptions to one service, with their cost. Bicing is service 4.
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.paid_subscriptions(service_id))
+        return await self._http.send(payments.paid_subscriptions(service_id))
 
     async def charging_plans(self) -> list[ChargingPlan]:
         """Return the plans of Endolla, the city's car chargers.
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.charging_plans())
+        return await self._http.send(payments.charging_plans())
 
     async def tickets(self) -> list[Ticket]:
         """Return the charges from every service.
@@ -223,7 +219,7 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.tickets())
+        return await self._http.send(payments.tickets())
 
     async def vehicles(self) -> list[PrivateVehicle]:
         """Return the person's own vehicles.
@@ -237,7 +233,7 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        return await self._http.send(account.payment_cards())
+        return await self._http.send(payments.payment_cards())
 
     async def bookmarks(self) -> list[Bookmark]:
         """Return the saved places.
@@ -251,16 +247,14 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(legal.legal(session))
+        return await self._http.send(legal.legal())
 
     async def bsm_legal(self) -> Legal:
         """Return the same as ``legal``, from SMOU's route for its operator, BSM.
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(legal.bsm_legal(session))
+        return await self._http.send(legal.bsm_legal())
 
     async def accepted_condition(self, service_id: int = 4) -> ServiceCondition:
         """Return the terms of one service, and whether the account accepted them.
@@ -269,8 +263,7 @@ class AsyncSmou(AsyncSection):
 
         **Needs:** sign-in.
         """
-        session = self._http.credentials.signed_in()
-        return await self._http.send(legal.accepted_condition(session, service_id))
+        return await self._http.send(legal.accepted_condition(service_id))
 
     async def movements(self) -> list[dict[str, Any]]:
         """Return movements. Always empty when we looked, so the fields are unknown.

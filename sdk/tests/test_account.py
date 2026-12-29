@@ -48,7 +48,7 @@ from bcn_bicing import (
     bicing,
     smou,
 )
-from bcn_bicing._http import Request
+from bcn_bicing._core.request import Request
 
 SMOU = "https://api.bsmsa.eu/ext/srvl/bsm/maas/app"
 BICING = "https://barcelona.publicbikesystem.net/customer/v3"
@@ -1107,14 +1107,15 @@ def test_every_field_is_read(model: type[BaseModel], answer: dict[str, Any]) -> 
 def test_a_complete_answer_exists_for_every_account_model() -> None:
     models = {
         value
-        for module in (bicing.models, smou.models.account)
+        for module in (bicing.models, smou.models.account, smou.models.bicing, smou.models.payments)
         for value in vars(module).values()
         if isinstance(value, type)
         and issubclass(value, BaseModel)
         and value.__module__ == module.__name__
     }
     assert len(models) > 20
-    assert models <= {model for model, _ in COMPLETE}
+    # We build predictions ourselves, so SMOU has no such answer.
+    assert models - {smou.Prediction} <= {model for model, _ in COMPLETE}
 
 
 @pytest.mark.parametrize(

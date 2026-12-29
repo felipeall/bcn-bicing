@@ -1,7 +1,7 @@
 from typing import Any
 
-from ..._section import AsyncSection
-from .._feeds import Language
+from ..._core.section import AsyncSection
+from .._inputs import Language
 from ..models import FeedLink, Version
 from . import _routes
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
@@ -22,7 +22,7 @@ class AsyncGbfsV2(AsyncSection):
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.VERSIONS)
+        return await self._http.send(_routes.versions())
 
     async def station_information(self, *, language: Language = "en") -> list[StationInformation]:
         """Return where every station is.

@@ -2,7 +2,8 @@
 
 from typing import Any
 
-from ..._http import Needs
+from ..._core.credentials import Needs
+from ..._core.request import Request
 from ..models import (
     AppSettings,
     CardStatus,
@@ -14,25 +15,49 @@ from ..models import (
     TicketType,
     ZoneType,
 )
-from ._common import fixed
+from ._base import V5
 
-app_settings = fixed("/v5/appInit", AppSettings, "SMOU's app settings", Needs.NOTHING)
-web_settings = fixed("/v5/webInit", list[Setting], "SMOU's web settings", Needs.NOTHING)
-cities = fixed("/v5/cities", list[City], "SMOU's cities", Needs.NOTHING)
-countries = fixed("/v5/countries", list[Country], "SMOU's countries", Needs.NOTHING)
-services = fixed("/v5/services", list[Service], "SMOU's services", Needs.NOTHING)
-zone_types = fixed("/v5/zoneTypes", list[ZoneType], "SMOU's zone types", Needs.NOTHING)
 
-# These need an account all the same.
-all_cities = fixed("/v5/cities/all", list[City], "SMOU's full city list", Needs.SIGN_IN)
-electric_groups = fixed(
-    "/v5/electricGroups", list[ElectricGroup], "SMOU's electric groups", Needs.SIGN_IN
-)
-card_statuses = fixed("/v5/creditcardStatus", list[CardStatus], "SMOU's card states", Needs.SIGN_IN)
-ticket_types = fixed("/v5/ticketTypes", list[TicketType], "SMOU's ticket types", Needs.SIGN_IN)
+def app_settings() -> Request[AppSettings]:
+    return Request(V5 + "/appInit", AppSettings)
 
-# Always empty when we looked, so we do not know their fields.
-Unknown = dict[str, Any]
-incident_subjects = fixed(
-    "/v5/incidences/subjects", list[Unknown], "SMOU's incident subjects", Needs.SIGN_IN
-)
+
+def web_settings() -> Request[list[Setting]]:
+    return Request(V5 + "/webInit", list[Setting])
+
+
+def cities() -> Request[list[City]]:
+    return Request(V5 + "/cities", list[City])
+
+
+def countries() -> Request[list[Country]]:
+    return Request(V5 + "/countries", list[Country])
+
+
+def services() -> Request[list[Service]]:
+    return Request(V5 + "/services", list[Service])
+
+
+def zone_types() -> Request[list[ZoneType]]:
+    return Request(V5 + "/zoneTypes", list[ZoneType])
+
+
+def all_cities() -> Request[list[City]]:
+    return Request(V5 + "/cities/all", list[City], Needs.SIGN_IN)
+
+
+def electric_groups() -> Request[list[ElectricGroup]]:
+    return Request(V5 + "/electricGroups", list[ElectricGroup], Needs.SIGN_IN)
+
+
+def card_statuses() -> Request[list[CardStatus]]:
+    return Request(V5 + "/creditcardStatus", list[CardStatus], Needs.SIGN_IN)
+
+
+def ticket_types() -> Request[list[TicketType]]:
+    return Request(V5 + "/ticketTypes", list[TicketType], Needs.SIGN_IN)
+
+
+def incident_subjects() -> Request[list[dict[str, Any]]]:
+    # Always empty when we looked, so we do not know its fields.
+    return Request(V5 + "/incidences/subjects", list[dict[str, Any]], Needs.SIGN_IN)

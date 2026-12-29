@@ -1,23 +1,51 @@
 from typing import Any
 
-from ..._http import Request
-from .._feeds import feed, feed_index, reader
-from ..models import Version
+from ..._core.request import Request
+from .._inputs import Language, LanguagePath
+from ..models import FeedLink, Version
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
 
-_BASE_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v2"
+_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v2"
 
-VERSIONS = Request(
-    f"{_BASE_URL}/gbfs_versions",
-    reader(list[Version], "the GBFS 2.3 versions feed", "versions"),
-)
-feeds = feed_index(f"{_BASE_URL}/gbfs.json", "2.3")
-station_information = feed(
-    _BASE_URL, "station_information", "2.3", list[StationInformation], "stations"
-)
-station_status = feed(_BASE_URL, "station_status", "2.3", list[StationStatus], "stations")
-vehicle_types = feed(_BASE_URL, "vehicle_types", "2.3", list[VehicleType], "vehicle_types")
-system_information = feed(_BASE_URL, "system_information", "2.3", SystemInformation)
-pricing_plans = feed(_BASE_URL, "system_pricing_plans", "2.3", list[PricingPlan], "plans")
-regions = feed(_BASE_URL, "system_regions", "2.3", list[dict[str, Any]], "regions")
-geofencing_zones = feed(_BASE_URL, "geofencing_zones", "2.3", dict[str, Any])
+
+def feeds(language: Language) -> Request[list[FeedLink]]:
+    chosen = LanguagePath(language=language).language
+    # One answer holds every language.
+    return Request(_URL + "/gbfs.json", list[FeedLink], inside=("data", chosen, "feeds"))
+
+
+def versions() -> Request[list[Version]]:
+    return Request(_URL + "/gbfs_versions", list[Version], inside=("data", "versions"))
+
+
+def station_information(language: Language) -> Request[list[StationInformation]]:
+    return _feed("station_information", language, list[StationInformation], ("data", "stations"))
+
+
+def station_status(language: Language) -> Request[list[StationStatus]]:
+    return _feed("station_status", language, list[StationStatus], ("data", "stations"))
+
+
+def vehicle_types(language: Language) -> Request[list[VehicleType]]:
+    return _feed("vehicle_types", language, list[VehicleType], ("data", "vehicle_types"))
+
+
+def system_information(language: Language) -> Request[SystemInformation]:
+    return _feed("system_information", language, SystemInformation, ("data",))
+
+
+def pricing_plans(language: Language) -> Request[list[PricingPlan]]:
+    return _feed("system_pricing_plans", language, list[PricingPlan], ("data", "plans"))
+
+
+def regions(language: Language) -> Request[list[dict[str, Any]]]:
+    return _feed("system_regions", language, list[dict[str, Any]], ("data", "regions"))
+
+
+def geofencing_zones(language: Language) -> Request[dict[str, Any]]:
+    return _feed("geofencing_zones", language, dict[str, Any], ("data",))
+
+
+def _feed[T](name: str, language: Language, answer: type[T], inside: tuple[str, ...]) -> Request[T]:
+    path = LanguagePath(language=language).model_dump()
+    return Request(_URL + "/{language}/" + name, answer, path=path, inside=inside)

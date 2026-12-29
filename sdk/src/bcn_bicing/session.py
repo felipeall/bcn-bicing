@@ -1,6 +1,8 @@
+"""A signed-in account."""
+
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from ._model import Secret
+from ._core.types import Secret
 
 
 class Session(BaseModel):

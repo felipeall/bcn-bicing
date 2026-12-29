@@ -1,4 +1,4 @@
-from .._http import SyncHttp
+from .._core.http import SyncHttp
 from .v1._section import GbfsV1
 from .v2._section import GbfsV2
 from .v3._section import GbfsV3

@@ -1,4 +1,4 @@
-from .._section import AsyncSection
+from .._core.section import AsyncSection
 from . import _routes
 from .models import AmbiciStation, BicingStation, StationAvailability
 
@@ -11,18 +11,18 @@ class AsyncMaps(AsyncSection):
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.STATION_AVAILABILITY)
+        return await self._http.send(_routes.station_availability())
 
     async def bicing_stations(self) -> list[BicingStation]:
         """Return every Bicing station, with its altitude and status.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.BICING_STATIONS)
+        return await self._http.send(_routes.bicing_stations())
 
     async def ambici_stations(self) -> list[AmbiciStation]:
         """Return every station of AMBici, the metropolitan bikes.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.AMBICI_STATIONS)
+        return await self._http.send(_routes.ambici_stations())
