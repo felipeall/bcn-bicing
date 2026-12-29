@@ -54,7 +54,8 @@ Nothing at the moment.
 ## To verify
 
 - `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
-- An open trip on a real account.
+- An open trip on a real account, and whether `get_open_trips` lists one that began in the previous month.
+- Whether signing in works for accounts with two-step verification.
 - Whether SMOU's terms allow using its account routes.
 - Vercel's Hobby plan allows the app's use, particularly if it ever makes money.
 - The reuse terms for the live GBFS feed. The CC BY 4.0 licence is confirmed only for Open Data BCN.
@@ -65,7 +66,7 @@ Nothing at the moment.
 |---|---|
 | Bicing blocks or limits us | Two cache layers, and a pause after errors |
 | Fields outside the GBFS standard, such as `cross_street`, disappear | Optional in the model |
-| A reservation is made twice, or without anyone noticing | Actions are never retried, and a refusal shows in `accepted` |
-| SMOU or Bicing changes an undocumented route | Pydantic checks every answer, so it fails clearly |
+| A reservation is made twice, or without anyone noticing | Actions are never retried, and `accepted` tells a refusal from an answer we do not know |
+| SMOU or Bicing changes an undocumented route | Pydantic checks every answer. A missing required field fails clearly, but a renamed optional one only becomes `None` |
 | Heavy or abusive traffic | Caching first; add rate limiting if it happens |
 | The service looks official | State clearly that it is unofficial |

@@ -3,10 +3,12 @@
 from ._gbfs import StationInformation, StationStatus, VehicleType, build_stations
 from .account import (
     BicingStatus,
+    BikeType,
     Bookmark,
     Key,
     PaymentCard,
     PaymentStatus,
+    PrivateVehicle,
     Profile,
     Reservation,
     RideStats,
@@ -23,8 +25,6 @@ from .account import (
     UnlockResult,
     Unpaid,
     User,
-    Vehicle,
-    VehicleCategory,
 )
 from .account_client import AsyncBicingAccountClient, BicingAccountClient
 from .client import AsyncBicingClient, BicingClient
@@ -68,8 +68,8 @@ __all__ = [
     "UnlockResult",
     "Unpaid",
     "User",
-    "Vehicle",
-    "VehicleCategory",
+    "PrivateVehicle",
+    "BikeType",
     "VehicleType",
     "build_stations",
 ]

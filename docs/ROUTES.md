@@ -10,7 +10,7 @@ The routes come from Bicing's feed index, the scripts of SMOU's website, and [bi
 |---|---|
 | 🟢 **Nothing** | No account and no key |
 | 🟡 **Sign-in** | `Authorization: Bearer <access token>`, from [signing in](#signing-in) |
-| 🔴 **Sign-in + API key** | The same, plus `x-api-key`: the official app's key for Bicing. Without it Bicing answers 401, and with a wrong one 403 |
+| 🔴 **Sign-in + API key** | The same, plus `x-api-key`: the official app's key for Bicing. Without it Bicing answers 401, and with a wrong one 403. A refused session is a 401 too |
 
 The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **account** routes need only the sign-in, and station data and predictions need nothing.
 
@@ -33,7 +33,7 @@ The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **acc
 | `gbfs /station_status` | Bikes, docks and state | `get_station_status` | Yes |
 | `gbfs /vehicle_types` | Bike types | `get_vehicle_types` | Yes |
 | `smou /bicing-api/bicing-dispo/probability-predictions` | Chance of finding a bike | `get_bike_probabilities` | Yes |
-| `smou /bicing-api/bicing-dispo/occupation-predictions` | Expected number of bikes | `get_bike_forecasts` | Yes |
+| `smou /bicing-api/bicing-dispo/occupation-predictions` | Expected number of bikes | `get_predicted_bikes` | Yes |
 | `smou /v5/oauth/token` (POST) | A session. Needs the email and password, or a refresh token | `sign_in`, `refresh_session` | Yes |
 
 ### 🟡 Sign-in
@@ -97,7 +97,7 @@ The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **acc
 ### Other
 
 - The `pbscproxy` routes returned exactly what `pbsc` does for keys and plans, without needing the API key.
-- Plan dates have no time zone. They are UTC.
+- Plan dates have no time zone. They are UTC. SMOU's own dates all had one.
 - `paymentStatus` uses `-1` for amounts and IDs when nothing is owed.
 - Capitals vary: a key is `Activated` in the profile and `ACTIVATED` in the key list.
 
@@ -126,6 +126,7 @@ GBFS's index is at `/gbfs.json`; without `.json` it is a 404.
 | `smou /v5/subscriptions?serviceId=4` | Bicing plans, with the amount paid | Repeats `get_subscriptions` | Yes |
 | `smou /v5/services/{agilPark,apparkb,endolla}/status` | One service's status | Repeats `get_services_status` | Yes |
 | `smou /v5/services/endolla/subscriptions` | Car-charging plans | Not about Bicing | Yes |
+| `pbsc /profile/keys`, `/profile/subscriptions` | Bicing cards and plans. These also need the API key | Same as the `pbscproxy` routes, which do not | Yes |
 | `smou /v5/users/{userId}/services`, `/legal`, `/legal/bsm`, `/serviceConditions/service/{id}` | Services and accepted terms | Not needed yet | Yes |
 | `smou /v5/movements`, `/veCards`, `/incidences/subjects` | Unknown: all were empty | Shape unknown | Only empty |
 | `smou /v5/electricGroups`, `/creditcardStatus`, `/ticketTypes`, `/cities/all` | SMOU's lists | Not about Bicing | Yes |
@@ -134,11 +135,11 @@ GBFS's index is at `/gbfs.json`; without `.json` it is a 404.
 
 Their request shapes are unknown, and each changes an account or costs money. All are under `smou` and should need a sign-in.
 
-- **Session:** `/v5/oauth/logout`
-- **Bicing cards and plans:** `/v5/pbscproxy/keys/{id}/{activate,assign,deactivate,disable}`, `/v5/pbscproxy/purchaseProduct`, `/bicing-api/pbscproxy/subscription/{id}/autorenew`
-- **Joining Bicing:** `/v5/users/{userId}/bicing`, `/bicing/minors`
-- **SMOU account:** changing or deleting `/v5/users/{userId}`, its avatar, terms and services
-- **Vehicles, payment cards and incidents:** changes to `/v5/vehicles`, `/v5/veCards`, `/v5/payment/creditcard`, and `/v5/incidences`
+- **Session:** `/v5/oauth/logout`, method unknown
+- **Bicing cards and plans:** POST `/v5/pbscproxy/keys/{id}/{activate,assign,deactivate,disable}`, POST `/v5/pbscproxy/purchaseProduct`, PATCH `/bicing-api/pbscproxy/subscription/{id}/autorenew`
+- **Joining Bicing:** POST `/v5/users/{userId}/bicing`, `/bicing/minors`
+- **SMOU account:** PUT and DELETE `/v5/users/{userId}`, its avatar, terms and services
+- **Vehicles, payment cards and incidents:** POST, PUT and DELETE on `/v5/vehicles` and `/v5/veCards`, changes to `/v5/payment/creditcard`, and POST `/v5/incidences`
 
 ### Not usable
 

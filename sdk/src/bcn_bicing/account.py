@@ -1,10 +1,10 @@
 """What the account client returns. Field names are ours; the aliases are Bicing's and SMOU's.
 
-Only what identifies a record is required. The rest may be None, because these routes are
-undocumented and accounts differ.
+A field is required only if the record would mean nothing without it. The rest may be None,
+because these routes are undocumented and accounts differ.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -16,6 +16,7 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    field_validator,
 )
 from pydantic.alias_generators import to_camel
 
@@ -23,15 +24,30 @@ from pydantic.alias_generators import to_camel
 _UTCDatetime = Annotated[
     datetime, AfterValidator(lambda value: value if value.tzinfo else value.replace(tzinfo=UTC))
 ]
+
+
+def _nearest_date(value: datetime) -> date:
+    """SMOU sends a date as midnight, which in UTC can fall on the day before."""
+    moment = value if value.tzinfo else value.replace(tzinfo=UTC)
+    return (moment.astimezone(UTC) + timedelta(hours=12)).date()
+
+
+# Travels in a header, where a space or line break would be an error that shows the secret.
+Secret = Annotated[str, Field(pattern=r"^[!-~]+$")]
 # Account routes send station IDs as numbers, but ours are always text.
 _StationId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, int) else v)]
+
+# SMOU often sends null where there is nothing.
+_NULL_IS_EMPTY = BeforeValidator(lambda value: [] if value is None else value)
 
 TripPeriod = Literal["today", "thisweek", "thismonth", "lastmonth", "thisyear", "lastyear", "all"]
 
 
-class VehicleCategory(StrEnum):
+class BikeType(StrEnum):
+    """The bike to reserve. The values are Bicing's."""
+
     MECHANICAL = "MECHANICAL_BIKE"
-    ELECTRIC = "ELECTRICAL_BIKE"
+    EBIKE = "ELECTRICAL_BIKE"
 
 
 class _Account(BaseModel):
@@ -49,8 +65,8 @@ class Session(BaseModel):
     model_config = ConfigDict(frozen=True, hide_input_in_errors=True)
 
     user_id: int
-    access_token: str = Field(repr=False)
-    refresh_token: str | None = Field(default=None, repr=False)
+    access_token: Secret = Field(repr=False)
+    refresh_token: Secret | None = Field(default=None, repr=False)
     expires_at: AwareDatetime
 
 
@@ -58,7 +74,10 @@ class Session(BaseModel):
 
 
 class Key(_Account):
-    """A Bicing card or virtual key."""
+    """A Bicing card or virtual key.
+
+    ``msnbc`` and ``msnemb`` are Bicing's names for its two codes. We do not know their meaning.
+    """
 
     msnbc: str | None = None
     msnemb: str | None = None
@@ -86,12 +105,12 @@ class Profile(_Account):
     email: str | None = None
     phone_number: str | None = None
     plan: Subscription | None = None
-    keys: list[Key] = []
+    keys: Annotated[list[Key], _NULL_IS_EMPTY] = []
     virtual_key: str | None = None
     suspended: bool | None = None
     can_reserve: bool | None = None
     can_rent: bool | None = None
-    can_rent_electrical: bool | None = None
+    can_rent_ebike: bool | None = Field(default=None, validation_alias="canRentElectrical")
     must_update_credit_card: bool | None = None
     has_pending_checkout: bool | None = None
 
@@ -130,7 +149,7 @@ class RideStats(_Account):
     """Totals for an account. Durations are in seconds."""
 
     total_trips: int
-    trip_duration: int
+    trip_duration: int | None = None
     average_trip_duration: float | None = None
     total_trips_this_year: int | None = None
     trip_duration_this_year: int | None = None
@@ -143,18 +162,23 @@ class Reservation(_Account):
     """
 
     id: int = Field(validation_alias="reservationId")
-    station_id: _StationId
+    station_id: _StationId | None = None
     reserved_at: _UTCDatetime | None = Field(default=None, validation_alias="reservationTimeStamp")
     seconds_left: int | None = Field(default=None, validation_alias="reservationTtl")
     strikes: int | None = None
     status: str | None = None
     trip_id: int | None = None
-    vehicle_category: str | None = None
+    bike_type: str | None = Field(default=None, validation_alias="vehicleCategory")
 
     @property
-    def accepted(self) -> bool:
-        """Accepted reservations have a time limit and no status; refused ones say "ABORTED"."""
-        return self.status is None and self.seconds_left is not None
+    def accepted(self) -> bool | None:
+        """Whether Bicing holds a bike. None means that the answer is not one we know.
+
+        Accepted reservations have a time limit and no status. Refused ones say "ABORTED".
+        """
+        if self.status == "ABORTED":
+            return False
+        return True if self.status is None and self.seconds_left is not None else None
 
 
 class UnlockResult(_Account):
@@ -178,14 +202,21 @@ class User(_Account):
     locale: str | None = None
     mobile_prefix: str | None = None
     mobile_phone: str | None = None
-    birth_date: datetime | None = None
+    birth_date: date | None = None
     registration_date: _UTCDatetime | None = None
+
+    @field_validator("birth_date", mode="before")
+    @classmethod
+    def _read_birth_date(cls, value: object) -> object:
+        if isinstance(value, str) and "T" in value:
+            return _nearest_date(datetime.fromisoformat(value))
+        return value
 
 
 class ServiceStatus(_Account):
     active: bool
     active_ticket_id: int | None = None
-    active_tickets_ids: list[int] = []
+    active_tickets_ids: Annotated[list[int], _NULL_IS_EMPTY] = []
 
 
 class BicingStatus(_Account):
@@ -211,9 +242,9 @@ class ServicesStatus(_Account):
 class Unpaid(_Account):
     """What is owed to one service. SMOU uses -1 when nothing is owed."""
 
-    amount: float
+    amount: float | None = None
     ticket_id: int | None = None
-    ticket_list: list[int] = []
+    ticket_list: Annotated[list[int], _NULL_IS_EMPTY] = []
     reason: str | None = None
 
 
@@ -251,9 +282,11 @@ class Ticket(_Account):
     plate_number: str | None = None
 
 
-class Vehicle(_Account):
+class PrivateVehicle(_Account):
+    """A person's own vehicle, such as a car. Not a Bicing bike."""
+
     id: int = Field(validation_alias="vehicleId")
-    plate_number: str
+    plate_number: str | None = None
     alias: str | None = None
     ecological_tag: str | None = None
     international: bool | None = None

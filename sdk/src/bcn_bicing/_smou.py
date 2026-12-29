@@ -13,13 +13,14 @@ from .account import (
     Key,
     PaymentCard,
     PaymentStatus,
+    PrivateVehicle,
     RideStats,
+    Secret,
     ServicesStatus,
     Session,
     Subscription,
     Ticket,
     User,
-    Vehicle,
 )
 from .models import Prediction
 
@@ -56,7 +57,7 @@ class _Predictions(BaseModel):
     data: list[_StationPredictions]
 
 
-_parse_predictions = parser(_Predictions, "SMOU's predictions")
+_parse_predictions = parser(_Predictions, "SMOU's predictions", personal=False)
 
 
 def _read_predictions(body: bytes) -> list[Prediction]:
@@ -82,7 +83,7 @@ def bike_probabilities(at: datetime) -> Request[list[Prediction]]:
     return _predictions("probability-predictions", at)
 
 
-def bike_forecasts(at: datetime) -> Request[list[Prediction]]:
+def predicted_bikes(at: datetime) -> Request[list[Prediction]]:
     return _predictions("occupation-predictions", at)
 
 
@@ -107,8 +108,8 @@ class _RefreshGrant(BaseModel):
 
 
 class _Token(BaseModel):
-    access_token: str = Field(min_length=1)
-    refresh_token: str | None = None
+    access_token: Secret
+    refresh_token: Secret | None = None
     expires_in: int
     user_id: int = Field(validation_alias="userId")
 
@@ -127,15 +128,16 @@ def _read_session(body: bytes) -> Session:
 
 
 def _is_sign_in_refusal(response: httpx.Response) -> bool:
-    # A wrong password is a 404 with this code. Other 404s could be a route that moved.
+    # A wrong password is a 404 with this code. Other 404s could be a route that moved, and a
+    # 401 is about the website's secret, not the person's password.
     code = error_body(response).get("errorCode")
-    return response.status_code in (400, 401, 403) or code == "error_201"
+    return response.status_code in (400, 403) or code == "error_201"
 
 
 def _is_refresh_refusal(response: httpx.Response) -> bool:
     # A bad refresh token is a 500 with this code.
     code = error_body(response).get("errorCode")
-    return response.status_code in (400, 401, 403) or code == "error_501"
+    return response.status_code in (400, 403) or code == "error_501"
 
 
 def sign_in(email: str, password: str) -> Request[Session]:
@@ -152,9 +154,15 @@ def sign_in(email: str, password: str) -> Request[Session]:
 
 def refresh(refresh_token: str) -> Request[Session]:
     grant = _RefreshGrant(refresh_token=SecretStr(refresh_token))
+
+    def read(body: bytes) -> Session:
+        session = _read_session(body)
+        # An answer without a refresh token means that the old one still works.
+        return session.model_copy(update={"refresh_token": session.refresh_token or refresh_token})
+
     return Request(
         f"{_V5_URL}/oauth/token",
-        _read_session,
+        read,
         method="POST",
         headers=_SIGN_IN_HEADERS,
         form=grant.model_dump() | {"refresh_token": grant.refresh_token.get_secret_value()},
@@ -168,7 +176,7 @@ _parse_user = parser(User, "SMOU's user")
 _parse_services_status = parser(ServicesStatus, "SMOU's service status")
 _parse_payment_status = parser(PaymentStatus, "SMOU's payment status")
 _parse_tickets = parser(list[Ticket], "SMOU's tickets")
-_parse_vehicles = parser(list[Vehicle], "SMOU's vehicles")
+_parse_vehicles = parser(list[PrivateVehicle], "SMOU's vehicles")
 _parse_payment_cards = parser(list[PaymentCard], "SMOU's payment cards")
 _parse_bookmarks = parser(list[Bookmark], "SMOU's bookmarks")
 _parse_keys = parser(list[Key], "the Bicing keys")
@@ -182,7 +190,8 @@ def _headers(session: Session) -> dict[str, str]:
 
 def user(session: Session) -> Request[User]:
     url = f"{_V5_URL}/users/{session.user_id}"
-    return Request(url, _parse_user, headers=_headers(session))
+    label = f"{_V5_URL}/users/{{id}}"
+    return Request(url, _parse_user, headers=_headers(session), label=label)
 
 
 def services_status(session: Session) -> Request[ServicesStatus]:
@@ -192,14 +201,15 @@ def services_status(session: Session) -> Request[ServicesStatus]:
 
 def payment_status(session: Session) -> Request[PaymentStatus]:
     url = f"{_V5_URL}/users/{session.user_id}/paymentStatus"
-    return Request(url, _parse_payment_status, headers=_headers(session))
+    label = f"{_V5_URL}/users/{{id}}/paymentStatus"
+    return Request(url, _parse_payment_status, headers=_headers(session), label=label)
 
 
 def tickets(session: Session) -> Request[list[Ticket]]:
     return Request(f"{_V5_URL}/tickets", _parse_tickets, headers=_headers(session))
 
 
-def vehicles(session: Session) -> Request[list[Vehicle]]:
+def vehicles(session: Session) -> Request[list[PrivateVehicle]]:
     return Request(f"{_V5_URL}/vehicles", _parse_vehicles, headers=_headers(session))
 
 

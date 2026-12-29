@@ -31,9 +31,9 @@ class BicingClient(SyncHttp):
         """Return SMOU's predicted chance, from 0 to 1, of finding a bike at each station."""
         return self._send(_smou.bike_probabilities(at))
 
-    def get_bike_forecasts(self, at: datetime) -> list[Prediction]:
+    def get_predicted_bikes(self, at: datetime) -> list[Prediction]:
         """Return SMOU's predicted number of bikes at each station."""
-        return self._send(_smou.bike_forecasts(at))
+        return self._send(_smou.predicted_bikes(at))
 
 
 class AsyncBicingClient(AsyncHttp):
@@ -64,6 +64,6 @@ class AsyncBicingClient(AsyncHttp):
         """Return SMOU's predicted chance, from 0 to 1, of finding a bike at each station."""
         return await self._send(_smou.bike_probabilities(at))
 
-    async def get_bike_forecasts(self, at: datetime) -> list[Prediction]:
+    async def get_predicted_bikes(self, at: datetime) -> list[Prediction]:
         """Return SMOU's predicted number of bikes at each station."""
-        return await self._send(_smou.bike_forecasts(at))
+        return await self._send(_smou.predicted_bikes(at))

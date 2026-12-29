@@ -1,17 +1,17 @@
 """Bicing's own account routes, run by PBSC. They need the official app's API key."""
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_serializer
 from pydantic.alias_generators import to_camel
 
 from ._http import Request, parser
 from .account import (
+    BikeType,
     Profile,
     Reservation,
     Session,
     Trip,
     TripPeriod,
     UnlockResult,
-    VehicleCategory,
 )
 from .errors import BicingAuthError
 
@@ -32,9 +32,13 @@ class _TripPath(_Input):
 
 
 class _ReservationBody(_Input):
-    # Bicing wants a number here, although a station ID is text everywhere else.
-    station_id: PositiveInt
-    vehicle_category: VehicleCategory
+    station_id: str = Field(pattern=r"^[0-9]+$")
+    vehicle_category: BikeType
+
+    @field_serializer("station_id")
+    def _as_number(self, station_id: str) -> int:
+        # Bicing wants a number here, although a station ID is text everywhere else.
+        return int(station_id)
 
 
 class _UnlockPath(_Input):
@@ -98,7 +102,12 @@ def open_trips(session: Session, api_key: str | None) -> Request[list[Trip]]:
 def trip(session: Session, api_key: str | None, trip_id: int) -> Request[Trip]:
     path = _TripPath(trip_id=trip_id)
     url = f"{_BASE_URL}/profile/trips/{path.trip_id}"
-    return Request(url, _parse_trip, headers=_headers(session, api_key))
+    return Request(
+        url,
+        _parse_trip,
+        headers=_headers(session, api_key),
+        label=f"{_BASE_URL}/profile/trips/{{id}}",
+    )
 
 
 def reservations(session: Session, api_key: str | None) -> Request[list[Reservation]]:
@@ -107,9 +116,9 @@ def reservations(session: Session, api_key: str | None) -> Request[list[Reservat
 
 
 def reserve(
-    session: Session, api_key: str | None, station_id: str, category: VehicleCategory
+    session: Session, api_key: str | None, station_id: str, bike_type: BikeType
 ) -> Request[Reservation]:
-    body = _ReservationBody.model_validate({"station_id": station_id, "vehicle_category": category})
+    body = _ReservationBody(station_id=station_id, vehicle_category=bike_type)
     return Request(
         f"{_BASE_URL}/profile/reservations",
         _parse_reservation,
@@ -127,6 +136,7 @@ def unlock(
     return Request(
         f"{_BASE_URL}/bikes/{path.qr_code}/geofence-unlock",
         _parse_unlock,
+        label=f"{_BASE_URL}/bikes/{{qrCode}}/geofence-unlock",
         method="POST",
         headers=_headers(session, api_key),
         json=body.model_dump(mode="json", by_alias=True),

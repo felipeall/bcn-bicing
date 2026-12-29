@@ -39,7 +39,7 @@ with BicingAccountClient(api_key="...") as client:
     print(client.get_profile().can_reserve)  # needs the API key too
 ```
 
-The SDK does not include Bicing's API key: it belongs to the official app.
+Accounts and predictions need version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app.
 
 It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
 
