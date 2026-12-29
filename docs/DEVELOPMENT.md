@@ -48,11 +48,12 @@ sdk/                        SDK, installs as bcn-bicing
 │   │   ├── types.py        Kinds of value that several models share
 │   │   └── section.py      The base of every section
 │   ├── _stations/          Reads and joins the three feeds of get_stations
-│   ├── gbfs/v1/, v2/, v3/  client.gbfs.v1 and so on
-│   ├── website/            client.website
-│   ├── maps/               client.maps
-│   ├── smou/               client.smou
-│   └── bicing/             client.bicing
+│   └── providers/          One package per source, all with the same layout
+│       ├── gbfs/           client.gbfs, with v1/, v2/ and v3/
+│       ├── website/        client.website
+│       ├── maps/           client.maps
+│       ├── smou/           client.smou
+│       └── bicing/         client.bicing
 └── tests/
 api/                        Backend, installs as bcn-bicing-api
 ├── app/
@@ -71,7 +72,7 @@ api/                        Backend, installs as bcn-bicing-api
 └── tests/                  Mirrors app/
 ```
 
-Every source is a package with the same layout, and each part has one job. A test checks it.
+Every source is a package in `providers/` with the same layout, and each part has one job. A test checks it.
 
 | Part | Its job |
 |---|---|

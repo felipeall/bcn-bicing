@@ -1,13 +1,16 @@
 """Unofficial typed SDK for Barcelona Bicing stations and accounts.
 
-Each source has its own package, with everything it returns: ``bicing``, ``gbfs.v1``, ``gbfs.v2``,
-``gbfs.v3``, ``maps``, ``smou`` and ``website``. Account types can be imported from here too.
+Each provider's types are in a module named like its section of the client: ``smou.Ticket`` or
+``gbfs.v2.StationStatus``. The account types can be imported from here too.
 """
 
-from . import bicing, gbfs, maps, smou, website
 from ._stations.join import build_stations
 from ._stations.models import StationInformation, StationStatus, VehicleType
-from .bicing import (
+from .client import AsyncBicingClient, BicingClient
+from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
+from .models import Area, Bikes, Docks, Station
+from .providers import bicing, gbfs, maps, smou, website
+from .providers.bicing import (
     BikeType,
     Key,
     Profile,
@@ -18,11 +21,7 @@ from .bicing import (
     TripPeriod,
     UnlockResult,
 )
-from .client import AsyncBicingClient, BicingClient
-from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
-from .models import Area, Bikes, Docks, Station
-from .session import Session
-from .smou import (
+from .providers.smou import (
     BicingStatus,
     Bookmark,
     PaymentCard,
@@ -38,6 +37,7 @@ from .smou import (
     Unpaid,
     User,
 )
+from .session import Session
 
 __all__ = [
     "bicing",

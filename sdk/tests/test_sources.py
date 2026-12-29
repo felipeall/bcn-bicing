@@ -336,7 +336,7 @@ SOMETIMES = {"_inputs.py", "_answers.py"}
 
 @pytest.mark.parametrize("section", SECTIONS)
 def test_every_source_has_the_same_layout(section: str) -> None:
-    folder = PACKAGE / section.replace(".", "/")
+    folder = PACKAGE / "providers" / section.replace(".", "/")
 
     def names(path: Path) -> set[str]:
         return {item.name for item in path.iterdir() if item.name != "__pycache__"}
