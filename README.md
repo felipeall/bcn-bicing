@@ -52,7 +52,7 @@ Try it in the [interactive docs](https://bcn-bicing-api.vercel.app/docs), or rea
 
 - **Data is passed on as Bicing reports it.** A station can show bikes while it is not renting, or stop reporting for hours. Check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
 - **No history.** The API has live stations only. The SDK also passes on SMOU's predictions.
-- **Account routes are undocumented.** They can break without notice, and using them may break SMOU's terms. Reserving and unlocking have not been tested against Bicing.
+- **Account routes are undocumented.** They can break without notice, and using them may break SMOU's terms. Unlocking has not been tested against Bicing.
 
 ## Development
 

@@ -56,8 +56,8 @@ The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **acc
 | `pbsc /profile` | Bicing account, and whether it can reserve and rent | `get_profile` | Yes |
 | `pbsc /profile/trips` | Trips | `get_trips`, `get_open_trips` | Yes, but with no open trip |
 | `pbsc /profile/trips/{id}` | One trip | `get_trip` | Yes |
-| `pbsc /profile/reservations` | Reservations | `get_reservations` | Only an empty list. We assume each entry looks like the answer below |
-| `pbsc /profile/reservations` (POST) | **Reserves a bike.** It cannot be cancelled, and an unused one is a strike | `reserve` | **No.** Follows bicing-client's capture |
+| `pbsc /profile/reservations` | Reservations | `get_reservations` | Yes |
+| `pbsc /profile/reservations` (POST) | **Reserves a bike.** It cannot be cancelled, and an unused one is a strike | `reserve` | Yes: one accepted e-bike reservation. Not a refused one |
 | `pbsc /bikes/{qrCode}/geofence-unlock` (POST) | **Unlocks a bike**, which starts a ride | `unlock` | **No.** Follows bicing-client's capture |
 
 ## What we observed
@@ -86,13 +86,18 @@ The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **acc
 - **It often fails while looking successful.** For an account that has tickets, more than half of the identical requests answered 206 with an empty list, and the others 200 with every ticket. The SDK treats every 206 as an error.
 - Parameters such as `max` do nothing. A Bicing ticket's `refCode` is its trip's ID.
 
+### Reservations
+
+- An accepted reservation is a 200 with no `status`, and `reservationTtl` is the seconds left: 319 at first.
+- `/profile/reservations` lists it straight away in the same shape, with `reservationTtl` counting down.
+- A refused reservation is a 200 with the status `ABORTED`, according to bicing-client.
+
 ### Other
 
 - The `pbscproxy` routes returned exactly what `pbsc` does for keys and plans, without needing the API key.
 - Plan dates have no time zone. They are UTC.
 - `paymentStatus` uses `-1` for amounts and IDs when nothing is owed.
 - Capitals vary: a key is `Activated` in the profile and `ACTIVATED` in the key list.
-- A refused reservation is a 200 with the status `ABORTED`, according to bicing-client.
 
 ## Not in the SDK
 

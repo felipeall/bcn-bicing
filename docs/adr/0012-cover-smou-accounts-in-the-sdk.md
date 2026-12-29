@@ -29,4 +29,4 @@ The SDK will cover the SMOU and Bicing account routes that concern Bicing or the
 - A reservation cannot be sent twice by accident, but after a timeout the caller must find out whether it was made.
 - Callers must keep sessions safe and refresh them.
 - Models were built from one account, so most account fields are optional.
-- Reserving and unlocking are untested against Bicing.
+- Unlocking is untested against Bicing.

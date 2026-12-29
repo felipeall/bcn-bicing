@@ -52,8 +52,8 @@ Nothing at the moment.
 
 ## To verify
 
-- `reserve` and `unlock` against the real Bicing. They have only run against made-up answers.
-- What an entry in `get_reservations` looks like, and an open trip, on a real account.
+- `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
+- An open trip on a real account.
 - Whether SMOU's terms allow using its account routes.
 - Vercel's Hobby plan allows the app's use, particularly if it ever makes money.
 - The reuse terms for the live GBFS feed. The CC BY 4.0 licence is confirmed only for Open Data BCN.
