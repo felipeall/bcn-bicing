@@ -15,6 +15,7 @@ import httpx
 import pytest
 from pydantic import BaseModel, ValidationError
 
+import bcn_bicing
 from bcn_bicing import AsyncBicingClient, BicingClient, BicingDataError, Session
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -325,6 +326,29 @@ def test_every_method_is_tested_and_says_what_it_needs(client: object) -> None:
     assert found.keys() == needs.keys()
     for name, method in found.items():
         assert (method.__doc__ or "").rstrip().endswith(f"**Needs:** {needs[name]}."), name
+
+
+PACKAGE = Path(bcn_bicing.__file__).parent
+ALWAYS = {"__init__.py", "models", "_routes", "_section.py", "_async_section.py"}
+# Only where a source needs them.
+SOMETIMES = {"_inputs.py", "_answers.py"}
+
+
+@pytest.mark.parametrize("section", SECTIONS)
+def test_every_source_has_the_same_layout(section: str) -> None:
+    folder = PACKAGE / section.replace(".", "/")
+
+    def names(path: Path) -> set[str]:
+        return {item.name for item in path.iterdir() if item.name != "__pycache__"}
+
+    def topics(path: Path) -> set[str]:
+        return {name for name in names(path) if not name.startswith("_")}
+
+    assert names(folder) >= ALWAYS
+    assert names(folder) <= ALWAYS | SOMETIMES
+    assert "_base.py" in names(folder / "_routes")
+    # Signing in returns our own Session, so it has no model there.
+    assert topics(folder / "_routes") - {"sign_in.py"} == topics(folder / "models")
 
 
 def test_both_clients_are_the_same() -> None:

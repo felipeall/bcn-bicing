@@ -1,1 +1,1 @@
-"""SMOU's routes, by the same topics as its models."""
+"""One function per route, by the same topics as the models."""

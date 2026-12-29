@@ -1107,11 +1107,12 @@ def test_every_field_is_read(model: type[BaseModel], answer: dict[str, Any]) -> 
 def test_a_complete_answer_exists_for_every_account_model() -> None:
     models = {
         value
-        for module in (bicing.models, smou.models.account, smou.models.bicing, smou.models.payments)
-        for value in vars(module).values()
+        for package in (bicing, smou)
+        for value in vars(package).values()
         if isinstance(value, type)
         and issubclass(value, BaseModel)
-        and value.__module__ == module.__name__
+        # The answers of public routes are checked against real samples, in test_sources.py.
+        and not value.__module__.endswith((".lists", ".legal"))
     }
     assert len(models) > 20
     # We build predictions ourselves, so SMOU has no such answer.

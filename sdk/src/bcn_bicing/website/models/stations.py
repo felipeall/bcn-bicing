@@ -1,8 +1,8 @@
-"""What Bicing's website returns, in its own shape."""
+"""Stations, as the website's map shows them."""
 
 from pydantic import Field
 
-from .._core.model import SourceModel
+from ..._core.model import SourceModel
 
 
 class Station(SourceModel):
