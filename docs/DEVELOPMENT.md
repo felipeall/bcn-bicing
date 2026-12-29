@@ -71,18 +71,28 @@ api/                        Backend, installs as bcn-bicing-api
 └── tests/                  Mirrors app/
 ```
 
-Every source is a package, and each file in it has one job:
+Every source is a package with the same layout, and each part has one job. A test checks it.
 
-| File | Its job |
+| Part | Its job |
 |---|---|
-| `models.py` | What comes back, in the source's own shape |
-| `_inputs.py` | What callers can pass in, and the checks on it. Only where there is something to pass |
-| `_answers.py` | Answers whose shape we change before returning them. Only SMOU has any |
-| `_routes.py` | One function per route: its address, what comes back and what it needs. No models, checks or parsing |
+| `models/` | What comes back, in the source's own shape |
+| `_routes/` | One function per route: its address, what comes back and what it needs. No models, checks or parsing |
 | `_section.py` | The public methods of the sync client, which only send a route |
 | `_async_section.py` | The same methods for asyncio |
+| `_inputs.py` | What callers can pass in, and the checks on it. Only where there is something to pass |
+| `_answers.py` | Answers whose shape we change before returning them. Only SMOU has any |
 
-SMOU is large, so its `models` and `_routes` are folders, split by the same topics: `account`, `payments`, `bicing`, `lists` and `legal`.
+`models/` and `_routes/` have one file for each topic, with the same names in both. What the topics share is in `_base.py`, such as the address that every route starts with.
+
+| Source | Topics |
+|---|---|
+| `gbfs/v1/`, `gbfs/v2/`, `gbfs/v3/` | `stations`, `system` |
+| `website/` | `stations` |
+| `maps/` | `bicing`, `ambici` |
+| `smou/` | `account`, `payments`, `bicing`, `lists`, `legal`, and `sign_in` for routes only |
+| `bicing/` | `account`, `trips`, `reservations` |
+
+`gbfs/` itself holds the three versions, and what they share: `models/` and `_inputs.py`.
 
 A source does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
 
@@ -108,8 +118,8 @@ The files in `sdk/tests/fixtures/sources/` are real public responses from 29 Dec
 
 To add a route:
 
-1. Add what it returns to `models.py`, and what it takes, if anything, to `_inputs.py`.
-2. Add a function to `_routes.py`, and the same method to `_section.py` and `_async_section.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
+1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `_inputs.py`.
+2. Add a function to the same topic in `_routes/`, and the same method to `_section.py` and `_async_section.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
 3. Add it to the table in `test_sources.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
 4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
 

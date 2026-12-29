@@ -1,5 +1,5 @@
 from .._core.section import AsyncSection
-from . import _routes
+from ._routes import stations
 from .models import Station
 
 
@@ -11,4 +11,4 @@ class AsyncWebsite(AsyncSection):
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.stations())
+        return await self._http.send(stations.stations())

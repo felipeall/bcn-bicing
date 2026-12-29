@@ -1,11 +1,11 @@
-"""What GBFS 3.0 returns, in its own shape. Text comes in every language at once."""
+"""Stations, and the bikes at them."""
 
 from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from ..._core.model import SourceModel
-from ..models import DockCount, MinutePrice, VehicleCount
+from ...._core.model import SourceModel
+from ...models import DockCount, VehicleCount
 
 
 class Text(SourceModel):
@@ -55,22 +55,3 @@ class VehicleType(SourceModel):
     max_range_meters: float | None = None
     default_pricing_plan_id: str | None = None
     pricing_plan_ids: list[str] = []
-
-
-class SystemInformation(SourceModel):
-    system_id: str
-    timezone: str
-    languages: list[str] = []
-    name: list[Text] = []
-    opening_hours: str | None = None
-    feed_contact_email: str | None = None
-
-
-class PricingPlan(SourceModel):
-    plan_id: str
-    name: list[Text] = []
-    currency: str
-    price: float
-    description: list[Text] = []
-    is_taxable: bool | None = None
-    per_min_pricing: list[MinutePrice] = []

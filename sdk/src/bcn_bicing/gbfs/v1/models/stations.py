@@ -1,10 +1,10 @@
-"""What GBFS 1.1 returns, in its own shape. Each request is for one language."""
+"""Stations, and the bikes at them."""
 
 from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from ..._core.model import SourceModel
+from ...._core.model import SourceModel
 
 
 class StationInformation(SourceModel):
@@ -49,12 +49,3 @@ class StationStatus(SourceModel):
     last_reported: AwareDatetime
     # Always null when we looked.
     traffic: Any = None
-
-
-class PricingPlan(SourceModel):
-    plan_id: str
-    name: str | None = None
-    currency: str
-    price: float
-    description: str | None = None
-    is_taxable: bool | None = None

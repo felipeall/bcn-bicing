@@ -1,5 +1,5 @@
 from .._core.section import Section
-from . import _routes
+from ._routes import stations
 from .models import Station
 
 
@@ -11,4 +11,4 @@ class Website(Section):
 
         **Needs:** nothing.
         """
-        return self._http.send(_routes.stations())
+        return self._http.send(stations.stations())

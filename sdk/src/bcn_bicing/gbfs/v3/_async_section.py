@@ -2,7 +2,7 @@ from typing import Any
 
 from ..._core.section import AsyncSection
 from ..models import FeedLink, Version
-from . import _routes
+from ._routes import stations, system
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
 
 
@@ -14,60 +14,60 @@ class AsyncGbfsV3(AsyncSection):
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.feeds())
+        return await self._http.send(system.feeds())
 
     async def versions(self) -> list[Version]:
         """Return the GBFS versions that Bicing offers.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.versions())
+        return await self._http.send(system.versions())
 
     async def station_information(self) -> list[StationInformation]:
         """Return where every station is.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.station_information())
+        return await self._http.send(stations.station_information())
 
     async def station_status(self) -> list[StationStatus]:
         """Return what is at every station now.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.station_status())
+        return await self._http.send(stations.station_status())
 
     async def vehicle_types(self) -> list[VehicleType]:
         """Return the types of bike.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.vehicle_types())
+        return await self._http.send(stations.vehicle_types())
 
     async def system_information(self) -> SystemInformation:
         """Return facts about Bicing itself.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.system_information())
+        return await self._http.send(system.system_information())
 
     async def pricing_plans(self) -> list[PricingPlan]:
         """Return what each plan costs.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.pricing_plans())
+        return await self._http.send(system.pricing_plans())
 
     async def regions(self) -> list[dict[str, Any]]:
         """Return the regions. Always empty when we looked.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.regions())
+        return await self._http.send(system.regions())
 
     async def geofencing_zones(self) -> dict[str, Any]:
         """Return the zones with special rules. Always empty when we looked.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_routes.geofencing_zones())
+        return await self._http.send(system.geofencing_zones())

@@ -1,6 +1,6 @@
 from .._core.section import AsyncSection
-from . import _routes
 from ._inputs import BikeType, TripPeriod
+from ._routes import account, reservations, trips
 from .models import (
     Key,
     Profile,
@@ -19,7 +19,7 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.profile())
+        return await self._http.send(account.profile())
 
     async def trips(self, *, period: TripPeriod = "all", page: int = 1) -> list[Trip]:
         """Return one page of up to 50 trips.
@@ -29,7 +29,7 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.trips(period=period, page=page))
+        return await self._http.send(trips.trips(period=period, page=page))
 
     async def open_trips(self) -> list[Trip]:
         """Return the rides in progress.
@@ -39,7 +39,7 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.open_trips())
+        return await self._http.send(trips.open_trips())
 
     async def trip(self, trip_id: int) -> Trip:
         """Return one trip.
@@ -48,28 +48,28 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.trip(trip_id))
+        return await self._http.send(trips.trip(trip_id))
 
     async def keys(self) -> list[Key]:
         """Return the account's cards and virtual keys. SMOU has them too, without the API key.
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.keys())
+        return await self._http.send(account.keys())
 
     async def subscriptions(self) -> list[Subscription]:
         """Return current and past plans. SMOU has them too, without the API key.
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.subscriptions())
+        return await self._http.send(account.subscriptions())
 
     async def reservations(self) -> list[Reservation]:
         """Return the current reservations.
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.reservations())
+        return await self._http.send(reservations.reservations())
 
     async def reserve(self, station_id: str, bike_type: BikeType) -> Reservation:
         """Reserve a bike.
@@ -82,7 +82,7 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.reserve(station_id, bike_type))
+        return await self._http.send(reservations.reserve(station_id, bike_type))
 
     async def unlock(self, qr_code: str, *, lat: float, lon: float) -> UnlockResult:
         """Ask Bicing to unlock the bike with this QR code, which starts a ride.
@@ -92,4 +92,4 @@ class AsyncBicing(AsyncSection):
 
         **Needs:** sign-in and the API key.
         """
-        return await self._http.send(_routes.unlock(qr_code, lat=lat, lon=lon))
+        return await self._http.send(trips.unlock(qr_code, lat=lat, lon=lon))
