@@ -104,6 +104,14 @@ The client keeps the session, not the password. A session lasts 24 hours, until 
 
 **`unlock` has not been tested against Bicing.** It follows a request that someone else captured from the official app. `reserve` has been tested with one accepted e-bike reservation.
 
+```python
+from bcn_bicing import VehicleCategory
+
+reservation = client.reserve("1", VehicleCategory.ELECTRIC)  # or MECHANICAL
+if reservation.accepted:
+    print(reservation.seconds_left)
+```
+
 - A reservation lasts about 5 minutes: `seconds_left` was 319. It cannot be cancelled, and Bicing counts a strike if it is not used in time.
 - **Check `reservation.accepted`.** Bicing refuses a reservation without an HTTP error, so nothing is raised.
 - `unlock` only confirms that the request was sent. `get_open_trips()` shows whether the ride started.
@@ -116,6 +124,38 @@ The client keeps the session, not the password. A session lasts 24 hours, until 
 - `get_tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `PaymentStatus`, `-1` means that nothing is owed.
 - The profile's own token, one-time-password secret and national ID are left out.
+
+## Account models
+
+Durations are in seconds, trip prices are in euros, and every date and time except `birth_date` has a time zone. **Bold** fields are always present. Any other can be `None`, or an empty list where it holds a list.
+
+| Model | Fields |
+|---|---|
+| `Session` | **`user_id`**, **`access_token`**, `refresh_token`, **`expires_at`** |
+| `Profile` | **`id`**, `username`, `email`, `phone_number`, `plan` (`Subscription`), `keys` (`list[Key]`), `virtual_key`, `suspended`, `can_reserve`, `can_rent`, `can_rent_electrical`, `must_update_credit_card`, `has_pending_checkout` |
+| `Subscription` | **`id`**, **`plan_id`**, `plan_name`, `type`, `status`, `start_time`, `end_time`, `auto_renew`, `max_bikes` |
+| `Key` | `msnbc`, `msnemb`, `type`, `activation_status` |
+| `Trip` | **`id`**, **`open`**, **`start_time`**, `start_station_id`, `start_station_name`, `end_time`, `end_station_id`, `end_station_name`, `duration`, `price`, `discount`, `final_price`, `co2_savings`, `product_name`, `can_end_ride_now`, `bike` (`TripBike`) |
+| `TripBike` | `id`, `city_bike_number`, `qr_code`, `model`, `propulsion_type`, `battery_percent` |
+| `RideStats` | **`total_trips`**, **`trip_duration`**, `average_trip_duration`, `total_trips_this_year`, `trip_duration_this_year`, `average_trip_duration_this_year` |
+| `Reservation` | **`id`**, **`station_id`**, `reserved_at`, `seconds_left`, `strikes`, `status`, `trip_id`, `vehicle_category`, and the property `accepted` |
+| `UnlockResult` | **`code`**, `message` |
+| `User` | **`user_id`**, `full_name`, `first_name`, `last_name`, `email`, `locale`, `mobile_prefix`, `mobile_phone`, `birth_date`, `registration_date` |
+| `ServicesStatus` | `bicing` (`BicingStatus`), and `apparkb`, `agilpark`, `endolla`, `residents`, `taxi` (`ServiceStatus`) |
+| `BicingStatus` | **`active`**, `status`, `suspended`, `suspension_reason`, `plan_id`, `virtual_key` |
+| `ServiceStatus` | **`active`**, `active_ticket_id`, `active_tickets_ids` |
+| `PaymentStatus` | **`unpaids`**, and `apparkb`, `agilpark`, `endolla`, `residents`, `taxi` (`Unpaid`) |
+| `Unpaid` | **`amount`**, `ticket_id`, `ticket_list`, `reason` |
+| `Ticket` | **`id`**, `ref_code` (for Bicing, the trip's ID), `service` (`TicketService`), `type` and `status` (`TicketKind`), `amount`, `start_date`, `stop_date`, `location`, `plate_number` |
+| `TicketService` | **`service_id`**, `name` |
+| `TicketKind` | **`id`**, `description` |
+| `Vehicle` | **`id`**, **`plate_number`**, `alias`, `ecological_tag`, `international`, `registration_date` |
+| `PaymentCard` | **`id`**, `number` (partly hidden), `expiration_date`, `provider`, `default` |
+| `Bookmark` | **`id`**, `type_id`, `section_id`, `place_id`, `description`, `address`, `lat`, `lon` |
+
+`TripPeriod`, for `get_trips`, is `today`, `thisweek`, `thismonth`, `lastmonth`, `thisyear`, `lastyear` or `all`.
+
+An open trip has no end, and its `duration` stays 0: count from `start_time`.
 
 ## Station
 

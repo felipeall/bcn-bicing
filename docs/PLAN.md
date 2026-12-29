@@ -16,7 +16,7 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 ### Out of scope
 
 - History, storage and analytics. Open Data BCN already publishes monthly archives with 5-minute snapshots.
-- Forecasts of our own. The SDK passes on SMOU's
+- Forecasts of our own: the SDK only passes on SMOU's
 - Scanning for stations that are missing from the main feed
 - A fallback data source
 - Accounts and predictions in the HTTP API
@@ -45,6 +45,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 - With upstream blocked, a warm instance serves its last data with the original `fetched_at`. After 1 hour, or with an empty cache, it returns 503.
 - Tests run without network access.
 - Another project can install the SDK from PyPI.
+- Every SDK method says whether it needs nothing, a sign-in, or a sign-in and the API key, and every read has worked with a real account.
 
 ## To confirm
 
@@ -64,6 +65,7 @@ Nothing at the moment.
 |---|---|
 | Bicing blocks or limits us | Two cache layers, and a pause after errors |
 | Fields outside the GBFS standard, such as `cross_street`, disappear | Optional in the model |
+| A reservation is made twice, or without anyone noticing | Actions are never retried, and a refusal shows in `accepted` |
 | SMOU or Bicing changes an undocumented route | Pydantic checks every answer, so it fails clearly |
 | Heavy or abusive traffic | Caching first; add rate limiting if it happens |
 | The service looks official | State clearly that it is unofficial |

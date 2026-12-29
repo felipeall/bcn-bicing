@@ -1,6 +1,6 @@
 # Barcelona Bicing
 
-The language for describing Bicing stations and what is available at them. It is shared by this repository and the projects that consume it.
+The language for describing Bicing stations, what is available at them, and the accounts that use them. It is shared by this repository and the projects that consume it.
 
 ## Stations
 

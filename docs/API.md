@@ -2,7 +2,7 @@
 
 **State:** live at https://bcn-bicing-api.vercel.app.
 
-Built with FastAPI. Public, with no API keys.
+Built with FastAPI. Public, with no API keys. It serves stations only: predictions and accounts are in the [SDK](./SDK.md).
 
 ## Routes
 
