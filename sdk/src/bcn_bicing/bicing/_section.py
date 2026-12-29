@@ -1,0 +1,93 @@
+from .._section import Section
+from . import _routes
+from .models import (
+    BikeType,
+    Key,
+    Profile,
+    Reservation,
+    Subscription,
+    Trip,
+    TripPeriod,
+    UnlockResult,
+)
+
+
+class Bicing(Section):
+    """Bicing's own account routes."""
+
+    def profile(self) -> Profile:
+        """Return the Bicing account, and what it may do right now.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.profile())
+
+    def trips(self, *, period: TripPeriod = "all", page: int = 1) -> list[Trip]:
+        """Return one page of up to 50 trips.
+
+        Page 1 has the newest trips, but each page lists its own trips oldest first. A page past
+        the end is empty.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.trips(period=period, page=page))
+
+    def open_trips(self) -> list[Trip]:
+        """Return the rides in progress.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.open_trips())
+
+    def trip(self, trip_id: int) -> Trip:
+        """Return one trip.
+
+        Bicing answers an unknown ID with a server error, so it raises BicingUnavailableError.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.trip(trip_id))
+
+    def keys(self) -> list[Key]:
+        """Return the account's cards and virtual keys. SMOU has them too, without the API key.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.keys())
+
+    def subscriptions(self) -> list[Subscription]:
+        """Return current and past plans. SMOU has them too, without the API key.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.subscriptions())
+
+    def reservations(self) -> list[Reservation]:
+        """Return the current reservations.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.reservations())
+
+    def reserve(self, station_id: str, bike_type: BikeType) -> Reservation:
+        """Reserve a bike.
+
+        It cannot be cancelled, and Bicing counts a strike if it is not used in time. Check
+        ``accepted`` in the result: a refusal is not raised as an error.
+
+        After **any** error, the bike may still be reserved. Check ``reservations`` before
+        trying again.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.reserve(station_id, bike_type))
+
+    def unlock(self, qr_code: str, *, lat: float, lon: float) -> UnlockResult:
+        """Ask Bicing to unlock the bike with this QR code, which starts a ride.
+
+        ``lat`` and ``lon`` are where the rider is. To learn whether the bike really unlocked,
+        call ``open_trips``, also after any error.
+
+        **Needs:** sign-in and the API key.
+        """
+        return self._http.send(_routes.unlock(qr_code, lat=lat, lon=lon))

@@ -52,14 +52,3 @@ class Station(_Model):
     bikes: Bikes
     docks: Docks
     last_reported: AwareDatetime
-
-
-class Prediction(_Model):
-    """What SMOU predicts for one station at one time.
-
-    ``station_id`` can be a station that the live feeds do not list.
-    """
-
-    station_id: str
-    at: AwareDatetime
-    value: float
