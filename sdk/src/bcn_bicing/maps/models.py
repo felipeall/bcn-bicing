@@ -2,16 +2,13 @@
 
 from typing import Any
 
-from pydantic import AliasChoices, AwareDatetime, ConfigDict, Field, model_validator
-from pydantic.alias_generators import to_camel
+from pydantic import AliasChoices, AwareDatetime, Field, model_validator
 
-from .._model import SourceModel
+from .._model import AppModel, SourceModel
 
 
-class StationAvailability(SourceModel):
+class StationAvailability(AppModel):
     """``last_update`` is when SMOU updated the whole list, not when the station reported."""
-
-    model_config = ConfigDict(alias_generator=to_camel)
 
     station_id: str
     obcn: str | None = None

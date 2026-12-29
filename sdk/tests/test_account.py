@@ -4,6 +4,7 @@ Unlocks and refused reservations were never seen: their shapes follow bicing-cli
 """
 
 import asyncio
+import inspect
 import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
@@ -300,7 +301,7 @@ READS: list[Route] = [
         [CHARGING_PLAN],
     ),
     ("smou.legal", (), f"{SMOU}/v5/users/7/legal", False, LEGAL),
-    ("smou.bicing_legal", (), f"{SMOU}/v5/users/7/legal/bsm", False, LEGAL),
+    ("smou.bsm_legal", (), f"{SMOU}/v5/users/7/legal/bsm", False, LEGAL),
     (
         "smou.accepted_condition",
         (),
@@ -327,6 +328,15 @@ ACTIONS: list[Route] = [
 # Arguments that must be given by name.
 NAMED: dict[str, dict[str, Any]] = {"bicing.unlock": {"lat": 41.4, "lon": 2.18}}
 ROUTES = READS + ACTIONS
+OF_USER = [
+    "user",
+    "active_services",
+    "payment_status",
+    "legal",
+    "bsm_legal",
+    "bicing_link",
+    "accepted_condition",
+]
 NAMES = [route[0] for route in ROUTES]
 
 
@@ -335,13 +345,14 @@ class Upstream:
         self.requests: list[httpx.Request] = []
         self.answer: Any = {}
         self.status = 200
+        self.headers: dict[str, str] = {}
         self.error: type[httpx.RequestError] | None = None
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if self.error:
             raise self.error("", request=request)
-        return httpx.Response(self.status, json=self.answer)
+        return httpx.Response(self.status, json=self.answer, headers=self.headers)
 
     @property
     def only(self) -> httpx.Request:
@@ -552,21 +563,34 @@ def test_sign_in(call: Call, upstream: Upstream) -> None:
         "username": ["a@example.com"],
         "password": ["pässword&"],
     }
+    # SMOU's website sends these, and SMOU refuses a sign-in without them.
+    assert upstream.only.headers["authorization"] == "Basic d2ViOnNlY3JldA=="
+    assert upstream.only.headers["x-app-version"] == "zu_smou-6.0.0"
     assert (session.user_id, session.access_token) == (7, "new-access")
     assert session.expires_at >= before + timedelta(seconds=86399)
 
 
-def test_the_client_uses_its_new_session(upstream: Upstream) -> None:
-    with BicingClient() as client:
-        upstream.answer = TOKEN
-        client.sign_in("a@example.com", "password")
-        upstream.answer = []
-        client.smou.keys()
-        upstream.answer = TOKEN | {"access_token": "newer-access"}
-        client.refresh_session()
-        upstream.answer = []
-        client.smou.keys()
-    assert parse_qs(upstream.requests[2].content.decode())["refresh_token"] == ["new-refresh"]
+@pytest.mark.parametrize("client_type", [BicingClient, AsyncBicingClient], ids=["sync", "async"])
+def test_the_client_uses_its_new_session(client_type: Any, upstream: Upstream) -> None:
+    async def run() -> None:
+        client = client_type()
+
+        async def do(method: str, answer: Any, *args: str) -> None:
+            upstream.answer = answer
+            result = attrgetter(method)(client)(*args)
+            if inspect.isawaitable(result):
+                await result
+
+        await do("sign_in", TOKEN, "a@example.com", "password")
+        await do("smou.keys", [])
+        await do("refresh_session", TOKEN | {"access_token": "newer-access"})
+        await do("smou.keys", [])
+        assert client.session.access_token == "newer-access"
+
+    asyncio.run(run())
+    refresh = upstream.requests[2]
+    assert parse_qs(refresh.content.decode())["refresh_token"] == ["new-refresh"]
+    assert refresh.headers["authorization"] == "Basic d2ViOnNlY3JldA=="
     used = [upstream.requests[i].headers["authorization"] for i in (1, 3)]
     assert used == ["Bearer new-access", "Bearer newer-access"]
 
@@ -717,6 +741,11 @@ def test_accepted(change: dict[str, Any], accepted: bool | None) -> None:
     assert Reservation.model_validate(RESERVED | change).accepted is accepted
 
 
+def test_a_refusal_without_an_id_is_still_a_refusal(call: Call, upstream: Upstream) -> None:
+    upstream.answer = {"status": "ABORTED"}
+    assert call("bicing.reserve", "42", BikeType.EBIKE).accepted is False
+
+
 def test_a_reservation_without_a_station_is_still_reported(call: Call, upstream: Upstream) -> None:
     upstream.answer = {k: v for k, v in RESERVED.items() if k != "stationId"}
     assert call("bicing.reserve", "42", BikeType.EBIKE).accepted
@@ -777,7 +806,11 @@ def test_a_request_does_not_print_its_secrets() -> None:
 
 @pytest.mark.parametrize(
     ("method", "args", "private"),
-    [("smou.user", (), "users/7"), ("bicing.trip", (987654,), "987654")],
+    [
+        *((f"smou.{name}", (), "/7") for name in OF_USER),
+        ("bicing.trip", (987654,), "987654"),
+        ("bicing.unlock", ("0123456789",), "0123456789"),
+    ],
 )
 @pytest.mark.parametrize("problem", [500, httpx.ReadTimeout])
 def test_errors_hide_ids_and_messages(
@@ -789,9 +822,98 @@ def test_errors_hide_ids_and_messages(
     else:
         upstream.error = problem
     with pytest.raises(BicingUnavailableError) as caught:
-        call(method, *args)
+        call(method, *args, **NAMED.get(method, {}))
     assert private not in str(caught.value)
     assert "jane" not in str(caught.value)
+
+
+def test_errors_do_not_hold_the_request(call: Call, upstream: Upstream) -> None:
+    """httpx's own error has the headers and form in it, which error reporters may record."""
+    upstream.error = httpx.ReadTimeout
+    for method, args in [
+        ("sign_in", ("a@example.com", "password")),
+        ("refresh_session", ()),
+        ("smou.keys", ()),
+        ("bicing.profile", ()),
+    ]:
+        with pytest.raises(BicingUnavailableError, match="ReadTimeout") as caught:
+            call(method, *args)
+        assert caught.value.__cause__ is None
+        assert caught.value.__context__ is None
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=NAMES)
+def test_unreadable_personal_answers_are_not_kept(
+    call: Call, upstream: Upstream, route: Route
+) -> None:
+    upstream.answer = "PRIVATE"
+    with pytest.raises(BicingDataError) as caught:
+        call(route[0], *route[1], **NAMED.get(route[0], {}))
+    assert "PRIVATE" not in str(caught.value)
+    assert caught.value.__cause__ is None
+    assert caught.value.__context__ is None
+
+
+@pytest.mark.parametrize(
+    "date", ["17/05/1990T00", "9999-12-31T23:59:59Z", "0001-01-01T00:00:00+01:00"]
+)
+def test_an_unreadable_birth_date_is_not_shown(call: Call, upstream: Upstream, date: str) -> None:
+    upstream.answer = {"userId": 7, "birthDate": date}
+    with pytest.raises(BicingDataError, match="birthDate") as caught:
+        call("smou.user")
+    assert date not in str(caught.value)
+
+
+def test_an_absurd_session_length_is_our_error(call: Call, upstream: Upstream) -> None:
+    upstream.answer = TOKEN | {"expires_in": 10**15}
+    with pytest.raises(BicingDataError, match="expires_in"):
+        call("sign_in", "a@example.com", "password")
+
+
+# What must not reach another host or route
+
+
+@pytest.mark.parametrize("method", ["smou.keys", "bicing.profile"])
+def test_redirects_are_not_followed(call: Call, upstream: Upstream, method: str) -> None:
+    # httpx would send the API key on to the new host.
+    upstream.status, upstream.headers = 307, {"Location": "https://elsewhere.test/"}
+    with pytest.raises(BicingUnavailableError):
+        call(method)
+    assert len(upstream.requests) == 1
+
+
+@pytest.mark.parametrize("client_type", [BicingClient, AsyncBicingClient], ids=["sync", "async"])
+def test_cookies_are_not_kept(client_type: Any, upstream: Upstream) -> None:
+    async def run() -> None:
+        client = client_type(session=SESSION, api_key=KEY)
+        upstream.headers = {"Set-Cookie": "who=PERSONAL; Path=/"}
+        for method, answer in [
+            ("smou.keys", []),
+            ("smou.cities", []),
+            ("bicing.keys", []),
+            ("gbfs.v3.regions", {"data": {"regions": []}}),
+        ]:
+            upstream.answer = answer
+            result = attrgetter(method)(client)()
+            if inspect.isawaitable(result):
+                await result
+
+    asyncio.run(run())
+    assert len(upstream.requests) == 4
+    assert not any("cookie" in request.headers for request in upstream.requests)
+
+
+def test_closing_closes_the_connections() -> None:
+    with BicingClient() as client:
+        pass
+    assert client._http._http.is_closed
+
+    async def run() -> None:
+        async with AsyncBicingClient() as client:
+            pass
+        assert client._http._http.is_closed
+
+    asyncio.run(run())
 
 
 # Sessions

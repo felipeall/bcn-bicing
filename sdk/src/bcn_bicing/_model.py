@@ -35,7 +35,10 @@ class SourceModel(BaseModel):
         return value
 
 
-class CamelModel(SourceModel):
-    """The same, for SMOU's and Bicing's routes, which write names like ``planName``."""
+class AppModel(SourceModel):
+    """The base for the routes behind the official app: SMOU's, and Bicing's account routes.
+
+    They write names like ``planName``, which this reads into fields like ``plan_name``.
+    """
 
     model_config = ConfigDict(alias_generator=to_camel)

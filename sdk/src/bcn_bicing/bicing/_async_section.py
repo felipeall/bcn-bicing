@@ -35,6 +35,9 @@ class AsyncBicing(AsyncSection):
     async def open_trips(self) -> list[Trip]:
         """Return the rides in progress.
 
+        A ride that began before this month may be missing: we send what the official app
+        sends, which asks for this month's trips.
+
         **Needs:** sign-in and the API key.
         """
         return await self._http.send(_routes.open_trips())
@@ -86,7 +89,7 @@ class AsyncBicing(AsyncSection):
         """Ask Bicing to unlock the bike with this QR code, which starts a ride.
 
         ``lat`` and ``lon`` are where the rider is. To learn whether the bike really unlocked,
-        call ``open_trips``, also after any error.
+        call ``open_trips``, also after any error. Around the end of a month, check ``trips`` too.
 
         **Needs:** sign-in and the API key.
         """

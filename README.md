@@ -40,7 +40,7 @@ with BicingClient(api_key="...") as client:  # the key is only for client.bicing
     print(client.bicing.profile().can_reserve)  # needs the API key too
 ```
 
-Everything except `get_stations()` needs version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app.
+Accounts, predictions and choosing a source need version 0.2.0 or later. The SDK does not include Bicing's API key: it belongs to the official app.
 
 It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
 

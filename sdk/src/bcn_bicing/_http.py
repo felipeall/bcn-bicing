@@ -6,6 +6,7 @@ Each route is described once, as a :class:`Request`, and both the sync and async
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any
 
 import httpx
@@ -103,10 +104,25 @@ class Request[T]:
             raise BicingAuthError(problem, status_code=response.status_code)
         raise BicingUnavailableError(problem, status_code=response.status_code)
 
+    def unreachable(self, error: httpx.HTTPError) -> BicingUnavailableError:
+        # Timeouts often have an empty message, so name the error type too.
+        problem = BicingUnavailableError(
+            f"Could not fetch {self.name}: {type(error).__name__}: {error}"
+        )
+        # httpx's error holds the request, with any password, token or key in it.
+        if self.needs is Needs.NOTHING and self.form is None:
+            problem.__cause__ = error
+        return problem
+
     def _refused(self, response: httpx.Response) -> bool:
         if self.is_refusal:
             return self.is_refusal(response)
         return self.needs is not Needs.NOTHING and response.status_code in {401, 403}
+
+
+def _no_cookies() -> CookieJar:
+    """Account routes share a host with public ones, which would get their cookies too."""
+    return CookieJar(DefaultCookiePolicy(allowed_domains=[]))
 
 
 class SyncHttp:
@@ -114,7 +130,7 @@ class SyncHttp:
 
     def __init__(self, credentials: Credentials, *, timeout: float) -> None:
         self.credentials = credentials
-        self._http = httpx.Client(timeout=timeout)
+        self._http = httpx.Client(timeout=timeout, cookies=_no_cookies())
 
     def close(self) -> None:
         self._http.close()
@@ -124,8 +140,10 @@ class SyncHttp:
         try:
             response = self._http.request(**options)
         except httpx.HTTPError as error:
-            raise _unreachable(request.name, error) from error
-        return request.read(response)
+            problem = request.unreachable(error)
+        else:
+            return request.read(response)
+        raise problem
 
 
 class AsyncHttp:
@@ -133,7 +151,7 @@ class AsyncHttp:
 
     def __init__(self, credentials: Credentials, *, timeout: float) -> None:
         self.credentials = credentials
-        self._http = httpx.AsyncClient(timeout=timeout)
+        self._http = httpx.AsyncClient(timeout=timeout, cookies=_no_cookies())
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -143,8 +161,10 @@ class AsyncHttp:
         try:
             response = await self._http.request(**options)
         except httpx.HTTPError as error:
-            raise _unreachable(request.name, error) from error
-        return request.read(response)
+            problem = request.unreachable(error)
+        else:
+            return request.read(response)
+        raise problem
 
 
 def parser[T](type_: type[T], source: str, *, personal: bool = True) -> Callable[[bytes], T]:
@@ -161,11 +181,12 @@ def parser[T](type_: type[T], source: str, *, personal: bool = True) -> Callable
             if not personal:
                 raise BicingDataError(f"Unexpected data in {source}: {error}") from error
             found = error.errors(include_url=False, include_input=False)
-            problems = "; ".join(
-                f"{'.'.join(map(str, e['loc'])) or 'body'}: {e['msg']}" for e in found[:5]
-            )
-            more = f"; and {len(found) - 5} more" if len(found) > 5 else ""
-            raise BicingDataError(f"Unexpected data in {source}: {problems}{more}") from None
+        # Raised out here so that it does not keep Pydantic's error, which holds the values.
+        problems = "; ".join(
+            f"{'.'.join(map(str, e['loc'])) or 'body'}: {e['msg']}" for e in found[:5]
+        )
+        more = f"; and {len(found) - 5} more" if len(found) > 5 else ""
+        raise BicingDataError(f"Unexpected data in {source}: {problems}{more}")
 
     return parse
 
@@ -185,8 +206,3 @@ def _reason(response: httpx.Response) -> str:
     body = error_body(response)
     parts = [str(body[key])[:200] for key in ("errorCode", "code") if body.get(key)]
     return f" ({': '.join(parts)})" if parts else ""
-
-
-def _unreachable(name: str, error: httpx.HTTPError) -> BicingUnavailableError:
-    # Timeouts often have an empty message, so name the error type too.
-    return BicingUnavailableError(f"Could not fetch {name}: {type(error).__name__}: {error}")
