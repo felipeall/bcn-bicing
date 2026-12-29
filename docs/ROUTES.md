@@ -25,6 +25,8 @@ The rule behind it: Bicing's **account** routes (`pbsc`) need both, SMOU's **acc
 
 ### 🟢 Nothing
 
+`get_stations` joins the first three.
+
 | Route | Returns | SDK method | Tested |
 |---|---|---|---|
 | `gbfs /station_information` | Names, places and capacity | `get_station_information` | Yes |

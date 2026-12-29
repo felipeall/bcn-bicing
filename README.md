@@ -4,9 +4,9 @@
 [![Python](https://img.shields.io/pypi/pyversions/bcn-bicing)](https://pypi.org/project/bcn-bicing/)
 [![Checks](https://github.com/felipeall/bcn-bicing/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/felipeall/bcn-bicing/actions/workflows/checks.yml)
 
-Live Barcelona Bicing station data: where every station is, how many mechanical and electric bikes it has, and how many docks are free.
+Barcelona Bicing from Python or over HTTP: where every station is, how many mechanical and electric bikes it has, and how many docks are free. The Python SDK can also predict availability and use your own Bicing account.
 
-Use it from Python with the **SDK**, or from anything else with the **HTTP API**. Station data needs no account and no key.
+Use it from Python with the **SDK**, or from anything else with the **HTTP API**, which has stations only. Station data needs no account and no key.
 
 ## Python SDK
 
@@ -29,6 +29,17 @@ What you need depends on what you want:
 | Stations and predictions | `BicingClient` | 🟢 Nothing |
 | Your plans, cards, ride totals and SMOU account | `BicingAccountClient` | 🟡 SMOU sign-in |
 | Your profile and trips, and reserving or unlocking a bike | `BicingAccountClient` | 🔴 SMOU sign-in and Bicing's API key |
+
+```python
+from bcn_bicing import BicingAccountClient
+
+with BicingAccountClient(api_key="...") as client:
+    client.sign_in("you@example.com", "your password")
+    print(client.get_ride_stats().total_trips)  # needs the sign-in
+    print(client.get_profile().can_reserve)  # needs the API key too
+```
+
+The SDK does not include Bicing's API key: it belongs to the official app.
 
 It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
 
