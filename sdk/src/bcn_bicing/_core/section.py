@@ -1,6 +1,6 @@
 """The base of every section of a client."""
 
-from ._http import AsyncHttp, SyncHttp
+from .http import AsyncHttp, SyncHttp
 
 
 class Section:

@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import AliasChoices, AwareDatetime, Field, model_validator
 
-from .._model import AppModel, SourceModel
+from .._core.model import AppModel, SourceModel
 
 
 class StationAvailability(AppModel):

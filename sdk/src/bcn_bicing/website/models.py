@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from .._model import SourceModel
+from .._core.model import SourceModel
 
 
 class Station(SourceModel):

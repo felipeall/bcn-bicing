@@ -1,81 +1,47 @@
-"""What SMOU knows about an account, and its Bicing keys, plans and totals."""
+"""The SMOU account, and what is in use now."""
 
-from typing import Any, Literal
+from typing import Any
 
-from pydantic import BaseModel
-
-from ..._http import Needs, Request, parser
-from ...bicing.models import Key, Subscription
-from ..models import (
-    BicingLink,
-    Bookmark,
-    ChargingPlan,
-    PaidSubscription,
-    PaymentCard,
-    PaymentStatus,
-    PrivateVehicle,
-    RideStats,
-    Service,
-    ServicesStatus,
-    ServiceStatus,
-    Ticket,
-    User,
-)
-from ._common import BASE_URL, V5_URL, ServiceQuery, fixed, of_user
-
-services_status = fixed(
-    "/v5/services/all/status", ServicesStatus, "SMOU's service status", Needs.SIGN_IN
-)
-tickets = fixed("/v5/tickets", list[Ticket], "SMOU's tickets", Needs.SIGN_IN)
-vehicles = fixed("/v5/vehicles", list[PrivateVehicle], "SMOU's vehicles", Needs.SIGN_IN)
-payment_cards = fixed(
-    "/payments-api/creditcards", list[PaymentCard], "SMOU's payment cards", Needs.SIGN_IN
-)
-bookmarks = fixed("/bookmarks-api/bookmarks", list[Bookmark], "SMOU's bookmarks", Needs.SIGN_IN)
-charging_plans = fixed(
-    "/v5/services/endolla/subscriptions", list[ChargingPlan], "SMOU's charging plans", Needs.SIGN_IN
-)
-
-# Always empty when we looked, so we do not know their fields.
-Unknown = dict[str, Any]
-movements = fixed("/v5/movements", list[Unknown], "SMOU's movements", Needs.SIGN_IN)
-vehicle_cards = fixed("/v5/veCards", list[Unknown], "SMOU's vehicle cards", Needs.SIGN_IN)
-
-# Bicing's answers, passed on by SMOU. Unlike Bicing, it needs no API key for them.
-keys = fixed("/v5/pbscproxy/keys", list[Key], "the Bicing keys", Needs.SIGN_IN)
-subscriptions = fixed(
-    "/v5/pbscproxy/subscriptions", list[Subscription], "the Bicing subscriptions", Needs.SIGN_IN
-)
-ride_stats = fixed("/v5/pbscproxy/stats", RideStats, "the Bicing ride statistics", Needs.SIGN_IN)
-
-type ServiceName = Literal["agilpark", "apparkb", "endolla"]
+from ..._core.credentials import Needs
+from ..._core.request import Request
+from .._inputs import ServiceName, ServicePath
+from ..models import Bookmark, PrivateVehicle, Service, ServicesStatus, ServiceStatus, User
+from ._base import URL, V5
 
 
-class _ServicePath(BaseModel):
-    name: Literal["agilpark", "apparkb", "endolla"]
+def user() -> Request[User]:
+    return Request(V5 + "/users/{user_id}", User, Needs.SIGN_IN)
 
 
-user = of_user("", User, "SMOU's user")
-payment_status = of_user("/paymentStatus", PaymentStatus, "SMOU's payment status")
-active_services = of_user("/services", list[Service], "SMOU's active services")
-bicing_link = of_user("", BicingLink, "SMOU's Bicing link", f"{BASE_URL}/bicing-api/bicing/info")
+def active_services() -> Request[list[Service]]:
+    return Request(V5 + "/users/{user_id}/services", list[Service], Needs.SIGN_IN)
 
-_parse_service_status = parser(ServiceStatus, "SMOU's service status")
-_parse_paid = parser(list[PaidSubscription], "SMOU's paid subscriptions")
+
+def services_status() -> Request[ServicesStatus]:
+    return Request(V5 + "/services/all/status", ServicesStatus, Needs.SIGN_IN)
 
 
 def service_status(service: ServiceName) -> Request[ServiceStatus]:
-    name = _ServicePath(name=service).name
-    path = "agilPark" if name == "agilpark" else name
-    url = f"{V5_URL}/services/{path}/status"
-    return Request(url, _parse_service_status, needs=Needs.SIGN_IN)
+    name = ServicePath(service=service).service
+    # The only one that SMOU writes with a capital letter.
+    path = {"service": "agilPark" if name == "agilpark" else name}
+    return Request(V5 + "/services/{service}/status", ServiceStatus, Needs.SIGN_IN, path=path)
 
 
-def paid_subscriptions(service_id: int) -> Request[list[PaidSubscription]]:
-    query = ServiceQuery(service_id=service_id)
-    return Request(
-        f"{V5_URL}/subscriptions",
-        _parse_paid,
-        needs=Needs.SIGN_IN,
-        params={"serviceId": query.service_id},
-    )
+def vehicles() -> Request[list[PrivateVehicle]]:
+    return Request(V5 + "/vehicles", list[PrivateVehicle], Needs.SIGN_IN)
+
+
+def bookmarks() -> Request[list[Bookmark]]:
+    return Request(URL + "/bookmarks-api/bookmarks", list[Bookmark], Needs.SIGN_IN)
+
+
+# The next two were always empty when we looked, so we do not know their fields.
+
+
+def movements() -> Request[list[dict[str, Any]]]:
+    return Request(V5 + "/movements", list[dict[str, Any]], Needs.SIGN_IN)
+
+
+def vehicle_cards() -> Request[list[dict[str, Any]]]:
+    return Request(V5 + "/veCards", list[dict[str, Any]], Needs.SIGN_IN)

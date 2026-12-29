@@ -2,8 +2,11 @@ import asyncio
 from types import TracebackType
 from typing import Self
 
-from . import _stations
-from ._http import DEFAULT_TIMEOUT, AsyncHttp, Credentials, SyncHttp
+from ._core.credentials import Credentials
+from ._core.http import DEFAULT_TIMEOUT, AsyncHttp, SyncHttp
+from ._stations import routes as _feeds
+from ._stations.join import build_stations
+from ._stations.models import StationInformation, StationStatus, VehicleType
 from .bicing import AsyncBicing, Bicing
 from .gbfs import AsyncGbfs, Gbfs
 from .maps import AsyncMaps, Maps
@@ -69,30 +72,30 @@ class BicingClient:
 
         **Needs:** nothing.
         """
-        return _stations.build_stations(
+        return build_stations(
             self.get_station_information(), self.get_station_status(), self.get_vehicle_types()
         )
 
-    def get_station_information(self) -> list[_stations.StationInformation]:
+    def get_station_information(self) -> list[StationInformation]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_stations.STATION_INFORMATION)
+        return self._http.send(_feeds.station_information())
 
-    def get_station_status(self) -> list[_stations.StationStatus]:
+    def get_station_status(self) -> list[StationStatus]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_stations.STATION_STATUS)
+        return self._http.send(_feeds.station_status())
 
-    def get_vehicle_types(self) -> list[_stations.VehicleType]:
+    def get_vehicle_types(self) -> list[VehicleType]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return self._http.send(_stations.VEHICLE_TYPES)
+        return self._http.send(_feeds.vehicle_types())
 
     def close(self) -> None:
         self._http.close()
@@ -165,30 +168,28 @@ class AsyncBicingClient:
         except ExceptionGroup as errors:
             # Callers should see the same errors as with the sync client, not a group.
             raise errors.exceptions[0]  # noqa: B904
-        return _stations.build_stations(
-            information.result(), status.result(), vehicle_types.result()
-        )
+        return build_stations(information.result(), status.result(), vehicle_types.result())
 
-    async def get_station_information(self) -> list[_stations.StationInformation]:
+    async def get_station_information(self) -> list[StationInformation]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_stations.STATION_INFORMATION)
+        return await self._http.send(_feeds.station_information())
 
-    async def get_station_status(self) -> list[_stations.StationStatus]:
+    async def get_station_status(self) -> list[StationStatus]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_stations.STATION_STATUS)
+        return await self._http.send(_feeds.station_status())
 
-    async def get_vehicle_types(self) -> list[_stations.VehicleType]:
+    async def get_vehicle_types(self) -> list[VehicleType]:
         """Return one of the three feeds behind ``get_stations``, for ``build_stations``.
 
         **Needs:** nothing.
         """
-        return await self._http.send(_stations.VEHICLE_TYPES)
+        return await self._http.send(_feeds.vehicle_types())
 
     async def aclose(self) -> None:
         await self._http.aclose()

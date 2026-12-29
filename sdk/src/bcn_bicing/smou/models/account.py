@@ -1,15 +1,15 @@
-"""What SMOU returns about an account. Field names are ours; the aliases are SMOU's.
+"""The SMOU account, and what is in use now.
 
 A field is required only if the record would mean nothing without it. The rest may be None,
-because these routes are undocumented and accounts differ.
+because these routes are undocumented and accounts differ. The other topics follow this too.
 """
 
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
 
-from pydantic import AliasChoices, AwareDatetime, Field, field_validator
+from pydantic import Field, field_validator
 
-from ..._model import AppModel, UTCDatetime
+from ..._core.model import AppModel
+from ..._core.types import UTCDatetime
 
 
 def _nearest_date(value: datetime) -> date:
@@ -44,37 +44,6 @@ class User(AppModel):
         return value
 
 
-class RideStats(AppModel):
-    """Totals for an account. Durations are in seconds."""
-
-    total_trips: int
-    trip_duration: int | None = None
-    average_trip_duration: float | None = None
-    total_trips_this_year: int | None = None
-    trip_duration_this_year: int | None = None
-    average_trip_duration_this_year: float | None = None
-
-
-class BicingLink(AppModel):
-    """How a SMOU account is linked to its Bicing account, whose ID is ``comet_id``."""
-
-    user_id: int
-    comet_id: int | None = None
-    username: str | None = None
-    comet_email: str | None = None
-    vinculation_status: int | None = None
-    status: str | None = None
-    suspended: bool | None = None
-    suspension_reason: str | None = None
-    subscription_id: int | None = None
-    plan_id: int | None = None
-    plan_name: str | None = None
-    start_time: AwareDatetime | None = None
-    end_time: AwareDatetime | None = None
-    auto_renew: bool | None = None
-    virtual_key: str | None = None
-
-
 class ServiceStatus(AppModel):
     active: bool
     active_ticket_id: int | None = None
@@ -101,79 +70,6 @@ class ServicesStatus(AppModel):
     taxi: ServiceStatus | None = None
 
 
-class Unpaid(AppModel):
-    """What is owed to one service. SMOU uses -1 when nothing is owed."""
-
-    amount: float | None = None
-    ticket_id: int | None = None
-    ticket_list: list[int] = []
-    reason: str | None = None
-
-
-class PaymentStatus(AppModel):
-    unpaids: bool
-    apparkb: Unpaid | None = Field(default=None, validation_alias="apparkB")
-    agilpark: Unpaid | None = Field(default=None, validation_alias="agilPark")
-    endolla: Unpaid | None = None
-    residents: Unpaid | None = None
-    taxi: Unpaid | None = None
-
-
-class SubscribedPlan(AppModel):
-    subscription_id: int
-    subscription_name: str | None = None
-    plan_id: int | None = None
-
-
-class PaidSubscription(AppModel):
-    """A subscription to any SMOU service, with what it cost."""
-
-    service_id: int
-    start_date: AwareDatetime | None = None
-    end_date: AwareDatetime | None = None
-    amount: float | None = None
-    bicing: SubscribedPlan | None = None
-    endolla: Any = None
-
-
-class ChargingPlan(AppModel):
-    """A plan of Endolla, the city's car chargers."""
-
-    item_no: str
-    item_name: str | None = None
-    item_description: str | None = None
-    unit_price: float | None = None
-    prices: list[Any] = []
-    discount_percentage: float | None = None
-    discount_description: str | None = None
-    id_group_customer_price: str | None = None
-
-
-class TicketService(AppModel):
-    service_id: int
-    name: str | None = None
-
-
-class TicketKind(AppModel):
-    id: int = Field(validation_alias=AliasChoices("ticketTypeId", "ticketStatusId"))
-    description: str | None = None
-
-
-class Ticket(AppModel):
-    """A charge from any SMOU service. For Bicing, ``ref_code`` is the trip's ID."""
-
-    id: int = Field(validation_alias="ticketId")
-    ref_code: str | None = None
-    service: TicketService | None = None
-    type: TicketKind | None = Field(default=None, validation_alias="ticketType")
-    status: TicketKind | None = Field(default=None, validation_alias="ticketStatus")
-    amount: float | None = None
-    start_date: UTCDatetime | None = None
-    stop_date: UTCDatetime | None = None
-    location: str | None = None
-    plate_number: str | None = None
-
-
 class PrivateVehicle(AppModel):
     """A person's own vehicle, such as a car. Not a Bicing bike."""
 
@@ -183,16 +79,6 @@ class PrivateVehicle(AppModel):
     ecological_tag: str | None = None
     international: bool | None = None
     registration_date: UTCDatetime | None = None
-
-
-class PaymentCard(AppModel):
-    """A saved payment card. SMOU hides most of its number."""
-
-    id: int = Field(validation_alias="creditCardId")
-    number: str | None = Field(default=None, validation_alias="creditNumber")
-    expiration_date: UTCDatetime | None = None
-    provider: str | None = None
-    default: bool | None = None
 
 
 class Bookmark(AppModel):

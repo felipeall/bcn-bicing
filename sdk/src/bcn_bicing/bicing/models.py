@@ -1,24 +1,13 @@
-"""What Bicing's account routes returns. Field names are ours; the aliases are Bicing's.
+"""What Bicing's account routes return. Field names are ours; the aliases are Bicing's.
 
 A field is required only if the record would mean nothing without it. The rest may be None,
 because these routes are undocumented and accounts differ.
 """
 
-from enum import StrEnum
-from typing import Literal
-
 from pydantic import AliasChoices, Field
 
-from .._model import AppModel, StationId, UTCDatetime
-
-TripPeriod = Literal["today", "thisweek", "thismonth", "lastmonth", "thisyear", "lastyear", "all"]
-
-
-class BikeType(StrEnum):
-    """The bike to reserve. The values are Bicing's."""
-
-    MECHANICAL = "MECHANICAL_BIKE"
-    EBIKE = "ELECTRICAL_BIKE"
+from .._core.model import AppModel
+from .._core.types import StationId, UTCDatetime
 
 
 class Key(AppModel):

@@ -1,13 +1,6 @@
-from pydantic import BaseModel
-
-from .._http import Request, parser
+from .._core.request import Request
 from .models import Station
 
 
-class _Answer(BaseModel):
-    stations: list[Station]
-
-
-_parse = parser(_Answer, "the website's stations", personal=False)
-
-STATIONS = Request("https://www.bicing.barcelona/get-stations", lambda body: _parse(body).stations)
+def stations() -> Request[list[Station]]:
+    return Request("https://www.bicing.barcelona/get-stations", list[Station], inside=("stations",))

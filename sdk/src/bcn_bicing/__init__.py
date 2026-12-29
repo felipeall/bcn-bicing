@@ -5,7 +5,8 @@ Each source has its own package, with everything it returns: ``bicing``, ``gbfs.
 """
 
 from . import bicing, gbfs, maps, smou, website
-from ._stations import StationInformation, StationStatus, VehicleType, build_stations
+from ._stations.join import build_stations
+from ._stations.models import StationInformation, StationStatus, VehicleType
 from .bicing import (
     BikeType,
     Key,

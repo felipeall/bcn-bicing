@@ -1,13 +1,12 @@
-from .._section import Section
+from .._core.section import Section
 from . import _routes
+from ._inputs import BikeType, TripPeriod
 from .models import (
-    BikeType,
     Key,
     Profile,
     Reservation,
     Subscription,
     Trip,
-    TripPeriod,
     UnlockResult,
 )
 

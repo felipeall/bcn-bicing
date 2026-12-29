@@ -1,7 +1,7 @@
 from typing import Any
 
-from ..._section import Section
-from .._feeds import Language
+from ..._core.section import Section
+from .._inputs import Language
 from ..models import FeedLink, Version
 from . import _routes
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
@@ -22,7 +22,7 @@ class GbfsV2(Section):
 
         **Needs:** nothing.
         """
-        return self._http.send(_routes.VERSIONS)
+        return self._http.send(_routes.versions())
 
     def station_information(self, *, language: Language = "en") -> list[StationInformation]:
         """Return where every station is.

@@ -1,41 +1,27 @@
-from pydantic import BaseModel
-
-from .._http import Request, parser
+from .._core.request import Request
 from .models import AmbiciStation, BicingStation, StationAvailability
 
-_BASE_URL = "https://api.bsmsa.eu/ext/srvl/bsm/smou/maps"
-_LAYERS_URL = f"{_BASE_URL}/geoserver/maas/ows"
+_URL = "https://api.bsmsa.eu/ext/srvl/bsm/smou/maps"
 
 
-class _BicingLayer(BaseModel):
-    features: list[BicingStation]
+def station_availability() -> Request[list[StationAvailability]]:
+    return Request(_URL + "/api-pois/bicing/stations/availability", list[StationAvailability])
 
 
-class _AmbiciLayer(BaseModel):
-    features: list[AmbiciStation]
+def bicing_stations() -> Request[list[BicingStation]]:
+    return _layer("POI_BICING_V1", list[BicingStation])
 
 
-_parse_bicing = parser(_BicingLayer, "the Bicing map layer", personal=False)
-_parse_ambici = parser(_AmbiciLayer, "the AMBici map layer", personal=False)
+def ambici_stations() -> Request[list[AmbiciStation]]:
+    return _layer("POI_AMBICI_V1", list[AmbiciStation])
 
 
-def _layer(name: str) -> dict[str, str]:
-    return {
+def _layer[T](name: str, answer: type[T]) -> Request[T]:
+    params = {
         "service": "WFS",
         "version": "1.0.0",
         "request": "GetFeature",
         "typeName": f"maas:{name}",
         "outputFormat": "application/json",
     }
-
-
-STATION_AVAILABILITY = Request(
-    f"{_BASE_URL}/api-pois/bicing/stations/availability",
-    parser(list[StationAvailability], "the app's stations", personal=False),
-)
-BICING_STATIONS = Request(
-    _LAYERS_URL, lambda body: _parse_bicing(body).features, params=_layer("POI_BICING_V1")
-)
-AMBICI_STATIONS = Request(
-    _LAYERS_URL, lambda body: _parse_ambici(body).features, params=_layer("POI_AMBICI_V1")
-)
+    return Request(_URL + "/geoserver/maas/ows", answer, params=params, inside=("features",))

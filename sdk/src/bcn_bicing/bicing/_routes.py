@@ -1,142 +1,77 @@
 """Bicing's own account routes, run by PBSC. They need the official app's API key."""
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_serializer
-from pydantic.alias_generators import to_camel
-
-from .._http import Needs, Request, parser
-from .models import (
+from .._core.credentials import Needs
+from .._core.request import Request
+from ._inputs import (
     BikeType,
-    Key,
-    Profile,
-    Reservation,
-    Subscription,
-    Trip,
+    ReservationBody,
+    TripPath,
     TripPeriod,
-    UnlockResult,
+    TripsQuery,
+    UnlockBody,
+    UnlockPath,
 )
+from .models import Key, Profile, Reservation, Subscription, Trip, UnlockResult
 
-_BASE_URL = "https://barcelona.publicbikesystem.net/customer/v3"
-
-
-class _Input(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class _TripsQuery(_Input):
-    period: TripPeriod
-    page: PositiveInt
-
-
-class _TripPath(_Input):
-    trip_id: PositiveInt
-
-
-class _ReservationBody(_Input):
-    station_id: str = Field(pattern=r"^[0-9]+$")
-    vehicle_category: BikeType
-
-    @field_serializer("station_id")
-    def _as_number(self, station_id: str) -> int:
-        # Bicing wants a number here, although a station ID is text everywhere else.
-        return int(station_id)
-
-
-class _UnlockPath(_Input):
-    # Written in the bike's QR code. Checked because it becomes part of the address.
-    qr_code: str = Field(pattern=r"^[0-9a-f]{10}$")
-
-
-class _UnlockBody(_Input):
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
-    bluetooth_mac_list: list[str] = []
-
-
-class _Trips(BaseModel):
-    trips: list[Trip]
-
-
-_parse_profile = parser(Profile, "the Bicing profile")
-_parse_keys = parser(list[Key], "the Bicing keys")
-_parse_subscriptions = parser(list[Subscription], "the Bicing subscriptions")
-_parse_trips = parser(_Trips, "the Bicing trips")
-_parse_trip = parser(Trip, "the Bicing trip")
-_parse_reservations = parser(list[Reservation], "the Bicing reservations")
-_parse_reservation = parser(Reservation, "the Bicing reservation")
-_parse_unlock = parser(UnlockResult, "the Bicing unlock")
-
-
-def _read_trips(body: bytes) -> list[Trip]:
-    return _parse_trips(body).trips
+_URL = "https://barcelona.publicbikesystem.net/customer/v3"
 
 
 def profile() -> Request[Profile]:
-    return Request(f"{_BASE_URL}/profile", _parse_profile, needs=Needs.API_KEY)
-
-
-def trips(*, period: TripPeriod, page: int) -> Request[list[Trip]]:
-    return Request(
-        f"{_BASE_URL}/profile/trips",
-        _read_trips,
-        params=_TripsQuery(period=period, page=page).model_dump(),
-        needs=Needs.API_KEY,
-    )
-
-
-def open_trips() -> Request[list[Trip]]:
-    return Request(
-        f"{_BASE_URL}/profile/trips",
-        _read_trips,
-        # The official app sends exactly this.
-        params={"open": "True", "period": "thismonth"},
-        needs=Needs.API_KEY,
-    )
-
-
-def trip(trip_id: int) -> Request[Trip]:
-    path = _TripPath(trip_id=trip_id)
-    url = f"{_BASE_URL}/profile/trips/{path.trip_id}"
-    return Request(
-        url,
-        _parse_trip,
-        needs=Needs.API_KEY,
-        label=f"{_BASE_URL}/profile/trips/{{id}}",
-    )
+    return Request(_URL + "/profile", Profile, Needs.API_KEY)
 
 
 def keys() -> Request[list[Key]]:
-    return Request(f"{_BASE_URL}/profile/keys", _parse_keys, needs=Needs.API_KEY)
+    return Request(_URL + "/profile/keys", list[Key], Needs.API_KEY)
 
 
 def subscriptions() -> Request[list[Subscription]]:
-    url = f"{_BASE_URL}/profile/subscriptions"
-    return Request(url, _parse_subscriptions, needs=Needs.API_KEY)
+    return Request(_URL + "/profile/subscriptions", list[Subscription], Needs.API_KEY)
+
+
+def trips(*, period: TripPeriod, page: int) -> Request[list[Trip]]:
+    query = TripsQuery(period=period, page=page)
+    return _trips(query.model_dump())
+
+
+def open_trips() -> Request[list[Trip]]:
+    # The official app sends exactly this.
+    return _trips({"open": "True", "period": "thismonth"})
+
+
+def trip(trip_id: int) -> Request[Trip]:
+    path = TripPath(trip_id=trip_id)
+    return Request(_URL + "/profile/trips/{trip_id}", Trip, Needs.API_KEY, path=path.model_dump())
 
 
 def reservations() -> Request[list[Reservation]]:
-    url = f"{_BASE_URL}/profile/reservations"
-    return Request(url, _parse_reservations, needs=Needs.API_KEY)
+    return Request(_URL + "/profile/reservations", list[Reservation], Needs.API_KEY)
 
 
 def reserve(station_id: str, bike_type: BikeType) -> Request[Reservation]:
-    body = _ReservationBody(station_id=station_id, vehicle_category=bike_type)
+    body = ReservationBody(station_id=station_id, vehicle_category=bike_type)
     return Request(
-        f"{_BASE_URL}/profile/reservations",
-        _parse_reservation,
-        method="POST",
-        needs=Needs.API_KEY,
+        _URL + "/profile/reservations",
+        Reservation,
+        Needs.API_KEY,
+        "POST",
         json=body.model_dump(mode="json", by_alias=True),
     )
 
 
 def unlock(qr_code: str, *, lat: float, lon: float) -> Request[UnlockResult]:
-    path = _UnlockPath(qr_code=qr_code)
-    body = _UnlockBody(latitude=lat, longitude=lon)
+    path = UnlockPath(qr_code=qr_code)
+    body = UnlockBody(latitude=lat, longitude=lon)
     return Request(
-        f"{_BASE_URL}/bikes/{path.qr_code}/geofence-unlock",
-        _parse_unlock,
-        label=f"{_BASE_URL}/bikes/{{qrCode}}/geofence-unlock",
-        method="POST",
-        needs=Needs.API_KEY,
+        _URL + "/bikes/{qr_code}/geofence-unlock",
+        UnlockResult,
+        Needs.API_KEY,
+        "POST",
+        path=path.model_dump(),
         json=body.model_dump(mode="json", by_alias=True),
+    )
+
+
+def _trips(params: dict[str, object]) -> Request[list[Trip]]:
+    return Request(
+        _URL + "/profile/trips", list[Trip], Needs.API_KEY, params=params, inside=("trips",)
     )

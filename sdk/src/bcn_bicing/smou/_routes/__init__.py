@@ -1,1 +1,1 @@
-"""SMOU's routes, by topic."""
+"""SMOU's routes, by the same topics as its models."""

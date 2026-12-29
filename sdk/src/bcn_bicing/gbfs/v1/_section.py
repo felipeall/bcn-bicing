@@ -1,7 +1,7 @@
 from typing import Any
 
-from ..._section import Section
-from .._feeds import Language
+from ..._core.section import Section
+from .._inputs import Language
 from ..models import FeedLink
 from ..v2.models import SystemInformation
 from . import _routes

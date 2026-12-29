@@ -2,7 +2,7 @@
 
 from . import v1, v2, v3
 from ._async_section import AsyncGbfs
-from ._feeds import Language
+from ._inputs import Language
 from ._section import Gbfs
 
 __all__ = ["AsyncGbfs", "Gbfs", "Language", "v1", "v2", "v3"]

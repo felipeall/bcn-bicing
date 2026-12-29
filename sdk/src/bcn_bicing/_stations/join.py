@@ -1,17 +1,11 @@
-"""How ``get_stations`` reads three GBFS 3.0 feeds and joins them.
-
-Its models hold only what the join needs, so a change elsewhere in a feed cannot break it.
-"""
+"""Joins the three feeds into stations."""
 
 import re
 from collections.abc import Iterable
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from ..models import Area, Bikes, Docks, Station
+from .models import StationInformation, StationStatus, VehicleType
 
-from ._http import Request, parser
-from .models import Area, Bikes, Docks, Station
-
-_BASE_URL = "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0"
 # The feed squashes some of these, as in "CiutatVella" and "Sarrià-StGervasi".
 _DISTRICT_NAMES = {
     "01": "Ciutat Vella",
@@ -25,99 +19,7 @@ _DISTRICT_NAMES = {
     "09": "Sant Andreu",
     "10": "Sant Martí",
 }
-
 _CROSS_STREET = re.compile(r"(\d+)-([^/]+)/(\d+)-(.+)")
-
-
-class _Upstream(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-
-class _Text(_Upstream):
-    text: str
-    language: str
-
-
-class StationInformation(_Upstream):
-    station_id: str
-    name: list[_Text] = Field(min_length=1)
-    short_name: list[_Text] = []
-    lat: float
-    lon: float
-    address: str | None = None
-    post_code: str | None = None
-    cross_street: str | None = None
-    capacity: int | None = None
-
-
-class _VehicleCount(_Upstream):
-    vehicle_type_id: str
-    count: int
-
-
-class StationStatus(_Upstream):
-    station_id: str
-    num_vehicles_available: int
-    num_vehicles_disabled: int | None = None
-    vehicle_types_available: list[_VehicleCount]
-    num_docks_available: int
-    num_docks_disabled: int | None = None
-    is_installed: bool
-    is_renting: bool
-    is_returning: bool
-    last_reported: AwareDatetime
-
-
-class VehicleType(_Upstream):
-    vehicle_type_id: str
-    form_factor: str
-    propulsion_type: str
-
-
-class _InformationData(_Upstream):
-    stations: list[StationInformation]
-
-
-class _InformationFeed(_Upstream):
-    data: _InformationData
-
-
-class _StatusData(_Upstream):
-    stations: list[StationStatus]
-
-
-class _StatusFeed(_Upstream):
-    data: _StatusData
-
-
-class _VehicleTypesData(_Upstream):
-    vehicle_types: list[VehicleType]
-
-
-class _VehicleTypesFeed(_Upstream):
-    data: _VehicleTypesData
-
-
-_parse_information = parser(_InformationFeed, "the station_information feed", personal=False)
-_parse_status = parser(_StatusFeed, "the station_status feed", personal=False)
-_parse_vehicle_types = parser(_VehicleTypesFeed, "the vehicle_types feed", personal=False)
-
-
-def parse_station_information(body: bytes) -> list[StationInformation]:
-    return _parse_information(body).data.stations
-
-
-def parse_station_status(body: bytes) -> list[StationStatus]:
-    return _parse_status(body).data.stations
-
-
-def parse_vehicle_types(body: bytes) -> list[VehicleType]:
-    return _parse_vehicle_types(body).data.vehicle_types
-
-
-STATION_INFORMATION = Request(f"{_BASE_URL}/station_information", parse_station_information)
-STATION_STATUS = Request(f"{_BASE_URL}/station_status", parse_station_status)
-VEHICLE_TYPES = Request(f"{_BASE_URL}/vehicle_types", parse_vehicle_types)
 
 
 def build_stations(
