@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from ...core.section import AsyncSection
+from ...core.client import AsyncProviderClient
 from ..bicing.models import Key, Subscription
 from .inputs import ServiceName
 from .models import (
@@ -34,7 +34,7 @@ from .models import (
 from .routes import account, bicing, legal, lists, payments
 
 
-class AsyncSmou(AsyncSection):
+class AsyncSmouClient(AsyncProviderClient):
     """SMOU, the city's mobility app that Bicing accounts belong to."""
 
     async def bike_probabilities(self, at: datetime) -> list[Prediction]:

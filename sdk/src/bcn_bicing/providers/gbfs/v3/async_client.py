@@ -1,12 +1,12 @@
 from typing import Any
 
-from ....core.section import AsyncSection
+from ....core.client import AsyncProviderClient
 from ..models import FeedLink, Version
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
 from .routes import stations, system
 
 
-class AsyncGbfsV3(AsyncSection):
+class AsyncGbfsV3Client(AsyncProviderClient):
     """GBFS 3.0, the newest version. Text comes in every language at once."""
 
     async def feeds(self) -> list[FeedLink]:

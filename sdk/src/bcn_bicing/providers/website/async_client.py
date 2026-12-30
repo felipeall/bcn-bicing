@@ -1,9 +1,9 @@
-from ...core.section import AsyncSection
+from ...core.client import AsyncProviderClient
 from .models import Station
 from .routes import stations
 
 
-class AsyncWebsite(AsyncSection):
+class AsyncWebsiteClient(AsyncProviderClient):
     """Bicing's website."""
 
     async def stations(self) -> list[Station]:

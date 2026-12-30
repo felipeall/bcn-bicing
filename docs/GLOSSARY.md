@@ -8,6 +8,10 @@ The language for describing Bicing stations, what is available at them, and the 
 A place that Bicing data comes from, such as one version of GBFS, the website or SMOU. Providers can disagree, and none is the correct one. Each is a package in the SDK's `providers/` folder.
 _Avoid_: Source, domain
 
+**Provider client**:
+The part of the main client that holds one provider's methods, such as `client.smou`.
+_Avoid_: Section, resource
+
 **GBFS**:
 The open standard for bike-share feeds. Bicing offers versions 1.1, 2.3 and 3.0.
 _Avoid_: Bicing API

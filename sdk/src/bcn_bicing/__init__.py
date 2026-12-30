@@ -1,6 +1,6 @@
 """Unofficial typed SDK for Barcelona Bicing stations and accounts.
 
-Each provider's types are in a module named like its section of the client: ``smou.Ticket`` or
+Each provider's types are in a module named like its client: ``smou.Ticket`` or
 ``gbfs.v2.StationStatus``. The account types can be imported from here too.
 
 Only the names in ``__all__``, here and in each provider, are public.

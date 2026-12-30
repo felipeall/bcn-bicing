@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, except for the separate account clients, which [ADR 0014](./0014-offer-every-provider.md) replaced with sections of one client. Extends [ADR 0002](./0002-gbfs-3-as-the-only-source.md) and [ADR 0007](./0007-stateless-sync-and-async-clients.md) to accounts, and replaces the limit to station data in [ADR 0004](./0004-live-station-data-only.md).
+Accepted, except for the separate account clients, which [ADR 0014](./0014-offer-every-provider.md) replaced with one client that covers every provider. Extends [ADR 0002](./0002-gbfs-3-as-the-only-source.md) and [ADR 0007](./0007-stateless-sync-and-async-clients.md) to accounts, and replaces the limit to station data in [ADR 0004](./0004-live-station-data-only.md).
 
 ## Context
 

@@ -1,9 +1,9 @@
-from ...core.section import AsyncSection
+from ...core.client import AsyncProviderClient
 from .models import AmbiciStation, BicingStation, StationAvailability
 from .routes import ambici, bicing
 
 
-class AsyncMaps(AsyncSection):
+class AsyncMapsClient(AsyncProviderClient):
     """The maps in the SMOU app."""
 
     async def station_availability(self) -> list[StationAvailability]:

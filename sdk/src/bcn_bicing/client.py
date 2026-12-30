@@ -3,19 +3,19 @@ from typing import Self
 
 from .core.credentials import Credentials
 from .core.http import DEFAULT_TIMEOUT, AsyncHttp, SyncHttp
-from .providers.bicing import AsyncBicing, Bicing
-from .providers.gbfs import AsyncGbfs, Gbfs
-from .providers.maps import AsyncMaps, Maps
-from .providers.smou import AsyncSmou, Smou
+from .providers.bicing import AsyncBicingAccountClient, BicingAccountClient
+from .providers.gbfs import AsyncGbfsClient, GbfsClient
+from .providers.maps import AsyncMapsClient, MapsClient
+from .providers.smou import AsyncSmouClient, SmouClient
 from .providers.smou.routes import sign_in as _sign_in
-from .providers.website import AsyncWebsite, Website
+from .providers.website import AsyncWebsiteClient, WebsiteClient
 from .session import Session
 
 
 class BicingClient:
-    """Reads Bicing and SMOU, with one section for each provider.
+    """Reads Bicing and SMOU, with one client inside for each provider.
 
-    Sections: ``gbfs``, ``website``, ``maps``, ``smou`` and ``bicing``. Each returns its provider's
+    They are ``gbfs``, ``website``, ``maps``, ``smou`` and ``bicing``. Each returns its provider's
     own shape. Every method says what it needs, and raises BicingAuthError without it.
 
     Every call goes to the provider: nothing is cached, retried or refreshed on its own.
@@ -29,11 +29,11 @@ class BicingClient:
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
         self._http = SyncHttp(Credentials(api_key, session), timeout=timeout)
-        self.gbfs = Gbfs(self._http)
-        self.website = Website(self._http)
-        self.maps = Maps(self._http)
-        self.smou = Smou(self._http)
-        self.bicing = Bicing(self._http)
+        self.gbfs = GbfsClient(self._http)
+        self.website = WebsiteClient(self._http)
+        self.maps = MapsClient(self._http)
+        self.smou = SmouClient(self._http)
+        self.bicing = BicingAccountClient(self._http)
 
     @property
     def session(self) -> Session | None:
@@ -77,7 +77,7 @@ class BicingClient:
 
 
 class AsyncBicingClient:
-    """The asyncio version of :class:`BicingClient`, with the same sections and methods."""
+    """The asyncio version of :class:`BicingClient`, with the same providers and methods."""
 
     def __init__(
         self,
@@ -87,11 +87,11 @@ class AsyncBicingClient:
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
         self._http = AsyncHttp(Credentials(api_key, session), timeout=timeout)
-        self.gbfs = AsyncGbfs(self._http)
-        self.website = AsyncWebsite(self._http)
-        self.maps = AsyncMaps(self._http)
-        self.smou = AsyncSmou(self._http)
-        self.bicing = AsyncBicing(self._http)
+        self.gbfs = AsyncGbfsClient(self._http)
+        self.website = AsyncWebsiteClient(self._http)
+        self.maps = AsyncMapsClient(self._http)
+        self.smou = AsyncSmouClient(self._http)
+        self.bicing = AsyncBicingAccountClient(self._http)
 
     @property
     def session(self) -> Session | None:

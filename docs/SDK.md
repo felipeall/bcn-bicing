@@ -10,11 +10,11 @@ Requires Python 3.12 or later.
 
 ## Choosing a provider
 
-The client has a section for each provider. The same information is often in several, and each keeps its own shape. To get complete stations from GBFS 3.0, join its feeds with [`build_stations`](#helpers).
+The main client has a client inside it for each provider. The same information is often in several, and each keeps its own shape. To get complete stations from GBFS 3.0, join its feeds with [`build_stations`](#helpers).
 
 **Import only from `bcn_bicing`**, as in these examples. Whatever its `__init__.py` and those of its providers export is public. Anything else can move or change in any version.
 
-Every section has a module of the same name with its types, for type hints:
+Every provider has a module of the same name with its types, for type hints:
 
 ```python
 from bcn_bicing import gbfs, smou
@@ -26,7 +26,7 @@ def total(tickets: list[smou.Ticket]) -> float: ...  # from client.smou.tickets(
 def in_service(station: gbfs.v2.StationStatus) -> bool: ...  # from client.gbfs.v2.station_status()
 ```
 
-| Section | Where it reads | Needs |
+| Client | Where it reads | Needs |
 |---|---|---|
 | `client.gbfs.v3`, `.v2`, `.v1` | Bicing's feeds, in each version of the GBFS standard | 🟢 Nothing |
 | `client.website` | Bicing's website | 🟢 Nothing |
@@ -57,7 +57,7 @@ Each call sends one request. The clients never poll, cache or retry, so keep an 
 
 ## The client
 
-`BicingClient` and `AsyncBicingClient` have the same sections and methods. Besides the sections, they have:
+`BicingClient` and `AsyncBicingClient` have the same providers and methods. Besides the providers, they have:
 
 | Needs | Method | Returns |
 |---|---|---|
