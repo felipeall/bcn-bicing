@@ -1,8 +1,7 @@
 """GBFS 2.3, as ``client.gbfs.v2``."""
 
 from ..models import DockCount, FeedLink, MinutePrice, VehicleCount, Version
-from ._async_section import AsyncGbfsV2
-from ._section import GbfsV2
+from .async_section import AsyncGbfsV2
 from .models import (
     PricingPlan,
     StationInformation,
@@ -11,6 +10,7 @@ from .models import (
     VehicleTotals,
     VehicleType,
 )
+from .section import GbfsV2
 
 __all__ = [
     "AsyncGbfsV2",

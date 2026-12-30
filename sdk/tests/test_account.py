@@ -48,7 +48,7 @@ from bcn_bicing import (
     bicing,
     smou,
 )
-from bcn_bicing._core.request import Request
+from bcn_bicing.core.request import Request
 
 SMOU = "https://api.bsmsa.eu/ext/srvl/bsm/maas/app"
 BICING = "https://barcelona.publicbikesystem.net/customer/v3"

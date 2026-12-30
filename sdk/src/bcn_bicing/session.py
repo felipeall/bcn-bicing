@@ -2,7 +2,7 @@
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from ._core.types import Secret
+from .core.types import Secret
 
 
 class Session(BaseModel):

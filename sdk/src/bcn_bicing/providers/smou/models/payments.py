@@ -4,8 +4,8 @@ from typing import Any
 
 from pydantic import AliasChoices, AwareDatetime, Field
 
-from ...._core.model import AppModel
-from ...._core.types import UTCDatetime
+from ....core.model import AppModel
+from ....core.types import UTCDatetime
 
 
 class Unpaid(AppModel):

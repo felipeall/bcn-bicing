@@ -1,6 +1,6 @@
 """Stations, and the bikes at them."""
 
-from ...._core.model import ProviderModel
+from ....core.model import ProviderModel
 
 
 class DockCount(ProviderModel):

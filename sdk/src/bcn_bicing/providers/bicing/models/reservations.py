@@ -2,8 +2,8 @@
 
 from pydantic import Field
 
-from ...._core.model import AppModel
-from ...._core.types import StationId, UTCDatetime
+from ....core.model import AppModel
+from ....core.types import StationId, UTCDatetime
 
 
 class Reservation(AppModel):

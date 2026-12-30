@@ -2,8 +2,8 @@
 
 from pydantic import AliasChoices, Field
 
-from ...._core.model import AppModel
-from ...._core.types import UTCDatetime
+from ....core.model import AppModel
+from ....core.types import UTCDatetime
 
 
 class Key(AppModel):

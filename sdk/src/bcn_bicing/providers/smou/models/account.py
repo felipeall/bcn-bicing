@@ -8,8 +8,8 @@ from datetime import UTC, date, datetime, timedelta
 
 from pydantic import Field, field_validator
 
-from ...._core.model import AppModel
-from ...._core.types import UTCDatetime
+from ....core.model import AppModel
+from ....core.types import UTCDatetime
 
 
 def _nearest_date(value: datetime) -> date:

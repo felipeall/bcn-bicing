@@ -2,7 +2,7 @@
 
 from pydantic import AliasChoices, AwareDatetime, Field
 
-from ...._core.model import AppModel
+from ....core.model import AppModel
 
 
 class PolicyType(AppModel):
