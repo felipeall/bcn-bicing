@@ -18,6 +18,9 @@ One file per decision: what we chose, why, and what it costs.
 | [0012](./0012-cover-smou-accounts-in-the-sdk.md) | Cover SMOU accounts in the SDK |
 | [0013](./0013-offer-smou-predictions.md) | Offer SMOU's predictions |
 | [0014](./0014-offer-every-provider.md) | Offer every provider, and let the caller choose |
+| [0015](./0015-offer-a-hosted-mcp-server-for-one-person.md) | Offer a hosted MCP server for one person |
+| [0016](./0016-let-an-assistant-reserve-only-with-confirmation.md) | Let an assistant reserve only with confirmation |
+| [0017](./0017-sign-in-to-the-mcp-server-outside-it.md) | Sign in to the MCP server outside it |
 
 ## When to write one
 

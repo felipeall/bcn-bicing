@@ -1,0 +1,111 @@
+# MCP server: `bcn-bicing-mcp`
+
+**State:** agreed on 30 December 2026, not built yet.
+
+A hosted server that lets an AI assistant look up live Bicing stations, read its owner's Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
+
+## How it works
+
+You give the assistant the server's address, such as `https://<project>.vercel.app/mcp`, and sign in once in the browser. It uses MCP's "streamable HTTP" transport.
+
+- **For one person.** Only the owner can sign in, and every tool needs the sign-in, `nearest_stations` included. Anyone else is refused.
+- **Two separate sign-ins.** A login service proves to the server who you are. The server reaches SMOU and Bicing with a session that you give it from your own computer. See [Signing in](#signing-in).
+- **Always live.** Each question goes to Bicing or SMOU through the SDK. There is no cache, because one person asks rarely.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `nearest_stations` | The stations closest to a location, with bikes and docks |
+| `ride_stats` | Your ride totals |
+| `account_status` | Your plan, and whether you can rent and reserve now |
+| `trips` | Your trips, one page at a time, for a period |
+| `open_trips` | Rides in progress |
+| `reservations` | Your current reservations |
+| `reserve_bike` | **Reserves a bike**, after you confirm |
+
+All but `reserve_bike` only read. All but `nearest_stations` need your SMOU session, and the last five need Bicing's API key too. If something is missing or refused, the tool says what to do.
+
+### `nearest_stations`
+
+It takes the same parameters as the [API route](./API.md#responses): `lat`, `lon`, `k` (5 by default, up to 50) and `status` (`all` or `in_service`). It returns `fetched_at` and the closest stations, each with `distance_m` and the full [station](../sdk/docs/SDK.md#station).
+
+It takes coordinates only. The assistant turns a landmark or address into coordinates, and can get them wrong.
+
+### `reserve_bike`
+
+It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation lasts about 5 minutes, cannot be cancelled, and counts as a strike if it is not used.
+
+1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
+2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, the bikes there now, and a warning about the strike. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, or the app cannot show the confirmation, nothing is reserved. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
+3. **It sends the request once.** It never retries.
+4. **It reports what happened:** reserved, refused or unclear. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
+
+## Signing in
+
+### You, to the server
+
+The server follows MCP's standard for hosted servers, OAuth, with [WorkOS AuthKit](https://workos.com/docs/authkit/mcp) as the login service. The assistant opens its page in your browser, and you sign in with Google or GitHub.
+
+Sign-up is by invitation only. The server also checks every request itself: the token must come from our AuthKit, be meant for this server, and belong to the owner's user ID.
+
+### The server, to SMOU
+
+SMOU has no page where a person can allow another app, so you connect it yourself:
+
+1. You run `bcn-bicing-mcp connect` on your own computer. It asks for your SMOU email and password, and signs in to SMOU directly.
+2. It encrypts the session and writes it to the server's database. The password is not saved, and never reaches the server.
+3. A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one. Only one request does this at a time.
+4. If SMOU refuses, the tools ask you to run the command again. **We do not know how often that will be**, so we measure it before building the rest.
+
+`bcn-bicing-mcp disconnect` deletes the session from the database. The command writes to the database directly, so the server has no public address that accepts a session.
+
+### Where secrets are
+
+| Secret | Where |
+|---|---|
+| SMOU password | Nowhere. You type it when connecting |
+| SMOU session | The database, encrypted |
+| Encryption key and database address | Vercel's settings, and your computer when you connect |
+| Bicing's API key | Vercel's settings |
+
+None is ever in this repository, and no tool accepts or returns one.
+
+## Privacy
+
+- **The assistant's provider sees what the tools return**, including your trips with their times and stations.
+- Your session and answers pass through Vercel, because the server runs there. WorkOS knows who signed in, but sees no Bicing data.
+- `account_status` leaves out your name, email, phone number and card codes.
+- The server does not log or store locations, trips or answers, never logs a session, and does not send the location to Bicing.
+
+## Not included
+
+- Unlocking a bike, which has never been tested against Bicing.
+- Payment cards, tickets, private vehicles, saved places and the SMOU profile.
+- Other people's accounts.
+- Predictions, metro, bus and routes.
+
+## Code
+
+- A third package in the workspace, in `mcp/`, using the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record. The package depends on the SDK and not on the backend, and is not published to PyPI.
+- Its own Vercel project, so the account and its secrets stay away from the public API. Merging into `main` deploys both.
+- The distance search moves from the backend to a new SDK helper, `find_nearest`, which the backend and the MCP server both use. The API's responses stay the same.
+
+## Build order
+
+1. Measure how long SMOU lets a session be refreshed, with the owner's account and approval.
+2. `find_nearest` in the SDK, and the tools that read, run on this computer.
+3. `reserve_bike`, with made-up answers in place of Bicing.
+4. The login service, the database and `connect`.
+5. Deployment, with the owner's approval.
+
+## Done when
+
+- An assistant answers "electric bikes near Plaça Catalunya" with counts that match the API.
+- Signing in works from Claude Code. Another account, a token meant for another server and a request without a token are all refused.
+- An expired session is refreshed, and a refused one leads to a clear message.
+- Each account tool that reads has worked with a real account.
+- The confirmation appears in Claude Code, also when it is set to skip permission prompts, and declining it reserves nothing. This is tried with made-up answers in place of Bicing.
+- Tests run on made-up or saved responses, and call the tools through MCP. They cover declining, an app without confirmations, a refusal, an unclear answer and an error.
+
+A real reservation is made only when the account's owner decides to.
