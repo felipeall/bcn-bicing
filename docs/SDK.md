@@ -265,9 +265,9 @@ with BicingClient(api_key="...") as client:
 **`unlock` has not been tested against Bicing.** It follows a request that someone else captured from the official app. `reserve` has been tested with one accepted e-bike reservation.
 
 ```python
-from bcn_bicing import BikeType
+from bcn_bicing import bicing
 
-reservation = client.bicing.reserve("1", BikeType.EBIKE)  # or MECHANICAL
+reservation = client.bicing.reserve("1", bicing.BikeType.EBIKE)  # or MECHANICAL
 if reservation.accepted:
     print(reservation.seconds_left)
 elif reservation.accepted is None:
@@ -287,7 +287,7 @@ We do not know whether signing in works for accounts with two-step verification.
 
 ## Account models
 
-These are the same whether they come from `smou` or `bicing`. Durations are in seconds, trip prices are in euros, and every time has a time zone. `birth_date` is a date. **Bold** fields are always present. Any other can be `None`, or an empty list where it holds a list.
+Each is in the module of the provider that returns it, such as `smou.Ticket` or `bicing.Trip`. `Key` and `Subscription` are in both, and are the same. `Session` is in `bcn_bicing` itself. Durations are in seconds, trip prices are in euros, and every time has a time zone. `birth_date` is a date. **Bold** fields are always present. Any other can be `None`, or an empty list where it holds a list.
 
 | Model | Fields |
 |---|---|
@@ -313,7 +313,7 @@ These are the same whether they come from `smou` or `bicing`. Durations are in s
 | `PaymentCard` | **`id`**, `number` (partly hidden), `expiration_date`, `provider`, `default` |
 | `Bookmark` | **`id`**, `type_id`, `section_id`, `place_id`, `description`, `address`, `lat`, `lon` |
 
-`TripPeriod`, for `trips`, is `today`, `thisweek`, `thismonth`, `lastmonth`, `thisyear`, `lastyear` or `all`.
+`bicing.TripPeriod`, for `trips`, is `today`, `thisweek`, `thismonth`, `lastmonth`, `thisyear`, `lastyear` or `all`.
 
 An open trip has no end, and its `duration` stays 0: count from `start_time`.
 

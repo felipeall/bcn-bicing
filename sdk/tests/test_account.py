@@ -22,29 +22,8 @@ from bcn_bicing import (
     BicingAuthError,
     BicingClient,
     BicingDataError,
-    BicingStatus,
     BicingUnavailableError,
-    BikeType,
-    Bookmark,
-    Key,
-    PaymentCard,
-    PaymentStatus,
-    PrivateVehicle,
-    Profile,
-    Reservation,
-    RideStats,
-    ServicesStatus,
-    ServiceStatus,
     Session,
-    Subscription,
-    Ticket,
-    TicketKind,
-    TicketService,
-    Trip,
-    TripBike,
-    UnlockResult,
-    Unpaid,
-    User,
     bicing,
     smou,
 )
@@ -316,7 +295,13 @@ READS: list[Route] = [
     ("bicing.subscriptions", (), f"{BICING}/profile/subscriptions", True, [{**PLAN, "id": 8}]),
 ]
 ACTIONS: list[Route] = [
-    ("bicing.reserve", ("42", BikeType.EBIKE), f"{BICING}/profile/reservations", True, RESERVED),
+    (
+        "bicing.reserve",
+        ("42", bicing.BikeType.EBIKE),
+        f"{BICING}/profile/reservations",
+        True,
+        RESERVED,
+    ),
     (
         "bicing.unlock",
         ("00aa11bb22",),
@@ -493,7 +478,7 @@ def test_trip_period_and_page(call: Call, upstream: Upstream) -> None:
 
 def test_reserve(call: Call, upstream: Upstream) -> None:
     upstream.answer = RESERVED
-    reservation = call("bicing.reserve", "42", BikeType.EBIKE)
+    reservation = call("bicing.reserve", "42", bicing.BikeType.EBIKE)
     assert upstream.only.method == "POST"
     assert json.loads(upstream.only.content) == {
         "stationId": 42,
@@ -505,7 +490,7 @@ def test_reserve(call: Call, upstream: Upstream) -> None:
 
 def test_refused_reservation(call: Call, upstream: Upstream) -> None:
     upstream.answer = RESERVED | {"reservationTtl": None, "strikes": 1, "status": "ABORTED"}
-    reservation = call("bicing.reserve", "42", BikeType.MECHANICAL)
+    reservation = call("bicing.reserve", "42", bicing.BikeType.MECHANICAL)
     assert not reservation.accepted
     assert reservation.strikes == 1
 
@@ -527,7 +512,7 @@ def test_unlock(call: Call, upstream: Upstream) -> None:
 @pytest.mark.parametrize(
     ("method", "args", "kwargs"),
     [
-        ("bicing.reserve", ("abc", BikeType.EBIKE), {}),
+        ("bicing.reserve", ("abc", bicing.BikeType.EBIKE), {}),
         ("bicing.reserve", ("42", "SCOOTER"), {}),
         ("bicing.unlock", ("../profile",), {"lat": 41.4, "lon": 2.18}),
         ("bicing.unlock", ("00aa11bb22",), {"lat": 141.4, "lon": 2.18}),
@@ -696,7 +681,7 @@ def test_predictions_need_a_time_zone(call: Call, upstream: Upstream) -> None:
 # What must hold for passwords, tokens and actions, and how odd answers are read
 
 ONCE: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
-    ("bicing.reserve", ("42", BikeType.EBIKE), {}),
+    ("bicing.reserve", ("42", bicing.BikeType.EBIKE), {}),
     ("bicing.unlock", ("00aa11bb22",), {"lat": 41.4, "lon": 2.18}),
 ]
 
@@ -738,17 +723,17 @@ def test_an_action_is_sent_once(
     ],
 )
 def test_accepted(change: dict[str, Any], accepted: bool | None) -> None:
-    assert Reservation.model_validate(RESERVED | change).accepted is accepted
+    assert bicing.Reservation.model_validate(RESERVED | change).accepted is accepted
 
 
 def test_a_refusal_without_an_id_is_still_a_refusal(call: Call, upstream: Upstream) -> None:
     upstream.answer = {"status": "ABORTED"}
-    assert call("bicing.reserve", "42", BikeType.EBIKE).accepted is False
+    assert call("bicing.reserve", "42", bicing.BikeType.EBIKE).accepted is False
 
 
 def test_a_reservation_without_a_station_is_still_reported(call: Call, upstream: Upstream) -> None:
     upstream.answer = {k: v for k, v in RESERVED.items() if k != "stationId"}
-    assert call("bicing.reserve", "42", BikeType.EBIKE).accepted
+    assert call("bicing.reserve", "42", bicing.BikeType.EBIKE).accepted
 
 
 @pytest.mark.parametrize("station_id", ["4_2", " 42", "-1", "", True])
@@ -756,7 +741,7 @@ def test_reserve_takes_only_plain_station_ids(
     call: Call, upstream: Upstream, station_id: Any
 ) -> None:
     with pytest.raises(ValidationError):
-        call("bicing.reserve", station_id, BikeType.EBIKE)
+        call("bicing.reserve", station_id, bicing.BikeType.EBIKE)
     assert not upstream.requests
 
 
@@ -764,11 +749,15 @@ def test_reserve_takes_only_plain_station_ids(
 
 
 def test_null_lists_are_empty() -> None:
-    assert Profile.model_validate({"id": 3, "keys": None}).keys == []
-    status = ServicesStatus.model_validate({"taxi": {"active": False, "activeTicketsIds": None}})
+    assert bicing.Profile.model_validate({"id": 3, "keys": None}).keys == []
+    status = smou.ServicesStatus.model_validate(
+        {"taxi": {"active": False, "activeTicketsIds": None}}
+    )
     assert status.taxi is not None
     assert status.taxi.active_tickets_ids == []
-    assert RideStats.model_validate({"totalTrips": 0, "tripDuration": None}).trip_duration is None
+    assert (
+        smou.RideStats.model_validate({"totalTrips": 0, "tripDuration": None}).trip_duration is None
+    )
 
 
 # Secrets
@@ -959,10 +948,10 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (smou.Consent, CONSENT),
     (smou.CardStatus, {"statusId": 1, "description": "x"}),
     (smou.TicketType, {"ticketTypeId": 5, "description": "x"}),
-    (Subscription, {**PLAN, "id": 8}),
-    (Key, CARD_KEY),
+    (bicing.Subscription, {**PLAN, "id": 8}),
+    (bicing.Key, CARD_KEY),
     (
-        Profile,
+        bicing.Profile,
         {
             "id": 3,
             "username": "example",
@@ -979,10 +968,10 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "hasPendingCheckout": False,
         },
     ),
-    (Trip, {**TRIP, "productName": "Tarifa Plana", "canEndRideNow": False}),
-    (TripBike, {**TRIP["bike"], "propulsionType": "HUMAN"}),
+    (bicing.Trip, {**TRIP, "productName": "Tarifa Plana", "canEndRideNow": False}),
+    (bicing.TripBike, {**TRIP["bike"], "propulsionType": "HUMAN"}),
     (
-        RideStats,
+        smou.RideStats,
         {
             "totalTrips": 6,
             "tripDuration": 600,
@@ -992,10 +981,10 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "averageTripDurationThisYear": 90.0,
         },
     ),
-    (Reservation, {**RESERVED, "status": "ABORTED", "tripId": 100}),
-    (UnlockResult, {"code": "SENT", "message": "Sent"}),
+    (bicing.Reservation, {**RESERVED, "status": "ABORTED", "tripId": 100}),
+    (bicing.UnlockResult, {"code": "SENT", "message": "Sent"}),
     (
-        User,
+        smou.User,
         {
             "userId": 7,
             "fullName": "Example Person",
@@ -1009,9 +998,9 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "registrationDate": "2025-01-01T00:00:00.000Z",
         },
     ),
-    (ServiceStatus, {"active": True, "activeTicketId": 1, "activeTicketsIds": [1]}),
+    (smou.ServiceStatus, {"active": True, "activeTicketId": 1, "activeTicketsIds": [1]}),
     (
-        BicingStatus,
+        smou.BicingStatus,
         {
             "active": True,
             "status": "Active",
@@ -1022,7 +1011,7 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
         },
     ),
     (
-        ServicesStatus,
+        smou.ServicesStatus,
         {
             "Bicing": {"active": True},
             "apparkb": IDLE,
@@ -1032,9 +1021,9 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "taxi": IDLE,
         },
     ),
-    (Unpaid, {**NOTHING_OWED, "reason": "x"}),
+    (smou.Unpaid, {**NOTHING_OWED, "reason": "x"}),
     (
-        PaymentStatus,
+        smou.PaymentStatus,
         {
             "unpaids": False,
             "apparkB": NOTHING_OWED,
@@ -1044,10 +1033,10 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
             "taxi": NOTHING_OWED,
         },
     ),
-    (TicketService, {"serviceId": 4, "name": "Bicing"}),
-    (TicketKind, {"ticketTypeId": 5, "description": "x"}),
+    (smou.TicketService, {"serviceId": 4, "name": "Bicing"}),
+    (smou.TicketKind, {"ticketTypeId": 5, "description": "x"}),
     (
-        Ticket,
+        smou.Ticket,
         {
             "ticketId": 1,
             "refCode": "100",
@@ -1062,7 +1051,7 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
         },
     ),
     (
-        PrivateVehicle,
+        smou.PrivateVehicle,
         {
             "vehicleId": 1,
             "plateNumber": "0000AAA",
@@ -1073,7 +1062,7 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
         },
     ),
     (
-        PaymentCard,
+        smou.PaymentCard,
         {
             "creditCardId": 1,
             "creditNumber": "****0000",
@@ -1083,7 +1072,7 @@ COMPLETE: list[tuple[type[BaseModel], dict[str, Any]]] = [
         },
     ),
     (
-        Bookmark,
+        smou.Bookmark,
         {
             "bookmarkID": 1,
             "bookmarkTypeID": 3,
@@ -1123,5 +1112,5 @@ def test_a_complete_answer_exists_for_every_account_model() -> None:
     "midnight", ["1990-01-01T23:00:00Z", "1990-01-02T00:00:00+01:00", "1990-01-02T00:00:00Z"]
 )
 def test_a_birth_date_does_not_move_to_the_day_before(midnight: str) -> None:
-    user = User.model_validate({"userId": 7, "birthDate": midnight})
+    user = smou.User.model_validate({"userId": 7, "birthDate": midnight})
     assert user.birth_date == date(1990, 1, 2)
