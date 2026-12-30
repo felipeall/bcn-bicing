@@ -8,7 +8,7 @@ Items marked **(proposed)** in any document have not been confirmed yet. They ar
 
 Build two Python packages in this repository:
 
-1. **`bcn-bicing`**: a typed SDK for every known provider of Bicing data, and a person's own SMOU and Bicing account. See [SDK](./SDK.md).
+1. **`bcn-bicing`**: a typed SDK for every known provider of Bicing data, and a person's own SMOU and Bicing account. See [SDK](../sdk/docs/SDK.md).
 2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the station data. See [API](./API.md).
 
 Their consumers live in other repositories: an app, and possibly analytics projects. The app calls the backend. Python projects can use the SDK directly.
@@ -20,7 +20,7 @@ Their consumers live in other repositories: an app, and possibly analytics proje
 - Scanning for stations that are missing from the main feed
 - Merging providers, or falling back from one to another. The caller chooses
 - Accounts and predictions in the HTTP API
-- Account changes whose request shape is unknown, such as buying a plan. See [Routes](./ROUTES.md#actions-we-have-not-tried)
+- Account changes whose request shape is unknown, such as buying a plan. See [Routes](../sdk/docs/ROUTES.md#actions-we-have-not-tried)
 - Other bike systems, and any user interface
 
 ## Decisions

@@ -46,7 +46,7 @@ with BicingClient(api_key="...") as client:  # the key is only for client.bicing
 
 The SDK does not include Bicing's API key: it belongs to the official app.
 
-It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./docs/SDK.md).
+It is fully typed, has async clients too, and needs Python 3.12 or later. See the [SDK guide](./sdk/docs/SDK.md).
 
 ## HTTP API
 

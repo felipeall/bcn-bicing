@@ -1,6 +1,6 @@
 # Release notes
 
-What changed in each published version of the SDK. The newest version comes first, and each section becomes the GitHub release for that version. [Development](./DEVELOPMENT.md#release-notes) describes the format.
+What changed in each published version of the SDK. The newest version comes first, and each section becomes the GitHub release for that version. [Development](../../docs/DEVELOPMENT.md#release-notes) describes the format.
 
 ## 1.0.0
 
@@ -17,7 +17,7 @@ with BicingClient() as client:
     client.smou.ride_stats()  # needs the sign-in
 ```
 
-Every method says whether it needs nothing, a sign-in, or a sign-in and Bicing's API key. See the [SDK guide](https://github.com/felipeall/bcn-bicing/blob/main/docs/SDK.md).
+Every method says whether it needs nothing, a sign-in, or a sign-in and Bicing's API key. See the [SDK guide](https://github.com/felipeall/bcn-bicing/blob/main/sdk/docs/SDK.md).
 
 **To upgrade from 0.1.1**, replace `client.get_stations()` with the new helper:
 

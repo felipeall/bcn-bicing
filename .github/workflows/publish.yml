@@ -26,8 +26,8 @@ jobs:
         run: test "$GITHUB_REF_NAME" = "v$(uv version --short --package bcn-bicing)"
       - name: Get this version's release notes
         run: |
-          awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = ($2 == version); next } found' docs/RELEASE-NOTES.md > notes.md
-          grep -q '[^[:space:]]' notes.md || { echo "::error::docs/RELEASE-NOTES.md has no notes for $GITHUB_REF_NAME"; exit 1; }
+          awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = ($2 == version); next } found' sdk/docs/RELEASE-NOTES.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::sdk/docs/RELEASE-NOTES.md has no notes for $GITHUB_REF_NAME"; exit 1; }
       - run: uv build --package bcn-bicing --out-dir dist
       - name: Check that the built package can be imported
         run: uv run --isolated --no-project --with dist/*.whl python -c "import bcn_bicing"
