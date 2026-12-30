@@ -92,6 +92,18 @@ def test_leaves_out_private_details(upstream: Upstream, tool: str) -> None:
     assert "00aa11bb22" not in text
 
 
+@pytest.mark.parametrize(
+    ("tool", "name"),
+    [("trips", "trips"), ("open_trips", "trips"), ("reservations", "reservations")],
+)
+def test_says_when_there_is_nothing_to_list(upstream: Upstream, tool: str, name: str) -> None:
+    upstream.answers["trips"] = (200, {"tripCount": 0, "trips": []})
+    upstream.answers["reservations"] = (200, [])
+    failed, text = call(tool)
+    assert not failed
+    assert json.loads(text) == {name: []}
+
+
 def test_trips_passes_on_the_period_and_page(upstream: Upstream) -> None:
     call("trips", {"period": "lastmonth", "page": 2})
     assert dict(upstream.requests[0].url.params) == {"period": "lastmonth", "page": "2"}

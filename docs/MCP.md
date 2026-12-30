@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, although the account ones, reserving included, have only run against made-up answers. The login, the database and `connect` are written, and tested with a made-up login service and database. Trying them with the real ones and hosting come next: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, and those that read have each worked once with a real account. Reserving has only run against a made-up Bicing. The login, the database and `connect` are written, and tested with a made-up login service and database. Trying them with the real ones and hosting come next: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 

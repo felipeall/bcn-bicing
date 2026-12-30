@@ -21,8 +21,10 @@ from .models import (
     AccountStatus,
     NearestStations,
     Reservation,
+    Reservations,
     RideStats,
     Trip,
+    Trips,
 )
 from .reserving import CONFIRMATION_SECONDS, add_reserve_bike
 
@@ -109,7 +111,7 @@ def create_server(
     async def trips(
         period: bicing.TripPeriod = "all",
         page: Annotated[int, Field(ge=1, description="Up to 50 trips each")] = 1,
-    ) -> list[Trip]:
+    ) -> Trips:
         """List the user's Bicing trips.
 
         Page 1 has the newest trips, but each page lists its own oldest first. A page past the end
@@ -117,20 +119,21 @@ def create_server(
         """
         async with explained(), accounts.client(person()) as client:
             found = await client.bicing.trips(period=period, page=page)
-            return [Trip.model_validate(trip) for trip in found]
+            return Trips(trips=[Trip.model_validate(trip) for trip in found])
 
     @server.tool(annotations=_reads)
-    async def open_trips() -> list[Trip]:
+    async def open_trips() -> Trips:
         """List the user's rides in progress. One that began last month may be missing."""
         async with explained(), accounts.client(person()) as client:
-            return [Trip.model_validate(trip) for trip in await client.bicing.open_trips()]
+            found = await client.bicing.open_trips()
+            return Trips(trips=[Trip.model_validate(trip) for trip in found])
 
     @server.tool(annotations=_reads)
-    async def reservations() -> list[Reservation]:
+    async def reservations() -> Reservations:
         """List the user's current Bicing reservations."""
         async with explained(), accounts.client(person()) as client:
             found = await client.bicing.reservations()
-            return [Reservation.model_validate(reservation) for reservation in found]
+            return Reservations(reservations=[Reservation.model_validate(r) for r in found])
 
     add_reserve_bike(server, accounts, person)
     return server
