@@ -1,10 +1,10 @@
-"""Response bodies. The station itself is defined by the SDK."""
+"""Response bodies. The stations themselves are defined by the SDK."""
 
 from enum import StrEnum
 
 from pydantic import AwareDatetime, BaseModel
 
-from bcn_bicing import Station
+from bcn_bicing import NearestStation, Station
 
 
 class StationsPublic(BaseModel):
@@ -20,11 +20,6 @@ class StationPublic(BaseModel):
 class StatusFilter(StrEnum):
     ALL = "all"
     IN_SERVICE = "in_service"
-
-
-class NearestStation(BaseModel):
-    distance_m: int
-    station: Station
 
 
 class NearestStationsPublic(BaseModel):

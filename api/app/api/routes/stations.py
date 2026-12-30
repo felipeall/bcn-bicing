@@ -11,7 +11,7 @@ from app.models import (
     StationsPublic,
     StatusFilter,
 )
-from app.nearest import find_nearest
+from bcn_bicing import find_nearest
 
 router = APIRouter(
     prefix="/stations",
@@ -49,7 +49,13 @@ async def read_nearest_stations(
     response.headers.update(cacheable(snapshot.age))
     return NearestStationsPublic(
         fetched_at=snapshot.fetched_at,
-        stations=find_nearest(snapshot.stations, lat=lat, lon=lon, k=k, status=status),
+        stations=find_nearest(
+            snapshot.stations,
+            lat=lat,
+            lon=lon,
+            k=k,
+            in_service=status is StatusFilter.IN_SERVICE,
+        ),
     )
 
 
