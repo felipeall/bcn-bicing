@@ -58,5 +58,5 @@ A released version never changes: fix a bad release with a new one. The API is v
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
 - `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.
-- `sdk/docs/SEMVER.md`: for a version number the table above does not settle, such as a pre-release or a deprecation.
+- `docs/SEMVER.md`: for a version number the table above does not settle, such as a pre-release or a deprecation.
 - `docs/adr/README.md`: the list of decisions. Read it before reversing one or proposing something that may already be settled.

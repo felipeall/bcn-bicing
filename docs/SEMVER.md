@@ -1,6 +1,6 @@
 # Versioning
 
-The SDK follows Semantic Versioning 2.0.0. The rules we use are in [CLAUDE.md](../../CLAUDE.md#versioning). This file holds the full specification.
+The SDK follows Semantic Versioning 2.0.0. The rules we use are in [CLAUDE.md](../CLAUDE.md#versioning). This file holds the full specification.
 
 *The rest of this file is copied from [semver.org](https://semver.org/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Only the heading levels were lowered.*
 
