@@ -1,6 +1,7 @@
 """Stands in for Bicing, SMOU and the assistant's app. Account answers are invented."""
 
 import asyncio
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -73,14 +74,16 @@ class Upstream:
             "reservations": (200, [RESERVATION]),
             "token": (200, TOKEN),
         }
-        # What reserving answers, or an error that loses the answer.
-        self.reserve: tuple[int, Any] | Exception = (200, RESERVATION)
+        # What reserving answers, or an error that loses the answer. None accepts what was asked.
+        self.reserve: tuple[int, Any] | Exception | None = None
 
     async def handle(self, request: httpx.Request) -> httpx.Response:
         await asyncio.sleep(0)
         self.requests.append(request)
         name = request.url.path.rsplit("/", 1)[-1]
         if request.method == "POST" and name == "reservations":
+            if self.reserve is None:
+                return httpx.Response(200, json=RESERVATION | json.loads(request.content))
             if isinstance(self.reserve, Exception):
                 raise self.reserve
             return httpx.Response(self.reserve[0], json=self.reserve[1])

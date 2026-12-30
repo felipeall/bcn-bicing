@@ -39,7 +39,7 @@ It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
 2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, or the app cannot show the confirmation, nothing is reserved. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
 3. **It sends the request once.** It never retries.
-4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
+4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. If Bicing names another station than the one asked for, it warns you. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
 
 ## Signing in
 
@@ -107,7 +107,7 @@ None is ever in this repository, and no tool accepts or returns one.
 
 1. Measure how long SMOU lets a session be refreshed, with `mcp-server/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
-3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Declining works in Claude Code. Accepting is still to be tried there: see [Development](./DEVELOPMENT.md#run-the-mcp-server).*
+3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting and declining both work in Claude Code, with the [demo](./DEVELOPMENT.md#run-the-mcp-server).*
 4. The login service, the database and `connect`.
 5. Deployment, with the owner's approval. Only the owner can sign up.
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.

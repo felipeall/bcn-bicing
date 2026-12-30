@@ -96,9 +96,16 @@ def add_reserve_bike(server: MCPServer, accounts: Accounts, person: Callable[[],
             if reservation.accepted is None:
                 return await _unclear(client, reservation)
         if reservation.accepted:
+            what_to_do = "Tell the user how long they have, from seconds_left."
+            if reservation.station_id not in (station_id, None):
+                what_to_do = (
+                    f"Warn the user: they asked for station {station_id}, but Bicing answered with "
+                    f"station {reservation.station_id}. They must check the SMOU app at once. "
+                    "Do not reserve again."
+                )
             return ReservationResult(
                 outcome="reserved",
-                what_to_do="Tell the user how long they have, from seconds_left.",
+                what_to_do=what_to_do,
                 reservation=reservation,
             )
         return ReservationResult(

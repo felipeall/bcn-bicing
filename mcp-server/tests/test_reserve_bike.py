@@ -51,6 +51,8 @@ def test_reserves_once_after_the_person_accepts(upstream: Upstream, mode: str) -
     assert not failed
     assert result["outcome"] == "reserved"
     assert result["reservation"]["seconds_left"] == 300
+    assert result["reservation"]["station_id"] == "1"
+    assert "Warn" not in result["what_to_do"]
     [request] = posts(upstream)
     assert json.loads(request.content) == {"stationId": 1, "vehicleCategory": "ELECTRICAL_BIKE"}
     [question] = app.questions
@@ -133,6 +135,15 @@ def test_asks_nothing_before_smou_is_connected(upstream: Upstream) -> None:
     assert "not connected" in text
     assert not app.questions
     assert not upstream.requests
+
+
+def test_warns_when_bicing_answers_with_another_station(upstream: Upstream) -> None:
+    upstream.reserve = (200, RESERVATION | {"stationId": 42})
+    _, result = reserve(App())
+    assert result["outcome"] == "reserved"
+    assert "asked for station 1" in result["what_to_do"]
+    assert "station 42" in result["what_to_do"]
+    assert len(posts(upstream)) == 1
 
 
 def test_reports_a_refusal(upstream: Upstream) -> None:
