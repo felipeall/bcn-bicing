@@ -10,7 +10,7 @@ Build three Python packages in this repository:
 
 1. **`bcn-bicing`**: a typed SDK for every known provider of Bicing data, and a person's own SMOU and Bicing account. See [SDK](../sdk/docs/SDK.md).
 2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the station data. See [API](./API.md).
-3. **`bcn-bicing-mcp`**: a hosted server that lets an AI assistant use the stations and its owner's account. See [MCP server](./MCP.md).
+3. **`bcn-bicing-mcp`**: a hosted server that lets an AI assistant use the stations and a person's own account. It is for its owner first, and then for anyone. See [MCP server](./MCP.md).
 
 Their consumers live in other repositories: an app, and possibly analytics projects. The app calls the backend. Python projects can use the SDK directly.
 

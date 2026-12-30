@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+Accepted. How SMOU is connected is superseded by [ADR 0018](./0018-open-the-mcp-server-to-anyone.md).
 
 ## Context
 
