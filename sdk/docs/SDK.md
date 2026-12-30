@@ -249,6 +249,7 @@ Routes start with `https://api.bsmsa.eu/ext/srvl/bsm/maas/app`.
 | 🟡 Sign-in | `incident_subjects()` | `/v5/incidences/subjects` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
 
 - `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that GBFS does not.
+- **Use predictions only for the next 45 minutes or so.** SMOU answers for later times too, but then every station has a chance of 1, even empty ones, and the number of bikes is roughly the current count. See [Routes](./ROUTES.md#predictions).
 - `service` is `agilpark`, `apparkb` or `endolla`: the type is `smou.ServiceName`. SMOU writes the first as `agilPark` in the route.
 - `tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `payment_status()`, `-1` means that nothing is owed.
