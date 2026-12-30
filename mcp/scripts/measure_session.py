@@ -4,10 +4,10 @@
 # ///
 """Measures how long SMOU lets a session be refreshed. Temporary: see docs/MCP.md.
 
-    uv run --script mcp-server/scripts/measure_session.py start   sign in, and keep the session
-    uv run --script mcp-server/scripts/measure_session.py renew   refresh it, and show the history
-    uv run --script mcp-server/scripts/measure_session.py show    show the saved dates, offline
-    uv run --script mcp-server/scripts/measure_session.py stop    delete it from this computer
+    uv run --script mcp/scripts/measure_session.py start   sign in, and keep the session
+    uv run --script mcp/scripts/measure_session.py renew   refresh it, and show the history
+    uv run --script mcp/scripts/measure_session.py show    show the saved dates, offline
+    uv run --script mcp/scripts/measure_session.py stop    delete it from this computer
 
 It only signs in and refreshes. The session is kept in the system's password store, and the
 password nowhere. It prints times and the names of a token's fields, never tokens.

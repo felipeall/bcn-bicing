@@ -38,7 +38,7 @@ Run this from the repository root. It adds the server to Claude Code, which then
 To see the account tools and the confirmation of a reservation, add the demo instead. It never calls Bicing or SMOU: its stations are the eight saved ones, and its account is made up.
 
 ```sh
-claude mcp add bicing-demo -- uv run --directory "$PWD" python mcp-server/scripts/demo.py
+claude mcp add bicing-demo -- uv run --directory "$PWD" python mcp/scripts/demo.py
 ```
 
 ## Layout
@@ -83,7 +83,7 @@ api/                        Backend, installs as bcn-bicing-api
 │       ├── cache.py        In-memory cache, one per feed
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
-mcp-server/                 MCP server, installs as bcn-bicing-mcp
+mcp/                        MCP server, installs as bcn-bicing-mcp
 ├── scripts/                A demo with a made-up Bicing, and a test of how long a session lasts
 ├── src/bcn_bicing_mcp/
 │   ├── __main__.py         Starts the server on this computer
