@@ -1,4 +1,4 @@
-"""Uses the owner's account, and keeps its session fresh."""
+"""Uses people's accounts, and keeps their sessions fresh."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -13,24 +13,28 @@ from .sessions import SessionStore
 # Refresh a little early, so a session does not expire between our check and Bicing's.
 _MARGIN = timedelta(minutes=1)
 
-NOT_CONNECTED = "SMOU is not connected. The owner must connect it from their own computer."
-CONNECT_AGAIN = "SMOU no longer accepts the session. The owner must connect it again."
+NOT_CONNECTED = "SMOU is not connected. Its user must connect it from their own computer."
+CONNECT_AGAIN = "SMOU no longer accepts the session. Its user must connect it again."
 NO_API_KEY = "This needs Bicing's API key, which is not set on the server."
-API_KEY_REFUSED = "Bicing refused the API key set on the server. The owner must replace it."
+API_KEY_REFUSED = (
+    "Bicing refused the API key set on the server. The server's owner must replace it."
+)
 
 
-class Account:
+class Accounts:
     def __init__(self, store: SessionStore, *, api_key: str | None = None) -> None:
         self._store = store
         self._api_key = api_key
 
     @asynccontextmanager
-    async def client(self, *, needs_api_key: bool = True) -> AsyncIterator[AsyncBicingClient]:
-        """A client signed in as the owner. Refused credentials become a message for the person."""
+    async def client(
+        self, person: str, *, needs_api_key: bool = True
+    ) -> AsyncIterator[AsyncBicingClient]:
+        """A client signed in as this person. Refused credentials become a message."""
         if needs_api_key and not self._api_key:
             raise ToolError(NO_API_KEY)
         async with AsyncBicingClient(
-            api_key=self._api_key, session=await self._fresh_session()
+            api_key=self._api_key, session=await self._fresh_session(person)
         ) as client:
             try:
                 yield client
@@ -38,13 +42,13 @@ class Account:
                 message = API_KEY_REFUSED if error.status_code == 403 else CONNECT_AGAIN
                 raise ToolError(message) from error
 
-    async def _fresh_session(self) -> Session:
-        session = await self._load()
+    async def _fresh_session(self, person: str) -> Session:
+        session = await self._load(person)
         if _is_fresh(session):
             return session
-        async with self._store.lock():
+        async with self._store.lock(person):
             # Another request may have refreshed it while this one waited.
-            session = await self._load()
+            session = await self._load(person)
             if _is_fresh(session):
                 return session
             async with AsyncBicingClient(session=session) as client:
@@ -52,11 +56,11 @@ class Account:
                     session = await client.refresh_session()
                 except BicingAuthError as error:
                     raise ToolError(CONNECT_AGAIN) from error
-            await self._store.save(session)
+            await self._store.save(person, session)
             return session
 
-    async def _load(self) -> Session:
-        session = await self._store.load()
+    async def _load(self, person: str) -> Session:
+        session = await self._store.load(person)
         if session is None:
             raise ToolError(NOT_CONNECTED)
         return session

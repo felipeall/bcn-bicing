@@ -1,1 +1,1 @@
-"""MCP server for live Bicing stations and its owner's account."""
+"""MCP server for live Bicing stations and a person's own account."""

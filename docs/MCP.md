@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. The tools that read work on this computer, although the account ones have only run against made-up answers. Reserving, the login, the database and hosting come next: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, although the account ones, reserving included, have only run against made-up answers. The login, the database and hosting come next: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -47,7 +47,8 @@ It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation
 
 The server follows MCP's standard for hosted servers, OAuth, with [WorkOS AuthKit](https://workos.com/docs/authkit/mcp) as the login service. The assistant opens its page in your browser, and you sign in with Google or GitHub.
 
-The server checks every request itself: the token must come from our AuthKit and be meant for this server. The user ID in it decides whose session is used, and nothing the assistant sends can change that. 
+The server checks every request itself: the token must come from our AuthKit and be meant for this server. The user ID in it decides whose session is used, and nothing the assistant sends can change that.
+
 ### Who may use it
 
 One setting on the server, `ALLOWED_USERS`, decides it:
@@ -106,7 +107,7 @@ None is ever in this repository, and no tool accepts or returns one.
 
 1. Measure how long SMOU lets a session be refreshed, with `mcp-server/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
-3. `reserve_bike`, with made-up answers in place of Bicing.
+3. `reserve_bike`, with made-up answers in place of Bicing. *Done, except for seeing the confirmation in Claude Code: see [Development](./DEVELOPMENT.md#run-the-mcp-server).*
 4. The login service, the database and `connect`.
 5. Deployment, with the owner's approval. Only the owner can sign up.
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.

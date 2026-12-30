@@ -7,6 +7,8 @@ dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 [tool.pytest.ini_options]
 testpaths = ["sdk", "api", "mcp-server"]
 addopts = "--import-mode=importlib"
+# Lets the MCP server's tests import what they share.
+pythonpath = ["mcp-server/tests"]
 
 [tool.ruff]
 line-length = 100
