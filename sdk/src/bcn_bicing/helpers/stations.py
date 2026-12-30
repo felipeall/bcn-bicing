@@ -1,10 +1,10 @@
-"""Joins the three feeds into stations."""
+"""Joins three GBFS 3.0 feeds into one list of stations."""
 
 import re
 from collections.abc import Iterable
 
-from ..models import Area, Bikes, Docks, Station
-from .models import StationInformation, StationStatus, VehicleType
+from ..providers.gbfs.v3 import StationInformation, StationStatus, VehicleType
+from .models import Area, Bikes, Docks, Station
 
 # The feed squashes some of these, as in "CiutatVella" and "Sarrià-StGervasi".
 _DISTRICT_NAMES = {
@@ -27,7 +27,10 @@ def build_stations(
     statuses: Iterable[StationStatus],
     vehicle_types: Iterable[VehicleType],
 ) -> list[Station]:
-    """Join the three feeds, in station information order.
+    """Join three answers from ``client.gbfs.v3`` into stations, in station information order.
+
+    Bicing splits each station over three feeds: where it is, what is at it now, and which of its
+    bikes are electric.
 
     The feeds are fetched separately, so a station that was just added or removed can be in
     only one of them. It is left out until both agree.

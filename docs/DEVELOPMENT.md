@@ -35,8 +35,7 @@ CLAUDE.md                   Instructions for coding agents
 docs/                       Documentation
 sdk/                        SDK, installs as bcn-bicing
 ├── src/bcn_bicing/
-│   ├── client.py           Both clients: signing in, sections and get_stations
-│   ├── models.py           Our station model
+│   ├── client.py           Both clients: signing in, and a section for each provider
 │   ├── session.py          A signed-in account
 │   ├── errors.py           Public errors
 │   ├── core/               What every provider uses, and knows about none of them
@@ -47,7 +46,7 @@ sdk/                        SDK, installs as bcn-bicing
 │   │   ├── model.py        The base of every provider's models
 │   │   ├── types.py        Kinds of value that several models share
 │   │   └── section.py      The base of every section
-│   ├── stations/           Reads and joins the three feeds of get_stations
+│   ├── helpers/            Optional tools for answers: build_stations and our Station
 │   └── providers/          One package per provider, all with the same layout
 │       ├── gbfs/           client.gbfs, with v1/, v2/ and v3/
 │       ├── website/        client.website

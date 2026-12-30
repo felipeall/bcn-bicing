@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from bcn_bicing import Area, BicingDataError, Bikes, Docks, Station, build_stations
-from bcn_bicing.stations import routes
+from bcn_bicing.providers.gbfs.v3.routes import stations as routes
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -1,3 +1,5 @@
+"""What the helpers build, in a shape of ours."""
+
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 

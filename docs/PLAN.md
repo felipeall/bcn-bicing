@@ -36,7 +36,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
-| 6 | Every provider, SMOU accounts and predictions in the SDK | Built, not released |
+| 6 | SDK 1.0.0: every provider, SMOU accounts and predictions | Built, not released |
 
 **Done when:**
 

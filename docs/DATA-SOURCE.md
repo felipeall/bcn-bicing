@@ -104,7 +104,7 @@ Any other or unknown type counts only towards `available`.
 
 ## Other providers
 
-[ADR 0002](./adr/0002-gbfs-3-as-the-only-source.md) explains why `get_stations()` and the API use GBFS 3.0. The SDK also offers [every other provider](./SDK.md#choosing-a-provider). Open Data BCN publishes monthly archives, which are not live but are useful to analytics projects.
+[ADR 0002](./adr/0002-gbfs-3-as-the-only-source.md) explains why `build_stations()` and the API use GBFS 3.0. The SDK also offers [every other provider](./SDK.md#choosing-a-provider). Open Data BCN publishes monthly archives, which are not live but are useful to analytics projects.
 
 ## References
 

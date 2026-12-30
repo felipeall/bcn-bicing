@@ -2,7 +2,7 @@
 
 ## Status
 
-Superseded by [ADR 0014](./0014-offer-every-provider.md) for the SDK, which now offers every provider. It still holds for `get_stations()` and the HTTP API. [ADR 0012](./0012-cover-smou-accounts-in-the-sdk.md) covers accounts. One reason below no longer holds: SMOU's map layer does have a report time for each station. GBFS stays the default, because it is a documented standard.
+Superseded by [ADR 0014](./0014-offer-every-provider.md) for the SDK, which now offers every provider. It still holds for our own station model and the HTTP API. [ADR 0012](./0012-cover-smou-accounts-in-the-sdk.md) covers accounts. One reason below no longer holds: SMOU's map layer does have a report time for each station. GBFS stays the default, because it is a documented standard.
 
 ## Context
 

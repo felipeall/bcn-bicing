@@ -25,7 +25,7 @@ The rule behind it: Bicing's **account** routes need both, SMOU's **account** ro
 
 ## In the SDK
 
-`get_stations()` joins `station_information`, `station_status` and `vehicle_types` from GBFS 3.0.
+The helper `build_stations` joins `station_information`, `station_status` and `vehicle_types` from GBFS 3.0.
 
 ### 🟢 Nothing
 

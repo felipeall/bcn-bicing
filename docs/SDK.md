@@ -10,7 +10,7 @@ Requires Python 3.12 or later.
 
 ## Choosing a provider
 
-Most people need only `get_stations()`, which needs no account. To choose where data comes from, use a section of the client. The same information is often in several, and each keeps its own shape.
+The client has a section for each provider. The same information is often in several, and each keeps its own shape. To get complete stations from GBFS 3.0, join its feeds with [`build_stations`](#helpers).
 
 **Import only from `bcn_bicing`**, as in these examples. Whatever its `__init__.py` and those of its providers export is public. Anything else can move or change in any version.
 
@@ -43,32 +43,26 @@ You sign in once, with `client.sign_in()`, for both `smou` and `bicing`. The cli
 from bcn_bicing import BicingClient
 
 with BicingClient() as client:
-    stations = client.get_stations()
+    statuses = client.gbfs.v3.station_status()
 ```
 
 ```python
 from bcn_bicing import AsyncBicingClient
 
 async with AsyncBicingClient() as client:
-    stations = await client.get_stations()
+    statuses = await client.gbfs.v3.station_status()
 ```
 
-Each call fetches from Bicing. The clients never poll, cache or retry. `get_stations()` makes three requests, so call it once and look stations up in the result.
+Each call sends one request. The clients never poll, cache or retry, so keep an answer rather than asking for it again.
 
-## Client methods
+## The client
 
-`BicingClient` and `AsyncBicingClient` have the same sections and methods.
+`BicingClient` and `AsyncBicingClient` have the same sections and methods. Besides the sections, they have:
 
 | Needs | Method | Returns |
 |---|---|---|
-| 🟢 Nothing | `get_stations()` | `list[Station]`, joined from three GBFS 3.0 feeds |
-| 🟢 Nothing | `get_station_information()` | `list[StationInformation]` |
-| 🟢 Nothing | `get_station_status()` | `list[StationStatus]` |
-| 🟢 Nothing | `get_vehicle_types()` | `list[VehicleType]` |
 | 🟢 Email and password | `sign_in(email, password)` | `Session` |
 | 🟢 A refresh token | `refresh_session()` | `Session` |
-
-The three methods for single feeds let the backend cache each feed for a different time. `build_stations(information, statuses, vehicle_types)` joins their results. Treat those three types as opaque: they hold only what `build_stations` needs, and can change. For complete feeds, use `client.gbfs.v3`.
 
 Constructor options, all optional:
 
@@ -78,7 +72,38 @@ Constructor options, all optional:
 
 Outside a `with` block, call `client.close()` or `await client.aclose()` when finished.
 
-The async client works with `asyncio` and makes the three requests of `get_stations()` at the same time.
+The async client works with `asyncio`.
+
+## Helpers
+
+Helpers work on what the providers return. They are optional, and never send a request.
+
+### `build_stations(information, statuses, vehicle_types)`
+
+GBFS splits each station over three feeds: where it is, what is at it now, and which of its bikes are electric. This joins them into a list of [`Station`](#station).
+
+```python
+from bcn_bicing import BicingClient, build_stations
+
+with BicingClient() as client:
+    feeds = client.gbfs.v3
+    stations = build_stations(
+        feeds.station_information(), feeds.station_status(), feeds.vehicle_types()
+    )
+```
+
+With the async client, ask for the three at the same time:
+
+```python
+information, statuses, vehicle_types = await asyncio.gather(
+    feeds.station_information(), feeds.station_status(), feeds.vehicle_types()
+)
+stations = build_stations(information, statuses, vehicle_types)
+```
+
+- It takes answers from `client.gbfs.v3` only.
+- A station that is in only one of the first two feeds is left out.
+- Locations rarely change. To refresh the counts, ask for `station_status()` again and join it with the other two answers.
 
 ## GBFS
 
@@ -205,7 +230,7 @@ with BicingClient() as client:
 | 🟡 Sign-in | `vehicle_cards()` | `list[dict[str, Any]]` | Vehicle cards. Always empty when we looked, so the fields are unknown |
 | 🟡 Sign-in | `incident_subjects()` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
 
-- `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that `get_stations()` does not.
+- `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that GBFS does not.
 - `service` is `agilpark`, `apparkb` or `endolla`: the type is `smou.ServiceName`.
 - `tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `payment_status()`, `-1` means that nothing is owed.

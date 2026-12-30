@@ -1,6 +1,6 @@
 [project]
 name = "bcn-bicing"
-version = "0.1.1"
+version = "1.0.0"
 description = "Unofficial typed SDK for Barcelona Bicing stations and accounts"
 readme = "README.md"
 license = "MIT"
@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Felipe Allegretti" }]
 keywords = ["barcelona", "bicing", "bike-share", "gbfs"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Framework :: AsyncIO",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",

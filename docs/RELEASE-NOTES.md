@@ -2,6 +2,54 @@
 
 What changed in each published version of the SDK. The newest version comes first, and each section becomes the GitHub release for that version. [Development](./DEVELOPMENT.md#release-notes) describes the format.
 
+## 1.0.0
+
+The SDK now reads every known provider of Bicing data, and you choose which. It can also use your own SMOU and Bicing account. 🚲
+
+```python
+from bcn_bicing import BicingClient
+
+with BicingClient() as client:
+    client.gbfs.v3.station_status()  # needs nothing
+    client.website.stations()  # needs nothing
+
+    client.sign_in("you@example.com", "your password")
+    client.smou.ride_stats()  # needs the sign-in
+```
+
+Every method says whether it needs nothing, a sign-in, or a sign-in and Bicing's API key. See the [SDK guide](https://github.com/felipeall/bcn-bicing/blob/main/docs/SDK.md).
+
+**To upgrade from 0.1.1**, replace `client.get_stations()` with the new helper:
+
+```python
+from bcn_bicing import BicingClient, build_stations
+
+with BicingClient() as client:
+    feeds = client.gbfs.v3
+    stations = build_stations(
+        feeds.station_information(), feeds.station_status(), feeds.vehicle_types()
+    )
+```
+
+The stations are the same as before.
+
+### Breaking Changes
+
+* 💥 Remove `get_stations()`. Join the feeds with `build_stations()` instead. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* 💥 Replace `get_station_information()`, `get_station_status()` and `get_vehicle_types()` with `client.gbfs.v3`. Their types are now in `gbfs.v3`, with every field of the feed. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+
+### Features
+
+* ✨ Add a section of the client for each provider: `gbfs.v1`, `gbfs.v2`, `gbfs.v3`, `website`, `maps`, `smou` and `bicing`. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* ✨ Add signing in to a SMOU account, and reading its plans, cards, trips, tickets and more. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* ✨ Add reserving and unlocking a bike. Unlocking has not been tested against Bicing. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* ✨ Add SMOU's predictions of bikes at each station. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* ✨ Raise `BicingAuthError` when a sign-in, session or API key is missing or refused, and add `status_code` to errors. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+
+### Fixes
+
+* 🐛 Raise an error for an incomplete answer (HTTP 206), instead of taking it as complete. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+
 ## 0.1.1
 
 First release on PyPI. 🚲

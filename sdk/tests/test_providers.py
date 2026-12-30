@@ -355,10 +355,13 @@ def test_every_provider_has_the_same_layout(section: str) -> None:
 def test_both_clients_are_the_same() -> None:
     def describe(client: object) -> dict[str, tuple[str, str | None]]:
         own = dict(inspect.getmembers(client, inspect.ismethod))
-        named = {name: method for name, method in own.items() if name.startswith(("get", "sign"))}
+        named = {
+            name: method
+            for name, method in own.items()
+            if not name.startswith("_") and "close" not in name
+        }
         every = methods(client) | named
         return {name: (str(inspect.signature(m)), m.__doc__) for name, m in every.items()}
 
     sync, other = describe(BicingClient()), describe(AsyncBicingClient())
-    assert sync.keys() == other.keys()
-    assert {name for name in sync if sync[name] != other[name]} <= {"get_stations"}
+    assert sync == other
