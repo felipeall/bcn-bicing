@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
-from mcp.server.mcpserver.exceptions import ToolError
+from fastmcp.exceptions import ToolError
 
 from bcn_bicing import AsyncBicingClient, BicingAuthError, Session
 
@@ -41,6 +41,17 @@ class Accounts:
             except BicingAuthError as error:
                 message = API_KEY_REFUSED if error.status_code == 403 else CONNECT_AGAIN
                 raise ToolError(message) from error
+
+    async def connect(self, person: str, session: Session) -> None:
+        """Keeps a session, once SMOU has accepted it."""
+        async with self._store.lock(person):
+            async with AsyncBicingClient(session=session) as client:
+                session = await client.refresh_session()
+            await self._store.save(person, session)
+
+    async def disconnect(self, person: str) -> None:
+        async with self._store.lock(person):
+            await self._store.delete(person)
 
     async def _fresh_session(self, person: str) -> Session:
         session = await self._load(person)

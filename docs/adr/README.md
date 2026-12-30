@@ -22,6 +22,8 @@ One file per decision: what we chose, why, and what it costs.
 | [0016](./0016-let-an-assistant-reserve-only-with-confirmation.md) | Let an assistant reserve only with confirmation |
 | [0017](./0017-sign-in-to-the-mcp-server-outside-it.md) | Sign in to the MCP server outside it |
 | [0018](./0018-open-the-mcp-server-to-anyone.md) | Open the MCP server to anyone |
+| [0019](./0019-build-the-mcp-server-with-fastmcp.md) | Build the MCP server with FastMCP |
+| [0020](./0020-connect-smou-as-an-mcp-app.md) | Connect SMOU as an MCP app |
 
 ## When to write one
 

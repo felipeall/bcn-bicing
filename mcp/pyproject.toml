@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "MCP server for live Barcelona Bicing stations and a person's own account"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["bcn-bicing", "mcp>=2.4,<3", "pydantic-settings>=2.2.1"]
+dependencies = [
+    "bcn-bicing",
+    "cryptography>=46",
+    "fastmcp>=4.2,<5",
+    "httpx2",
+    "mcp>=2.4,<3",
+    "pydantic-settings>=2.2.1",
+    "redis>=7,<9",
+]
 
 [project.scripts]
 bcn-bicing-mcp = "bcn_bicing_mcp.__main__:main"

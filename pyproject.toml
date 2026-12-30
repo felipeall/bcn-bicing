@@ -2,7 +2,7 @@
 members = ["sdk", "api", "mcp"]
 
 [dependency-groups]
-dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
+dev = ["fakeredis[lua]", "httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 
 [tool.pytest.ini_options]
 testpaths = ["sdk", "api", "mcp"]

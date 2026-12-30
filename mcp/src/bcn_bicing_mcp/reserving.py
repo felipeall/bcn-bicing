@@ -5,15 +5,21 @@ in the assistant's app, it is sent once, and it is never repeated after a doubtf
 """
 
 import asyncio
+import json
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-from mcp.server import MCPServer
-from mcp.server.elicitation import AcceptedElicitation, DeclinedElicitation, ElicitationResult
-from mcp.server.mcpserver.exceptions import ToolError
-from mcp.server.mcpserver.resolve import Elicit, Resolve
-from mcp_types import ToolAnnotations
-from pydantic import BaseModel, Field
+from fastmcp import Context, FastMCP
+from fastmcp.exceptions import ToolError
+from mcp.types import (
+    ElicitRequest,
+    ElicitRequestFormParams,
+    ElicitResult,
+    InputRequiredResult,
+    ToolAnnotations,
+)
+from mcp_types.version import is_version_at_least
+from pydantic import Field
 
 from bcn_bicing import AsyncBicingClient, BicingError, bicing
 
@@ -30,63 +36,54 @@ _BIKES = {
     "mechanical": (bicing.BikeType.MECHANICAL, "a mechanical bike"),
     "ebike": (bicing.BikeType.EBIKE, "an electric bike"),
 }
+_CONFIRM = "confirm"
+# An answer counts for no longer than a reservation lasts, so none can be used for a second one.
+CONFIRMATION_SECONDS = 300
 
 
-class Confirmation(BaseModel):
-    """Accepting is the whole answer, so there is nothing to fill in."""
-
-
-def add_reserve_bike(server: MCPServer, accounts: Accounts, person: Callable[[], str]) -> None:
-    async def ask(station_id: StationId, bike_type: BikeType) -> Elicit[Confirmation]:
-        # With new versions of MCP, this runs again once the person has answered. The question must
-        # then be the same, so it has nothing in it that changes by itself.
-        async with explained(), accounts.client(person()) as client:
-            profile, current, stations = await asyncio.gather(
-                client.bicing.profile(),
-                client.bicing.reservations(),
-                client.gbfs.v3.station_information(),
-            )
-        if current:
-            raise ToolError("There is a reservation already, so nothing was reserved.")
-        if profile.can_reserve is False:
-            raise ToolError("Bicing says that this account cannot reserve now.")
-        name = next((s.name[0].text for s in stations if s.station_id == station_id), None)
-        if name is None:
-            raise ToolError("There is no station with this ID, so nothing was reserved.")
-        return Elicit(
-            f"Reserve {_BIKES[bike_type][1]} at {name} (station {station_id})?\n\n"
-            "It is held for about 5 minutes and cannot be cancelled. "
-            "If you do not use it in time, Bicing counts a strike.",
-            Confirmation,
-        )
-
+def add_reserve_bike(server: FastMCP, accounts: Accounts, person: Callable[[], str]) -> None:
     @server.tool(
         annotations=ToolAnnotations(
             read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
         )
     )
     async def reserve_bike(
-        station_id: StationId,
-        bike_type: BikeType,
-        answer: Annotated[ElicitationResult[Confirmation], Resolve(ask)],
-    ) -> ReservationResult:
+        ctx: Context, station_id: StationId, bike_type: BikeType
+    ) -> ReservationResult | InputRequiredResult:
         """Reserve a bike at a station, after the user confirms it in their app.
 
         Use it only when the user asks for a reservation. It cannot be cancelled, and an unused one
         counts as a strike. Never call it again after an unclear outcome unless the user asks.
         """
-        if isinstance(answer, DeclinedElicitation):
+        # This runs twice: first it returns the question, then the app calls it with the answer.
+        who = person()
+        context = ctx.request_context
+        if context is None or not is_version_at_least(context.protocol_version, "2026-07-28"):
+            raise ToolError(
+                "This app uses an older version of MCP, which cannot show the confirmation. "
+                "Nothing was reserved."
+            )
+        answer = (ctx.input_responses or {}).get(_CONFIRM)
+        action = answer.action if isinstance(answer, ElicitResult) else None
+        if action == "decline":
             return ReservationResult(
                 outcome="declined",
                 what_to_do="The user said no, so nothing was reserved. Do not ask again.",
             )
-        if not isinstance(answer, AcceptedElicitation):
+        if action == "cancel":
             return ReservationResult(
                 outcome="closed",
                 what_to_do="The confirmation was closed without an answer, so nothing was "
                 "reserved. Ask the user whether they still want the bike.",
             )
-        async with explained(), accounts.client(person()) as client:
+        async with explained(), accounts.client(who) as client:
+            question = await _question(client, station_id, bike_type)
+        # The app returns this unchanged, and cannot read or make one. So an answer only counts for
+        # the person who was asked, and for exactly what they were asked.
+        asked = json.dumps([who, question])
+        if action != "accept" or ctx.request_state != asked:
+            return _ask(question, asked)
+        async with explained(), accounts.client(who) as client:
             try:
                 sent = await client.bicing.reserve(station_id, _BIKES[bike_type][0])
             except BicingError:
@@ -113,6 +110,43 @@ def add_reserve_bike(server: MCPServer, accounts: Accounts, person: Callable[[],
             what_to_do="Bicing refused, so nothing is reserved. Ask the user what to do.",
             reservation=reservation,
         )
+
+
+async def _question(client: AsyncBicingClient, station_id: str, bike_type: BikeType) -> str:
+    """What to ask, or an error if there is no point in asking.
+
+    It is worked out again when the answer arrives and must then be the same, so it has nothing in
+    it that changes by itself, such as how many bikes there are.
+    """
+    profile, current, stations = await asyncio.gather(
+        client.bicing.profile(),
+        client.bicing.reservations(),
+        client.gbfs.v3.station_information(),
+    )
+    if current:
+        raise ToolError("There is a reservation already, so nothing was reserved.")
+    if profile.can_reserve is False:
+        raise ToolError("Bicing says that this account cannot reserve now.")
+    name = next((s.name[0].text for s in stations if s.station_id == station_id), None)
+    if name is None:
+        raise ToolError("There is no station with this ID, so nothing was reserved.")
+    return (
+        f"Reserve {_BIKES[bike_type][1]} at {name} (station {station_id})?\n\n"
+        "It is held for about 5 minutes and cannot be cancelled. "
+        "If you do not use it in time, Bicing counts a strike."
+    )
+
+
+def _ask(question: str, asked: str) -> InputRequiredResult:
+    # Accepting is the whole answer, so there is nothing to fill in.
+    form = ElicitRequestFormParams(
+        message=question, requested_schema={"type": "object", "properties": {}}
+    )
+    return InputRequiredResult(
+        result_type="input_required",
+        input_requests={_CONFIRM: ElicitRequest(method="elicitation/create", params=form)},
+        request_state=asked,
+    )
 
 
 async def _unclear(
