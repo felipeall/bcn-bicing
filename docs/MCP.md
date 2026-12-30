@@ -98,7 +98,7 @@ The page's **Disconnect** button and the command `disconnect` delete everything 
 
 ## Settings
 
-The hosted server starts from `bcn_bicing_mcp.app:app`, with these environment variables:
+The hosted server starts from `mcp/main.py`, with these environment variables:
 
 | Variable | What it is |
 |---|---|
@@ -111,6 +111,17 @@ The hosted server starts from `bcn_bicing_mcp.app:app`, with these environment v
 | `ACCOUNT_TOOLS` | `false` turns every account tool off |
 
 In WorkOS, apps must be able to register themselves: turn on both Client ID Metadata Document and Dynamic Client Registration.
+
+## Hosting
+
+Vercel's free Hobby plan, as the project `bcn-bicing-mcp`, and Upstash for Redis from Vercel's Marketplace, on its free plan. Setting it up takes these steps:
+
+1. **Project.** Root Directory `mcp`, with files outside it included in the build, because it uses the sibling `sdk` package. Region Paris (`cdg1`), next to the API.
+2. **Database.** Upstash in Vercel's Marketplace, close to Paris. Eviction stays off, so a full database refuses new sessions and never drops one silently. The owner accepts Upstash's terms.
+3. **Settings**, for production only, so previews cannot reach anyone's session. The owner adds `BICING_API_KEY`. The rest are in [Settings](#settings).
+4. **WorkOS.** The server's address with `/mcp` becomes a resource indicator. We use WorkOS's Staging environment while the owner is the only user.
+5. **Checks.** Before anyone connects: requests without a token are refused, and the connect page loads.
+6. **After the pull request is merged**, connect the project to the repository, so that merging deploys it. Until then it is deployed by hand.
 
 ## Privacy
 
@@ -137,7 +148,7 @@ In WorkOS, apps must be able to register themselves: turn on both Client ID Meta
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
 4. The login service, the database, and both ways to connect. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. Both ways to connect work with the real SMOU too. The database has only been a stand-in on this computer.*
-5. Deployment, with the owner's approval. Only the owner can sign up.
+5. Deployment, following [Hosting](#hosting). Only the owner may use it. *Approved on 30 December 2026, in progress.*
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
 
 ## Comparing the two ways to connect

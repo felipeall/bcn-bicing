@@ -22,6 +22,9 @@ bcn-bicing-mcp = "bcn_bicing_mcp.__main__:main"
 [tool.uv.sources]
 bcn-bicing = { workspace = true }
 
+[tool.vercel]
+entrypoint = "main:app"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
