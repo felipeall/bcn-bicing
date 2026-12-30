@@ -40,4 +40,4 @@ The SDK does not include Bicing's API key: it belongs to the official app. Accou
 
 Each call fetches from Bicing or SMOU, so avoid calling it more often than you need. Stations are returned as Bicing reports them: check `is_renting`, `is_returning` and `last_reported` before relying on the counts.
 
-See the [documentation](https://github.com/felipeall/bcn-bicing/blob/main/docs/SDK.md) for signing in, the async clients, every field and the errors.
+See the [documentation](https://github.com/felipeall/bcn-bicing/blob/main/sdk/docs/SDK.md) for signing in, the async clients, every field and the errors.

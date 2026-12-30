@@ -2,7 +2,7 @@
 
 **State:** live at https://bcn-bicing-api.vercel.app.
 
-Built with FastAPI. Public, with no API keys. It serves stations only: predictions and accounts are in the [SDK](./SDK.md).
+Built with FastAPI. Public, with no API keys. It serves stations only: predictions and accounts are in the [SDK](../sdk/docs/SDK.md).
 
 ## Routes
 
@@ -73,7 +73,7 @@ Breaking changes go under a new version, such as `/api/v2`, so existing clients 
 
 `GET /api/v1/health` returns `{ "status": "ok" }`.
 
-Field meanings, nullable fields and warnings are in [SDK: Station](./SDK.md#station).
+Field meanings, nullable fields and warnings are in [SDK: Station](../sdk/docs/SDK.md#station).
 
 Two times matter:
 

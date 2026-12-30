@@ -32,8 +32,9 @@ This calls the live Bicing feeds. Interactive documentation is at http://127.0.0
 ```
 .github/workflows/          Checks that run on every push
 CLAUDE.md                   Instructions for coding agents
-docs/                       Documentation
+docs/                       Documentation for the API and for both packages
 sdk/                        SDK, installs as bcn-bicing
+├── docs/                   Documentation for the SDK
 ├── src/bcn_bicing/
 │   ├── client.py           Both clients: signing in, and a client for each provider
 │   ├── session.py          A signed-in account
@@ -123,7 +124,7 @@ To add a route:
 1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `inputs.py`.
 2. Add a function to the same topic in `routes/`, and the same method to `client.py` and `async_client.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
 3. Add it to the table in `test_providers.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
-4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
+4. Add it to [Routes](../sdk/docs/ROUTES.md) and [SDK](../sdk/docs/SDK.md).
 
 ## Documentation
 
@@ -147,7 +148,7 @@ The project's settings are listed in [API: Hosting](./API.md#hosting).
 
 1. Choose the version using the table in [CLAUDE.md](../CLAUDE.md#versioning).
 2. Update it with `uv version --package bcn-bicing <version>`, which also updates `uv.lock`.
-3. Add a section for the version to [Release notes](./RELEASE-NOTES.md).
+3. Add a section for the version to [Release notes](../sdk/docs/RELEASE-NOTES.md).
 4. Commit and push to `main`, and wait for the checks to pass.
 5. Tag that commit and push the tag:
 
