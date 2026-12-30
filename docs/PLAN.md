@@ -1,15 +1,16 @@
 # Plan
 
-**Status:** agreed on 25 December 2026, and extended to every provider, SMOU accounts and predictions on 29 December. The API is live, and version 1.0.0 of the SDK is on PyPI.
+**Status:** agreed on 25 December 2026, extended to every provider, SMOU accounts and predictions on 29 December, and to an MCP server on 30 December. The API is live, and version 1.0.0 of the SDK is on PyPI.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
 ## Goal
 
-Build two Python packages in this repository:
+Build three Python packages in this repository:
 
 1. **`bcn-bicing`**: a typed SDK for every known provider of Bicing data, and a person's own SMOU and Bicing account. See [SDK](../sdk/docs/SDK.md).
 2. **`bcn-bicing-api`**: an HTTP backend that uses the SDK to serve the station data. See [API](./API.md).
+3. **`bcn-bicing-mcp`**: a hosted server that lets an AI assistant use the stations and its owner's account. See [MCP server](./MCP.md).
 
 Their consumers live in other repositories: an app, and possibly analytics projects. The app calls the backend. Python projects can use the SDK directly.
 
@@ -37,6 +38,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
 | 6 | SDK 1.0.0: every provider, SMOU accounts and predictions | Done |
+| 7 | Hosted MCP server for stations and accounts. See [MCP server](./MCP.md) | Agreed, not started |
 
 **Done when:**
 
@@ -53,6 +55,7 @@ Nothing at the moment.
 
 ## To verify
 
+- How long SMOU lets a session be refreshed. It decides how often the MCP server's owner must connect again.
 - `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
 - An open trip on a real account, and whether `bicing.open_trips` lists one that began in the previous month.
 - Whether signing in works for accounts with two-step verification.
