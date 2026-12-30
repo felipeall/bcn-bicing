@@ -55,7 +55,7 @@ Nothing at the moment.
 
 ## To verify
 
-- How long SMOU lets a session be refreshed. It decides how often the MCP server's owner must connect again.
+- How many days SMOU lets a session be refreshed after a new sign-in. The end is fixed and refreshing does not move it, so it decides how often people must connect to the MCP server again.
 - `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
 - An open trip on a real account, and whether `bicing.open_trips` lists one that began in the previous month.
 - Whether signing in works for accounts with two-step verification.

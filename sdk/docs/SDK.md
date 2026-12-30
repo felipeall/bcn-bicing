@@ -315,7 +315,7 @@ elif reservation.accepted is None:
 
 ## Sessions
 
-The client keeps the session, not the password. A session lasts 24 hours, until `expires_at`, and is never refreshed on its own. To reuse one, save `client.session.model_dump_json()`, read it with `Session.model_validate_json()`, and pass it as `BicingClient(session=...)`. **Store it like a password.**
+The client keeps the session, not the password. A session lasts 24 hours, until `expires_at`, and is never refreshed on its own. Refreshing works only until a fixed date a few days away, and then the person must sign in again. To reuse one, save `client.session.model_dump_json()`, read it with `Session.model_validate_json()`, and pass it as `BicingClient(session=...)`. **Store it like a password.**
 
 We do not know whether signing in works for accounts with two-step verification.
 
