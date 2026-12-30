@@ -65,11 +65,13 @@ def test_can_reserve_a_mechanical_bike(upstream: Upstream) -> None:
 
 
 @pytest.mark.parametrize("mode", MODES)
-@pytest.mark.parametrize("action", ["decline", "cancel"])
-def test_reserves_nothing_unless_accepted(upstream: Upstream, action: str, mode: str) -> None:
+@pytest.mark.parametrize(("action", "outcome"), [("decline", "declined"), ("cancel", "closed")])
+def test_reserves_nothing_unless_accepted(
+    upstream: Upstream, action: str, outcome: str, mode: str
+) -> None:
     failed, result = reserve(App(action), mode=mode)
     assert not failed
-    assert result["outcome"] == "not_confirmed"
+    assert result["outcome"] == outcome
     assert not posts(upstream)
 
 
