@@ -27,13 +27,13 @@ class StationService:
     def __init__(self, client: AsyncBicingClient, now: Callable[[], datetime] = utc_now) -> None:
         self._now = now
         self._information = CachedFeed(
-            client.get_station_information, fresh_for=settings.INFORMATION_FRESH_FOR, now=now
+            client.gbfs.v3.station_information, fresh_for=settings.INFORMATION_FRESH_FOR, now=now
         )
         self._status = CachedFeed(
-            client.get_station_status, fresh_for=settings.STATUS_FRESH_FOR, now=now
+            client.gbfs.v3.station_status, fresh_for=settings.STATUS_FRESH_FOR, now=now
         )
         self._vehicle_types = CachedFeed(
-            client.get_vehicle_types, fresh_for=settings.INFORMATION_FRESH_FOR, now=now
+            client.gbfs.v3.vehicle_types, fresh_for=settings.INFORMATION_FRESH_FOR, now=now
         )
 
     async def get_snapshot(self) -> Snapshot:

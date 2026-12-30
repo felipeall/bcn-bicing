@@ -8,7 +8,7 @@ Only the names in ``__all__``, here and in each provider, are public.
 
 from .client import AsyncBicingClient, BicingClient
 from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
-from .models import Area, Bikes, Docks, Station
+from .helpers import Area, Bikes, Docks, Station, build_stations
 from .providers import bicing, gbfs, maps, smou, website
 from .providers.bicing import (
     BikeType,
@@ -38,8 +38,6 @@ from .providers.smou import (
     User,
 )
 from .session import Session
-from .stations.join import build_stations
-from .stations.models import StationInformation, StationStatus, VehicleType
 
 __all__ = [
     "bicing",
@@ -69,8 +67,6 @@ __all__ = [
     "ServicesStatus",
     "Session",
     "Station",
-    "StationInformation",
-    "StationStatus",
     "Subscription",
     "Ticket",
     "TicketKind",
@@ -83,6 +79,5 @@ __all__ = [
     "User",
     "PrivateVehicle",
     "BikeType",
-    "VehicleType",
     "build_stations",
 ]

@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import Callable
+from operator import attrgetter
 from pathlib import Path
 from typing import Any
 
@@ -58,13 +59,13 @@ def bicing(monkeypatch: pytest.MonkeyPatch) -> Upstream:
 
 def call_sync(method: str, **options: Any) -> Any:
     with BicingClient(**options) as client:
-        return getattr(client, method)()
+        return attrgetter(method)(client)()
 
 
 def call_async(method: str, **options: Any) -> Any:
     async def run() -> Any:
         async with AsyncBicingClient(**options) as client:
-            return await getattr(client, method)()
+            return await attrgetter(method)(client)()
 
     return asyncio.run(run())
 
@@ -76,8 +77,8 @@ def call(request: pytest.FixtureRequest) -> Call:
     return result
 
 
-def test_get_stations_joins_the_three_feeds(call: Call, bicing: Upstream) -> None:
-    stations = {station.id: station for station in call("get_stations")}
+def test_the_feeds_can_be_joined(call: Call, bicing: Upstream) -> None:
+    stations = {s.id: s for s in build_stations(*[call(f"gbfs.v3.{feed}") for feed in FEEDS])}
 
     assert len(stations) == 8
     assert stations["1"].bikes.available == 27
@@ -85,16 +86,9 @@ def test_get_stations_joins_the_three_feeds(call: Call, bicing: Upstream) -> Non
     assert bicing.urls == [f"{base}/{feed}" for feed in FEEDS]
 
 
-def test_feeds_can_be_fetched_separately_and_joined(call: Call, bicing: Upstream) -> None:
-    feeds = [call(f"get_{feed}") for feed in FEEDS]
-
-    assert len(bicing.requests) == 3
-    assert build_stations(*feeds) == call("get_stations")
-
-
 def test_nothing_is_cached(call: Call, bicing: Upstream) -> None:
-    call("get_station_status")
-    call("get_station_status")
+    call("gbfs.v3.station_status")
+    call("gbfs.v3.station_status")
     assert len(bicing.requests) == 2
 
 
@@ -102,7 +96,7 @@ def test_nothing_is_cached(call: Call, bicing: Upstream) -> None:
 def test_http_error_status(call: Call, bicing: Upstream, status: int) -> None:
     bicing.failures["station_status"] = lambda _: httpx.Response(status)
     with pytest.raises(BicingUnavailableError, match="station_status") as caught:
-        call("get_stations")
+        call("gbfs.v3.station_status")
     assert caught.value.status_code == status
 
 
@@ -113,24 +107,24 @@ def test_network_failure(call: Call, bicing: Upstream, error: type[httpx.Request
 
     bicing.failures["station_status"] = fail
     with pytest.raises(BicingUnavailableError, match=error.__name__) as caught:
-        call("get_stations")
+        call("gbfs.v3.station_status")
     assert isinstance(caught.value.__cause__, error)
 
 
 def test_unexpected_data(call: Call, bicing: Upstream) -> None:
     bicing.failures["vehicle_types"] = lambda _: httpx.Response(200, text="<html>")
     with pytest.raises(BicingDataError, match="vehicle_types"):
-        call("get_stations")
+        call("gbfs.v3.vehicle_types")
 
 
 def test_failures_are_not_retried(call: Call, bicing: Upstream) -> None:
     bicing.failures["station_status"] = lambda _: httpx.Response(503)
     with pytest.raises(BicingUnavailableError):
-        call("get_station_status")
+        call("gbfs.v3.station_status")
     assert len(bicing.requests) == 1
 
 
 @pytest.mark.parametrize(("options", "expected"), [({}, 10.0), ({"timeout": 2.5}, 2.5)])
 def test_timeout(call: Call, bicing: Upstream, options: dict[str, Any], expected: float) -> None:
-    call("get_station_status", **options)
+    call("gbfs.v3.station_status", **options)
     assert set(bicing.requests[0].extensions["timeout"].values()) == {expected}
