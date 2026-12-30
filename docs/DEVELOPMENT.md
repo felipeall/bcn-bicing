@@ -84,6 +84,7 @@ api/                        Backend, installs as bcn-bicing-api
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
 mcp/                        MCP server, installs as bcn-bicing-mcp
+├── main.py                 Where Vercel starts the hosted server
 ├── scripts/                A demo with a made-up Bicing, and a test of how long a session lasts
 ├── src/bcn_bicing_mcp/
 │   ├── __main__.py         Starts the server on this computer
@@ -94,7 +95,6 @@ mcp/                        MCP server, installs as bcn-bicing-mcp
 │   ├── sessions.py         Where the sessions are kept
 │   ├── redis_sessions.py   The same for the hosted server: encrypted, in Redis
 │   ├── hosted.py           The hosted server, its connect page, and where sessions arrive
-│   ├── app.py              Creates it from the environment
 │   ├── login.py            Who is calling, and whether they may use the server
 │   ├── connect.py          The connect and disconnect commands
 │   ├── connect_page.py     The page that asks for the SMOU password, from page/
