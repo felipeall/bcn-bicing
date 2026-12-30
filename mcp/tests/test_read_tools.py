@@ -18,7 +18,7 @@ from bcn_bicing_mcp.sessions import MemorySessionStore
 def test_says_which_tools_only_read() -> None:
     async def list_tools() -> dict[str, bool | None]:
         async with connect(Accounts(MemorySessionStore())) as client:
-            tools = (await client.list_tools()).tools
+            tools = await client.list_tools()
         return {t.name: t.annotations.read_only_hint if t.annotations else None for t in tools}
 
     assert asyncio.run(list_tools()) == {
@@ -170,7 +170,8 @@ def test_each_person_uses_their_own_session(upstream: Upstream) -> None:
         accounts = Accounts(store, api_key=KEY)
         for name in ("a", "b", "stranger"):
             async with connect(accounts, person=partial(str, name)) as client:
-                assert (await client.call_tool("trips", {})).is_error == (name == "stranger")
+                result = await client.call_tool("trips", {}, raise_on_error=False)
+                assert result.is_error == (name == "stranger")
 
     asyncio.run(run())
     assert [r.headers["authorization"] for r in upstream.requests] == ["Bearer a", "Bearer b"]

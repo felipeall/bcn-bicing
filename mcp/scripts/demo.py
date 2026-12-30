@@ -38,4 +38,4 @@ async def handle(_: object, request: httpx.Request) -> httpx.Response:
 if __name__ == "__main__":
     httpx.AsyncHTTPTransport.handle_async_request = handle  # type: ignore[method-assign, assignment]
     accounts = Accounts(MemorySessionStore({ME: make_session()}), api_key=KEY)
-    create_server(accounts, person=lambda: ME).run()
+    create_server(accounts, person=lambda: ME).run(show_banner=False)

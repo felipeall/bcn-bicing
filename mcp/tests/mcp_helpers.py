@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from mcp.client import Client
-from mcp_types import TextContent
+from fastmcp import Client
+from mcp.types import TextContent
 
 from bcn_bicing import Session
 from bcn_bicing_mcp.accounts import Accounts
@@ -99,7 +99,7 @@ class Upstream:
 
 def connect(
     accounts: Accounts, *, person: Callable[[], str] = lambda: ME, **options: Any
-) -> Client:
+) -> Client[Any]:
     return Client(create_server(accounts, person=person), **options)
 
 
@@ -116,7 +116,7 @@ def call(
     async def run() -> tuple[bool, str]:
         accounts = Accounts(store or MemorySessionStore({ME: make_session()}), api_key=api_key)
         async with connect(accounts, **options) as client:
-            result = await client.call_tool(tool, arguments or {})
+            result = await client.call_tool(tool, arguments or {}, raise_on_error=False)
         text = "\n".join(c.text for c in result.content if isinstance(c, TextContent))
         return bool(result.is_error), text
 

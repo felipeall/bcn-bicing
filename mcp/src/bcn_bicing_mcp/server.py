@@ -2,12 +2,15 @@
 
 import asyncio
 import logging
+import os
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from mcp.server import MCPServer
-from mcp_types import ToolAnnotations
+from fastmcp import FastMCP
+from fastmcp.server.auth import AuthProvider
+from mcp.server.request_state import RequestStateSecurity
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from bcn_bicing import AsyncBicingClient, bicing, build_stations, find_nearest
@@ -21,7 +24,7 @@ from .models import (
     RideStats,
     Trip,
 )
-from .reserving import add_reserve_bike
+from .reserving import CONFIRMATION_SECONDS, add_reserve_bike
 
 INSTRUCTIONS = """\
 Live data from Barcelona's Bicing, and the user's own account. It is unofficial.
@@ -31,9 +34,28 @@ on them. Times are in UTC."""
 _reads = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 
 
-def create_server(accounts: Accounts, *, person: Callable[[], str]) -> MCPServer:
-    """``person`` returns the ID of whoever is calling, and raises if that is not certain."""
-    server = MCPServer("bcn-bicing", instructions=INSTRUCTIONS)
+def create_server(
+    accounts: Accounts,
+    *,
+    person: Callable[[], str],
+    account_tools: bool = True,
+    auth: AuthProvider | None = None,
+    confirmation_key: bytes | None = None,
+) -> FastMCP:
+    """``person`` returns the ID of whoever is calling, and raises if they may not use this.
+
+    Copies of a server need the same ``confirmation_key``, because another copy may get the answer.
+    """
+    server = FastMCP(
+        "bcn-bicing",
+        instructions=INSTRUCTIONS,
+        auth=auth,
+        # An unexpected error may have private data in it.
+        mask_error_details=True,
+        request_state_security=RequestStateSecurity(
+            keys=[confirmation_key or os.urandom(32)], ttl=CONFIRMATION_SECONDS
+        ),
+    )
     # At INFO, httpx writes every address, with the user's and trips' IDs in it.
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
@@ -52,6 +74,7 @@ def create_server(accounts: Accounts, *, person: Callable[[], str]) -> MCPServer
         Distances are in a straight line. The closest can be empty: ask for more to find one with
         the bikes or docks that are needed.
         """
+        person()
         async with explained(), AsyncBicingClient() as client:
             feeds = client.gbfs.v3
             fetched_at = datetime.now(UTC)
@@ -66,6 +89,9 @@ def create_server(accounts: Accounts, *, person: Callable[[], str]) -> MCPServer
                 stations, lat=lat, lon=lon, k=k, in_service=status == "in_service"
             ),
         )
+
+    if not account_tools:
+        return server
 
     @server.tool(annotations=_reads)
     async def ride_stats() -> RideStats:

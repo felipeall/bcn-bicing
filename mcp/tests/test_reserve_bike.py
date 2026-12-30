@@ -5,14 +5,12 @@ from typing import Any
 
 import httpx
 import pytest
+from mcp.types import ElicitRequestFormParams, ElicitResult
 from mcp_helpers import PROFILE, RESERVATION, Upstream, call
-from mcp_types import ElicitRequestFormParams, ElicitResult
 
 from bcn_bicing_mcp.sessions import MemorySessionStore
 
 EBIKE = {"station_id": "1", "bike_type": "ebike"}
-# Both ways that an app can be asked: in a new MCP version, and in older ones.
-MODES = ["auto", "legacy"]
 
 
 class App:
@@ -22,7 +20,7 @@ class App:
         self.action = action
         self.questions: list[str] = []
 
-    async def __call__(self, _: Any, params: Any) -> ElicitResult:
+    async def __call__(self, _message: Any, _type: Any, params: Any, _: Any) -> ElicitResult:
         assert isinstance(params, ElicitRequestFormParams)
         self.questions.append(params.message)
         return ElicitResult.model_validate(
@@ -30,8 +28,8 @@ class App:
         )
 
 
-def reserve(app: App, arguments: dict[str, Any] = EBIKE, mode: str = "auto") -> tuple[bool, Any]:
-    failed, text = call("reserve_bike", arguments, elicitation_callback=app, mode=mode)
+def reserve(app: App, arguments: dict[str, Any] = EBIKE) -> tuple[bool, Any]:
+    failed, text = call("reserve_bike", arguments, elicitation_handler=app)
     return failed, text if failed else json.loads(text)
 
 
@@ -44,10 +42,9 @@ def nothing_reserved(upstream: Upstream) -> None:
     upstream.answers["reservations"] = (200, [])
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_reserves_once_after_the_person_accepts(upstream: Upstream, mode: str) -> None:
+def test_reserves_once_after_the_person_accepts(upstream: Upstream) -> None:
     app = App()
-    failed, result = reserve(app, mode=mode)
+    failed, result = reserve(app)
     assert not failed
     assert result["outcome"] == "reserved"
     assert result["reservation"]["seconds_left"] == 300
@@ -68,22 +65,27 @@ def test_can_reserve_a_mechanical_bike(upstream: Upstream) -> None:
     assert "a mechanical bike" in app.questions[0]
 
 
-@pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize(("action", "outcome"), [("decline", "declined"), ("cancel", "closed")])
-def test_reserves_nothing_unless_accepted(
-    upstream: Upstream, action: str, outcome: str, mode: str
-) -> None:
-    failed, result = reserve(App(action), mode=mode)
+def test_reserves_nothing_unless_accepted(upstream: Upstream, action: str, outcome: str) -> None:
+    failed, result = reserve(App(action))
     assert not failed
     assert result["outcome"] == outcome
     assert not posts(upstream)
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_reserves_nothing_in_an_app_that_cannot_ask(upstream: Upstream, mode: str) -> None:
-    with pytest.raises(BaseException) as error:
-        call("reserve_bike", EBIKE, mode=mode)
+def test_reserves_nothing_in_an_app_that_cannot_ask(upstream: Upstream) -> None:
+    with pytest.raises(Exception) as error:
+        call("reserve_bike", EBIKE)
     assert "elicitation" in repr(error.value)
+    assert not posts(upstream)
+
+
+def test_reserves_nothing_in_an_older_app(upstream: Upstream) -> None:
+    app = App()
+    failed, text = call("reserve_bike", EBIKE, elicitation_handler=app, mode="legacy")
+    assert failed
+    assert "older version" in text
+    assert not app.questions
     assert not posts(upstream)
 
 
@@ -118,9 +120,9 @@ def test_rejects_an_unknown_station(upstream: Upstream, arguments: dict[str, Any
 
 def test_a_reservation_made_while_the_person_was_reading(upstream: Upstream) -> None:
     class SlowApp(App):
-        async def __call__(self, context: Any, params: Any) -> ElicitResult:
+        async def __call__(self, *question: Any) -> ElicitResult:
             upstream.answers["reservations"] = (200, [RESERVATION])
-            return await super().__call__(context, params)
+            return await super().__call__(*question)
 
     failed, text = reserve(SlowApp())
     assert failed
@@ -130,7 +132,7 @@ def test_a_reservation_made_while_the_person_was_reading(upstream: Upstream) -> 
 
 def test_asks_nothing_before_smou_is_connected(upstream: Upstream) -> None:
     app = App()
-    failed, text = call("reserve_bike", EBIKE, store=MemorySessionStore(), elicitation_callback=app)
+    failed, text = call("reserve_bike", EBIKE, store=MemorySessionStore(), elicitation_handler=app)
     assert failed
     assert "not connected" in text
     assert not app.questions
@@ -175,9 +177,9 @@ def test_never_repeats_after_a_doubtful_answer(upstream: Upstream, answer: Any) 
 
 def test_says_so_when_it_cannot_check_either(upstream: Upstream) -> None:
     class FailingApp(App):
-        async def __call__(self, context: Any, params: Any) -> ElicitResult:
+        async def __call__(self, *question: Any) -> ElicitResult:
             upstream.reserve = httpx.ReadTimeout("lost")
-            return await super().__call__(context, params)
+            return await super().__call__(*question)
 
     original = upstream.handle
 

@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, although the account ones, reserving included, have only run against made-up answers. The login, the database and hosting come next: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, although the account ones, reserving included, have only run against made-up answers. The login, the database and `connect` are written, and tested with a made-up login service and database. Trying them with the real ones and hosting come next: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -37,7 +37,7 @@ It takes coordinates only. The assistant turns a landmark or address into coordi
 It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation lasts about 5 minutes, cannot be cancelled, and counts as a strike if it is not used.
 
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
-2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, or the app cannot show the confirmation, nothing is reserved. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
+2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, or the app cannot show the confirmation, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
 3. **It sends the request once.** It never retries.
 4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. If Bicing names another station than the one asked for, it warns you. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
 
@@ -63,16 +63,16 @@ Opening the server means changing this to `*`, and allowing sign-up in AuthKit. 
 
 ### The server, to SMOU
 
-SMOU has no page where a person can allow another app, so each person connects it with a command on their own computer, `uvx bcn-bicing-mcp connect`:
+SMOU has no page where a person can allow another app, so each person connects it with a command on their own computer, `uvx bcn-bicing-mcp connect https://<project>.vercel.app/mcp`:
 
-1. It opens the same login page in the browser, which returns to the command through localhost. The server then knows whose session it is about to get.
+1. It opens the same login page in the browser, which returns to the command through localhost. It signs in as an assistant's app does, so its token is only good for this server. The server then knows whose session it is about to get.
 2. It asks for the SMOU email and password, and signs in to SMOU directly.
 3. It sends the session to the server, but never the password.
 4. The server refreshes the session at once, to check that it works, and stores it encrypted under that person's user ID.
 
 A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **This happens at least every few days**, because refreshing does not extend the sign-in. We are still measuring how many.
 
-`uvx bcn-bicing-mcp disconnect` deletes everything stored for that person. It is also deleted after 30 days without use.
+The same command with `disconnect` deletes everything stored for that person. It is also deleted after 30 days without use.
 
 ### Where secrets are
 
@@ -82,7 +82,23 @@ A session lasts 24 hours. When it has expired, the server refreshes it and saves
 | Each person's SMOU session | The database, encrypted |
 | Bicing's API key, encryption key and database address | Vercel's settings |
 
-None is ever in this repository, and no tool accepts or returns one.
+[Settings](#settings) lists them. None is ever in this repository, and no tool accepts or returns one.
+
+## Settings
+
+The hosted server starts from `bcn_bicing_mcp.app:app`, with these environment variables:
+
+| Variable | What it is |
+|---|---|
+| `PUBLIC_URL` | The server's address, without `/mcp`. Tokens must be meant for this address with `/mcp`, so WorkOS needs that as a resource indicator |
+| `AUTHKIT_URL` | Our AuthKit's address |
+| `REDIS_URL` | The database's address, with its password |
+| `ENCRYPTION_KEY` | 32 random bytes in base64, from `openssl rand -base64 32`. Changing it makes everyone connect again |
+| `BICING_API_KEY` | The official app's key |
+| `ALLOWED_USERS` | See [Who may use it](#who-may-use-it) |
+| `ACCOUNT_TOOLS` | `false` turns every account tool off |
+
+In WorkOS, apps must be able to register themselves: turn on both Client ID Metadata Document and Dynamic Client Registration.
 
 ## Privacy
 
@@ -99,7 +115,7 @@ None is ever in this repository, and no tool accepts or returns one.
 
 ## Code
 
-- A third package in the workspace, in `mcp/`. It uses the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record per person. The package depends on the SDK and not on the backend, and is published to PyPI so that people can run `connect`.
+- A third package in the workspace, in `mcp/`. It uses [FastMCP](https://gofastmcp.com), version 4, with its login for AuthKit. The database is a small Redis from Vercel's Marketplace, holding one record per person. The package depends on the SDK and not on the backend, and is published to PyPI so that people can run `connect`.
 - Its own Vercel project, so accounts and secrets stay away from the public API. Merging into `main` deploys both.
 - The distance search moves from the backend to a new SDK helper, `find_nearest`, which the backend and the MCP server both use. The API's responses stay the same.
 
@@ -108,7 +124,7 @@ None is ever in this repository, and no tool accepts or returns one.
 1. Measure how long SMOU lets a session be refreshed, with `mcp/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
-4. The login service, the database and `connect`.
+4. The login service, the database and `connect`. *Written, and tested with made-up ones. Trying them for real needs a WorkOS account.*
 5. Deployment, with the owner's approval. Only the owner can sign up.
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
 

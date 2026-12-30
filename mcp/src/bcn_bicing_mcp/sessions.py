@@ -15,8 +15,10 @@ class SessionStore(Protocol):
 
     async def save(self, person: str, session: Session) -> None: ...
 
+    async def delete(self, person: str) -> None: ...
+
     def lock(self, person: str) -> AbstractAsyncContextManager[object]:
-        """Held while refreshing, because a refresh may replace the refresh token."""
+        """Held around every change, so a refresh cannot bring back a deleted session."""
         ...
 
 
@@ -32,6 +34,9 @@ class MemorySessionStore:
 
     async def save(self, person: str, session: Session) -> None:
         self._sessions[person] = session
+
+    async def delete(self, person: str) -> None:
+        self._sessions.pop(person, None)
 
     def lock(self, person: str) -> AbstractAsyncContextManager[object]:
         return self._locks[person]

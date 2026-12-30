@@ -92,6 +92,11 @@ mcp/                        MCP server, installs as bcn-bicing-mcp
 │   ├── reserving.py        The tool that reserves, and its confirmation
 │   ├── accounts.py         Uses each person's account, and refreshes its session
 │   ├── sessions.py         Where the sessions are kept
+│   ├── redis_sessions.py   The same for the hosted server: encrypted, in Redis
+│   ├── hosted.py           The hosted server, and where connect sends a session
+│   ├── app.py              Creates it from the environment
+│   ├── login.py            Who is calling, and whether they may use the server
+│   ├── connect.py          The connect and disconnect commands
 │   ├── failures.py         Failures, in words for the assistant
 │   └── config.py           Settings
 └── tests/
