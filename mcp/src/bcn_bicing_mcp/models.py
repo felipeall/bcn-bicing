@@ -76,6 +76,12 @@ class Trip(_Answer):
     bike: TripBike | None
 
 
+class Trips(_Answer):
+    """The list has a name, because FastMCP sends no text at all for a bare empty list."""
+
+    trips: list[Trip]
+
+
 class Reservation(_Answer):
     """``accepted`` is null when Bicing's answer is not one we know."""
 
@@ -87,6 +93,10 @@ class Reservation(_Answer):
     strikes: int | None
     status: str | None
     bike_type: str | None
+
+
+class Reservations(_Answer):
+    reservations: list[Reservation]
 
 
 class ReservationResult(_Answer):
