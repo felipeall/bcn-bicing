@@ -1,0 +1,87 @@
+"""What the tools return.
+
+An assistant's provider sees all of it, so account models list only the fields that are needed.
+Contact details, card codes and the QR codes that unlock bikes are left out.
+"""
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict
+
+from bcn_bicing import NearestStation
+
+
+class _Answer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class NearestStations(_Answer):
+    fetched_at: AwareDatetime
+    stations: list[NearestStation]
+
+
+class Plan(_Answer):
+    plan_name: str | None
+    status: str | None
+    start_time: AwareDatetime | None
+    end_time: AwareDatetime | None
+    auto_renew: bool | None
+    max_bikes: int | None
+
+
+class AccountStatus(_Answer):
+    plan: Plan | None
+    suspended: bool | None
+    can_reserve: bool | None
+    can_rent: bool | None
+    can_rent_ebike: bool | None
+    must_update_credit_card: bool | None
+    has_pending_checkout: bool | None
+
+
+class RideStats(_Answer):
+    """Durations are in seconds."""
+
+    total_trips: int
+    trip_duration: int | None
+    average_trip_duration: float | None
+    total_trips_this_year: int | None
+    trip_duration_this_year: int | None
+    average_trip_duration_this_year: float | None
+
+
+class TripBike(_Answer):
+    city_bike_number: str | None
+    model: str | None
+    propulsion_type: str | None
+    battery_percent: float | None
+
+
+class Trip(_Answer):
+    """A ride. Its duration is in seconds and its prices are in euros."""
+
+    id: int
+    open: bool
+    start_time: AwareDatetime
+    start_station_id: str | None
+    start_station_name: str | None
+    end_time: AwareDatetime | None
+    end_station_id: str | None
+    end_station_name: str | None
+    duration: int | None
+    price: float | None
+    discount: float | None
+    final_price: float | None
+    co2_savings: float | None
+    bike: TripBike | None
+
+
+class Reservation(_Answer):
+    """``accepted`` is null when Bicing's answer is not one we know."""
+
+    id: int | None
+    accepted: bool | None
+    station_id: str | None
+    reserved_at: AwareDatetime | None
+    seconds_left: int | None
+    strikes: int | None
+    status: str | None
+    bike_type: str | None

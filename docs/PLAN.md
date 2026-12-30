@@ -38,7 +38,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
 | 6 | SDK 1.0.0: every provider, SMOU accounts and predictions | Done |
-| 7 | Hosted MCP server for stations and accounts. See [MCP server](./MCP.md) | Agreed, not started |
+| 7 | Hosted MCP server for stations and accounts. See [MCP server](./MCP.md) | In progress |
 
 **Done when:**
 

@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`) and an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`), an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`), and an MCP server for its owner's assistant (`mcp-server/`, installs as `bcn-bicing-mcp`, not hosted yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
 ## Workflow
 
@@ -16,7 +16,7 @@ Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`
 Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional body and footers, each after a blank line.
 
 - **Types:** `feat` (new behaviour), `fix` (bug), `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Lowercase.
-- **Scopes:** `sdk` or `api`. Leave the scope out when a commit covers neither or both.
+- **Scopes:** `sdk`, `api` or `mcp`. Leave the scope out when a commit covers none or several.
 - **Description:** imperative and specific, such as `feat(sdk): add async client`. Use the body for the reason, when the diff does not show it.
 - **Breaking changes:** add `!` before the colon, or a `BREAKING CHANGE:` footer. Renamed and removed SDK or API fields count.
 - **One purpose per commit**, with checks passing at each one. Tests and docs for a code change go in the same commit.
@@ -44,7 +44,8 @@ A released version never changes: fix a bad release with a new one. The API is v
 - **Providers are never merged.** Each keeps its own client and models. Anything that joins or reshapes answers for convenience is an optional function in `helpers/`, which never sends a request. Change `client.py` and `async_client.py` together.
 - **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `sdk/docs/SDK.md` and `sdk/docs/ROUTES.md` in step. `sdk/docs/SDK.md` also gives the route of every method.
 - **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
-- **The dependency goes one way:** the backend depends on the SDK.
+- **The dependency goes one way:** the backend and the MCP server depend on the SDK, and not on each other.
+- **An assistant's provider sees everything an MCP tool returns.** Return only the fields listed in `mcp-server/src/bcn_bicing_mcp/models.py`, and never contact details, card codes, QR codes, sessions or keys.
 - **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
 - **Use the glossary's terms** in code, docs and API fields.
 
@@ -55,6 +56,7 @@ A released version never changes: fix a bad release with a new one. The API is v
 - `sdk/docs/DATA-SOURCE.md`: when parsing feeds, adding or removing a station field (update its field mapping), or when upstream data looks wrong; it may be a known quirk.
 - `sdk/docs/SDK.md`: when changing models, clients or errors.
 - `sdk/docs/ROUTES.md`: before adding an SMOU or Bicing route, for what it needs and its known quirks.
+- `docs/MCP.md`: when changing the MCP server's tools, sign-in or hosting.
 - `docs/API.md`: when changing routes, responses, caching or hosting.
 - `docs/DEVELOPMENT.md`: when changing fixtures or releasing.
 - `docs/COMMITS.md`: for a commit case the section above does not cover, such as footer syntax.

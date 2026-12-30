@@ -1,22 +1,22 @@
 [tool.uv.workspace]
-members = ["sdk", "api"]
+members = ["sdk", "api", "mcp-server"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 
 [tool.pytest.ini_options]
-testpaths = ["sdk", "api"]
+testpaths = ["sdk", "api", "mcp-server"]
 addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["sdk/src", "api"]
+src = ["sdk/src", "api", "mcp-server/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
-files = ["sdk", "api"]
+files = ["sdk", "api", "mcp-server"]
 strict = true
 plugins = ["pydantic.mypy"]
