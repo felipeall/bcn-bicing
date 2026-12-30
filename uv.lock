@@ -163,7 +163,7 @@ requires-dist = [
 [[package]]
 name = "bcn-bicing-mcp"
 version = "0.1.0"
-source = { editable = "mcp-server" }
+source = { editable = "mcp" }
 dependencies = [
     { name = "bcn-bicing" },
     { name = "mcp" },

@@ -1,24 +1,26 @@
 [tool.uv.workspace]
-members = ["sdk", "api", "mcp-server"]
+members = ["sdk", "api", "mcp"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 
 [tool.pytest.ini_options]
-testpaths = ["sdk", "api", "mcp-server"]
+testpaths = ["sdk", "api", "mcp"]
 addopts = "--import-mode=importlib"
+# Without it, pytest takes our mcp folder for the mcp package that we depend on.
+consider_namespace_packages = true
 # Lets the MCP server's tests import what they share.
-pythonpath = ["mcp-server/tests"]
+pythonpath = ["mcp/tests"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["sdk/src", "api", "mcp-server/src"]
+src = ["sdk/src", "api", "mcp/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
-files = ["sdk", "api", "mcp-server"]
+files = ["sdk", "api", "mcp"]
 strict = true
 plugins = ["pydantic.mypy"]

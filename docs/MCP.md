@@ -99,13 +99,13 @@ None is ever in this repository, and no tool accepts or returns one.
 
 ## Code
 
-- A third package in the workspace, in `mcp-server/` because tools confuse a folder called `mcp` with the package of that name. It uses the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record per person. The package depends on the SDK and not on the backend, and is published to PyPI so that people can run `connect`.
+- A third package in the workspace, in `mcp/`. It uses the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record per person. The package depends on the SDK and not on the backend, and is published to PyPI so that people can run `connect`.
 - Its own Vercel project, so accounts and secrets stay away from the public API. Merging into `main` deploys both.
 - The distance search moves from the backend to a new SDK helper, `find_nearest`, which the backend and the MCP server both use. The API's responses stay the same.
 
 ## Build order
 
-1. Measure how long SMOU lets a session be refreshed, with `mcp-server/scripts/measure_session.py`. The owner runs it. *In progress.*
+1. Measure how long SMOU lets a session be refreshed, with `mcp/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
 4. The login service, the database and `connect`.

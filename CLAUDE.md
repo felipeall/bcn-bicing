@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`), an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`), and an MCP server for AI assistants (`mcp-server/`, installs as `bcn-bicing-mcp`, not hosted yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`), an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`), and an MCP server for AI assistants (`mcp/`, installs as `bcn-bicing-mcp`, not hosted yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
 ## Workflow
 
@@ -45,7 +45,7 @@ A released version never changes: fix a bad release with a new one. The API is v
 - **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `sdk/docs/SDK.md` and `sdk/docs/ROUTES.md` in step. `sdk/docs/SDK.md` also gives the route of every method.
 - **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
 - **The dependency goes one way:** the backend and the MCP server depend on the SDK, and not on each other.
-- **An assistant's provider sees everything an MCP tool returns.** Return only the fields listed in `mcp-server/src/bcn_bicing_mcp/models.py`, and never contact details, card codes, QR codes, sessions or keys.
+- **An assistant's provider sees everything an MCP tool returns.** Return only the fields listed in `mcp/src/bcn_bicing_mcp/models.py`, and never contact details, card codes, QR codes, sessions or keys.
 - **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.
 - **Use the glossary's terms** in code, docs and API fields.
 
