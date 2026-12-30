@@ -130,9 +130,20 @@ To add a route:
 
 Write or update the relevant document before the code it describes. Mark anything not yet agreed as **(proposed)**, and list it under [To confirm](./PLAN.md#to-confirm).
 
+## The main branch
+
+A GitHub ruleset, "Protect main", applies to everyone, including the owner:
+
+- Changes need a pull request, but no approval.
+- Both `Checks` jobs must pass.
+- Only rebase and squash merges are allowed, which keeps the history in a straight line.
+- The branch cannot be force pushed or deleted.
+
+The jobs are matched by name, so update the ruleset when renaming one or changing its Python version.
+
 ## Deploying the API
 
-Pushing to `main` deploys to production once the GitHub checks pass. If they fail, the previous version stays live. Pushing any other branch creates a preview.
+Merging a pull request into `main` deploys to production once the GitHub checks pass. If they fail, the previous version stays live. Pushing any other branch creates a preview.
 
 To deploy by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
 
@@ -149,8 +160,8 @@ The project's settings are listed in [API: Hosting](./API.md#hosting).
 1. Choose the version using the table in [CLAUDE.md](../CLAUDE.md#versioning).
 2. Update it with `uv version --package bcn-bicing <version>`, which also updates `uv.lock`.
 3. Add a section for the version to [Release notes](../sdk/docs/RELEASE-NOTES.md).
-4. Commit and push to `main`, and wait for the checks to pass.
-5. Tag that commit and push the tag:
+4. Merge it into `main` through a pull request, and wait for the checks on `main` to pass.
+5. Tag the newest commit on `main` and push the tag:
 
    ```sh
    git tag -a v<version> -m "bcn-bicing <version>"

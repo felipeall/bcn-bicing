@@ -9,7 +9,7 @@ Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`
 2. **Code**, with tests that run on saved responses, never the network.
 3. **Check.** All four must pass: `uv run pytest`, `uv run mypy`, `uv run ruff check .`, `uv run ruff format --check .`
 4. **Sync the docs in the same change.** Done when the build state in `docs/PLAN.md`, `README.md` and the affected document matches the code, confirmed details have lost their **(proposed)** mark, and every line of this file is still true.
-5. **Commit** each finished piece of work as you go, straight to `main`, following [Commits](#commits).
+5. **Commit** each finished piece of work as you go, on a branch, following [Commits](#commits). Then open a pull request.
 
 ## Commits
 
@@ -20,7 +20,7 @@ Conventional Commits 1.0.0: `<type>(<scope>): <description>`, then an optional b
 - **Description:** imperative and specific, such as `feat(sdk): add async client`. Use the body for the reason, when the diff does not show it.
 - **Breaking changes:** add `!` before the colon, or a `BREAKING CHANGE:` footer. Renamed and removed SDK or API fields count.
 - **One purpose per commit**, with checks passing at each one. Tests and docs for a code change go in the same commit.
-- **Pushing:** push to `main`, which deploys the API to production once the GitHub checks pass. Force pushing is allowed when rewriting history is necessary; use `--force-with-lease`.
+- **Merging:** `main` is protected, so changes reach it only through a pull request whose checks pass, by rebase or squash. Merging deploys the API to production. Force pushing works only on other branches; use `--force-with-lease`.
 
 ## Versioning
 
