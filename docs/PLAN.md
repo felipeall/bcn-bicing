@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026, and extended to every provider, SMOU accounts and predictions on 29 December. The API is live and the SDK is on PyPI. Step 6 is built but not yet released.
+**Status:** agreed on 25 December 2026, and extended to every provider, SMOU accounts and predictions on 29 December. The API is live, and version 1.0.0 of the SDK is on PyPI.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
@@ -36,7 +36,7 @@ Each decision, with its reasons, is in the [architecture decision records](./adr
 | 3 | Backend routes and caching | Done |
 | 4 | Deployment to Vercel | Done |
 | 5 | SDK on PyPI | Done |
-| 6 | SDK 1.0.0: every provider, SMOU accounts and predictions | Built, not released |
+| 6 | SDK 1.0.0: every provider, SMOU accounts and predictions | Done |
 
 **Done when:**
 
