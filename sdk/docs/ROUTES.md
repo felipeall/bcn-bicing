@@ -144,7 +144,8 @@ The helper `build_stations` joins `station_information`, `station_status` and `v
 ### Predictions
 
 - `timestamp` is required and must end in `Z`. Any offset, even `+00:00`, is a 500.
-- Any time worked, from 2 days ago to 30 days ahead.
+- Any time gets an answer, from 2 days ago to 30 days ahead, but **only the near future is a real forecast**. On 30 December 2026 it ended between 45 and 60 minutes ahead in one reading, and about 100 minutes ahead in another, 15 minutes later. Both limits were close to a full hour, 19:00 and 20:00 UTC.
+- Past that limit, the chance of finding a bike is 1 for every station, even empty ones, and the number of bikes is roughly the current count. No field says so: a chance of 1 for every station is the sign.
 - They cover 561 stations: the 548 in GBFS, and 13 that GBFS does not list.
 
 ### Trips

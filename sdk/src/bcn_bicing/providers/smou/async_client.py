@@ -40,12 +40,16 @@ class AsyncSmouClient(AsyncProviderClient):
     async def bike_probabilities(self, at: datetime) -> list[Prediction]:
         """Return the predicted chance, from 0 to 1, of finding a bike at each station.
 
+        Use it only for the next 45 minutes or so. Later times can get 1 for every station.
+
         **Needs:** nothing.
         """
         return await self._http.send(bicing.bike_probabilities(at))
 
     async def predicted_bikes(self, at: datetime) -> list[Prediction]:
         """Return the predicted number of bikes at each station.
+
+        Use it only for the next 45 minutes or so. Later times can get roughly the current count.
 
         **Needs:** nothing.
         """

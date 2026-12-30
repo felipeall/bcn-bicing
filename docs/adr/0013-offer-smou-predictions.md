@@ -14,6 +14,6 @@ The SDK will offer both predictions as SMOU reports them, apart from the station
 
 ## Consequences
 
-- Projects can plan ahead without building a forecast.
+- Projects can plan about 45 minutes ahead without building a forecast. For later times SMOU still answers, but not with a real forecast.
 - We cannot say how accurate the predictions are.
 - They include stations that the live feeds do not list, so callers must expect unknown station IDs.
