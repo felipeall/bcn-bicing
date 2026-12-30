@@ -1,6 +1,7 @@
 """Bicing's own account routes, as ``client.bicing``."""
 
-from .async_section import AsyncBicing
+from .async_client import AsyncBicingAccountClient
+from .client import BicingAccountClient
 from .inputs import BikeType, TripPeriod
 from .models import (
     Key,
@@ -11,11 +12,10 @@ from .models import (
     TripBike,
     UnlockResult,
 )
-from .section import Bicing
 
 __all__ = [
-    "AsyncBicing",
-    "Bicing",
+    "AsyncBicingAccountClient",
+    "BicingAccountClient",
     "BikeType",
     "Key",
     "Profile",

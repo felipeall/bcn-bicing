@@ -1,9 +1,9 @@
-from ...core.section import Section
+from ...core.client import ProviderClient
 from .models import Station
 from .routes import stations
 
 
-class Website(Section):
+class WebsiteClient(ProviderClient):
     """Bicing's website."""
 
     def stations(self) -> list[Station]:

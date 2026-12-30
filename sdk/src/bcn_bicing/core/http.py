@@ -16,7 +16,7 @@ def _no_cookies() -> CookieJar:
 
 
 class SyncHttp:
-    """Sends requests for the sync client and its sections."""
+    """Sends requests for the sync clients."""
 
     def __init__(self, credentials: Credentials, *, timeout: float) -> None:
         self.credentials = credentials
@@ -37,7 +37,7 @@ class SyncHttp:
 
 
 class AsyncHttp:
-    """Sends requests for the async client and its sections."""
+    """Sends requests for the async clients."""
 
     def __init__(self, credentials: Credentials, *, timeout: float) -> None:
         self.credentials = credentials

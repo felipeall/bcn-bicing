@@ -1,4 +1,4 @@
-from ...core.section import AsyncSection
+from ...core.client import AsyncProviderClient
 from .inputs import BikeType, TripPeriod
 from .models import (
     Key,
@@ -11,7 +11,7 @@ from .models import (
 from .routes import account, reservations, trips
 
 
-class AsyncBicing(AsyncSection):
+class AsyncBicingAccountClient(AsyncProviderClient):
     """Bicing's own account routes."""
 
     async def profile(self) -> Profile:

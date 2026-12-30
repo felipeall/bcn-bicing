@@ -40,7 +40,7 @@ The stations are the same as before.
 
 ### Features
 
-* ✨ Add a section of the client for each provider: `gbfs.v1`, `gbfs.v2`, `gbfs.v3`, `website`, `maps`, `smou` and `bicing`. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
+* ✨ Add a client for each provider, inside the main one: `gbfs.v1`, `gbfs.v2`, `gbfs.v3`, `website`, `maps`, `smou` and `bicing`. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
 * ✨ Add signing in to a SMOU account, and reading its plans, cards, trips, tickets and more. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
 * ✨ Add reserving and unlocking a bike. Unlocking has not been tested against Bicing. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).
 * ✨ Add SMOU's predictions of bikes at each station. PR [#3](https://github.com/felipeall/bcn-bicing/pull/3).

@@ -1,9 +1,9 @@
-from ...core.section import Section
+from ...core.client import ProviderClient
 from .models import AmbiciStation, BicingStation, StationAvailability
 from .routes import ambici, bicing
 
 
-class Maps(Section):
+class MapsClient(ProviderClient):
     """The maps in the SMOU app."""
 
     def station_availability(self) -> list[StationAvailability]:

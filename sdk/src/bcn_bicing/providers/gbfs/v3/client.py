@@ -1,12 +1,12 @@
 from typing import Any
 
-from ....core.section import Section
+from ....core.client import ProviderClient
 from ..models import FeedLink, Version
 from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
 from .routes import stations, system
 
 
-class GbfsV3(Section):
+class GbfsV3Client(ProviderClient):
     """GBFS 3.0, the newest version. Text comes in every language at once."""
 
     def feeds(self) -> list[FeedLink]:

@@ -1,4 +1,4 @@
-from ...core.section import Section
+from ...core.client import ProviderClient
 from .inputs import BikeType, TripPeriod
 from .models import (
     Key,
@@ -11,7 +11,7 @@ from .models import (
 from .routes import account, reservations, trips
 
 
-class Bicing(Section):
+class BicingAccountClient(ProviderClient):
     """Bicing's own account routes."""
 
     def profile(self) -> Profile:

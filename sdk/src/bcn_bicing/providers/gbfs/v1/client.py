@@ -1,14 +1,15 @@
 from typing import Any
 
-from ....core.section import Section
+from ....core.client import ProviderClient
 from ..inputs import Language
-from ..models import FeedLink, Version
-from .models import PricingPlan, StationInformation, StationStatus, SystemInformation, VehicleType
+from ..models import FeedLink
+from ..v2.models import SystemInformation
+from .models import PricingPlan, StationInformation, StationStatus
 from .routes import stations, system
 
 
-class GbfsV2(Section):
-    """GBFS 2.3. It adds altitude and a status for each station."""
+class GbfsV1Client(ProviderClient):
+    """GBFS 1.1, the oldest version."""
 
     def feeds(self, *, language: Language = "en") -> list[FeedLink]:
         """Return the feeds this version offers.
@@ -16,13 +17,6 @@ class GbfsV2(Section):
         **Needs:** nothing.
         """
         return self._http.send(system.feeds(language))
-
-    def versions(self) -> list[Version]:
-        """Return the GBFS versions that Bicing offers.
-
-        **Needs:** nothing.
-        """
-        return self._http.send(system.versions())
 
     def station_information(self, *, language: Language = "en") -> list[StationInformation]:
         """Return where every station is.
@@ -37,13 +31,6 @@ class GbfsV2(Section):
         **Needs:** nothing.
         """
         return self._http.send(stations.station_status(language))
-
-    def vehicle_types(self, *, language: Language = "en") -> list[VehicleType]:
-        """Return the types of bike.
-
-        **Needs:** nothing.
-        """
-        return self._http.send(stations.vehicle_types(language))
 
     def system_information(self, *, language: Language = "en") -> SystemInformation:
         """Return facts about Bicing itself.
@@ -65,10 +52,3 @@ class GbfsV2(Section):
         **Needs:** nothing.
         """
         return self._http.send(system.regions(language))
-
-    def geofencing_zones(self, *, language: Language = "en") -> dict[str, Any]:
-        """Return the zones with special rules. Always empty when we looked.
-
-        **Needs:** nothing.
-        """
-        return self._http.send(system.geofencing_zones(language))

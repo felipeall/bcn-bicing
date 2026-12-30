@@ -1,7 +1,8 @@
 """SMOU, as ``client.smou``."""
 
 from ..bicing.models import Key, Subscription
-from .async_section import AsyncSmou
+from .async_client import AsyncSmouClient
+from .client import SmouClient
 from .inputs import ServiceName
 from .models import (
     AppSettings,
@@ -38,11 +39,10 @@ from .models import (
     User,
     ZoneType,
 )
-from .section import Smou
 
 __all__ = [
     "AppSettings",
-    "AsyncSmou",
+    "AsyncSmouClient",
     "BicingLink",
     "BicingStatus",
     "Bookmark",
@@ -68,7 +68,7 @@ __all__ = [
     "ServiceStatus",
     "ServicesStatus",
     "Setting",
-    "Smou",
+    "SmouClient",
     "SubscribedPlan",
     "Subscription",
     "Ticket",

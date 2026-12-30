@@ -16,7 +16,7 @@ We considered one client per domain. But one sign-in works for both SMOU and Bic
 
 The SDK will offer every route we know that returns data, from every provider and version, and the caller will choose.
 
-- One client, sync or async, has a section for each provider: `gbfs.v3`, `gbfs.v2`, `gbfs.v1`, `website`, `maps`, `smou` and `bicing`.
+- One client, sync or async, has a client inside it for each provider: `gbfs.v3`, `gbfs.v2`, `gbfs.v1`, `website`, `maps`, `smou` and `bicing`.
 - Each provider keeps its own shape and models. Nothing is merged, and no provider stands in for another.
 - The caller signs in once, on the client. Each route declares what it needs, and only that is sent: the API key only to Bicing's account routes, and nothing to public ones.
 - The client only returns what providers send. Our own station model, which joins three GBFS 3.0 feeds, becomes an optional helper that works on their answers. It replaces `get_stations()`.

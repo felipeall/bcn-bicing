@@ -1,5 +1,5 @@
 """The routes that need nothing, against small samples saved on 29 December 2026, and the
-structure that every section shares."""
+structure that every provider shares."""
 
 import ast
 import asyncio
@@ -293,14 +293,14 @@ def test_null_is_missing_but_required_fields_stay_required(upstream: Upstream) -
 
 # The structure
 
-SECTIONS = ["gbfs.v3", "gbfs.v2", "gbfs.v1", "website", "maps", "smou", "bicing"]
+PROVIDERS = ["gbfs.v3", "gbfs.v2", "gbfs.v1", "website", "maps", "smou", "bicing"]
 
 
 def methods(client: object) -> dict[str, Any]:
     return {
-        f"{section}.{name}": method
-        for section in SECTIONS
-        for name, method in inspect.getmembers(attrgetter(section)(client), inspect.ismethod)
+        f"{provider}.{name}": method
+        for provider in PROVIDERS
+        for name, method in inspect.getmembers(attrgetter(provider)(client), inspect.ismethod)
         if not name.startswith("_")
     }
 
@@ -329,14 +329,14 @@ def test_every_method_is_tested_and_says_what_it_needs(client: object) -> None:
 
 
 PACKAGE = Path(bcn_bicing.__file__).parent
-ALWAYS = {"__init__.py", "models", "routes", "section.py", "async_section.py"}
+ALWAYS = {"__init__.py", "models", "routes", "client.py", "async_client.py"}
 # Only where a provider needs them.
 SOMETIMES = {"inputs.py", "answers.py"}
 
 
-@pytest.mark.parametrize("section", SECTIONS)
-def test_every_provider_has_the_same_layout(section: str) -> None:
-    folder = PACKAGE / "providers" / section.replace(".", "/")
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_every_provider_has_the_same_layout(provider: str) -> None:
+    folder = PACKAGE / "providers" / provider.replace(".", "/")
 
     def names(path: Path) -> set[str]:
         # A renamed folder can stay behind with only a cache in it.

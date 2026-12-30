@@ -21,7 +21,7 @@ The rule behind it: Bicing's **account** routes need both, SMOU's **account** ro
 | `maps` | `https://api.bsmsa.eu/ext/srvl/bsm/smou/maps` |
 | `web` | `https://www.bicing.barcelona` |
 
-"Sections" below are parts of the client: `client.gbfs`, `client.website`, `client.maps`, `client.smou` and `client.bicing`.
+Each provider below has its own client inside the main one: `client.gbfs`, `client.website`, `client.maps`, `client.smou` and `client.bicing`.
 
 ## In the SDK
 

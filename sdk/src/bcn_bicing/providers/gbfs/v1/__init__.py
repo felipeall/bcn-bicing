@@ -2,15 +2,15 @@
 
 from ..models import FeedLink
 from ..v2.models import SystemInformation, VehicleTotals
-from .async_section import AsyncGbfsV1
+from .async_client import AsyncGbfsV1Client
+from .client import GbfsV1Client
 from .models import BikeTypeCounts, PricingPlan, StationInformation, StationStatus
-from .section import GbfsV1
 
 __all__ = [
-    "AsyncGbfsV1",
+    "AsyncGbfsV1Client",
     "BikeTypeCounts",
     "FeedLink",
-    "GbfsV1",
+    "GbfsV1Client",
     "PricingPlan",
     "StationInformation",
     "StationStatus",

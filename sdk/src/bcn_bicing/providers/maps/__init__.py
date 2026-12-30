@@ -1,7 +1,7 @@
 """The maps in the SMOU app, as ``client.maps``."""
 
-from .async_section import AsyncMaps
+from .async_client import AsyncMapsClient
+from .client import MapsClient
 from .models import AmbiciStation, BicingStation, StationAvailability
-from .section import Maps
 
-__all__ = ["AmbiciStation", "AsyncMaps", "BicingStation", "Maps", "StationAvailability"]
+__all__ = ["AmbiciStation", "AsyncMapsClient", "BicingStation", "MapsClient", "StationAvailability"]
