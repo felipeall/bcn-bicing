@@ -109,6 +109,20 @@ stations = build_stations(information, statuses, vehicle_types)
 - A station that is in only one of the first two feeds is left out.
 - Locations rarely change. To refresh the counts, ask for `station_status()` again and join it with the other two answers.
 
+### `find_nearest(stations, lat, lon, k=5, in_service=False)`
+
+Returns the `k` stations closest to a location, closest first, from the list that `build_stations` made.
+
+```python
+from bcn_bicing import find_nearest
+
+for nearest in find_nearest(stations, lat=41.3870, lon=2.1700):
+    print(nearest.distance_m, nearest.station.name, nearest.station.bikes.ebike)
+```
+
+- Each `NearestStation` has `distance_m`, in whole metres and in a straight line, and `station`, a [`Station`](#station).
+- `in_service=True` keeps only stations that are installed, renting and accepting returns. They can still have no bikes or docks.
+
 ## GBFS
 
 The open standard for bike-share data. Bicing offers three versions, and they differ:

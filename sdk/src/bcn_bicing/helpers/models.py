@@ -54,3 +54,8 @@ class Station(_Model):
     bikes: Bikes
     docks: Docks
     last_reported: AwareDatetime
+
+
+class NearestStation(_Model):
+    distance_m: int
+    station: Station

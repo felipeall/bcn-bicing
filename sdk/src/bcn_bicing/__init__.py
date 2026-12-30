@@ -8,7 +8,15 @@ Only the names in ``__all__``, here and in each provider, are public.
 
 from .client import AsyncBicingClient, BicingClient
 from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
-from .helpers import Area, Bikes, Docks, Station, build_stations
+from .helpers import (
+    Area,
+    Bikes,
+    Docks,
+    NearestStation,
+    Station,
+    build_stations,
+    find_nearest,
+)
 from .providers import bicing, gbfs, maps, smou, website
 from .session import Session
 
@@ -27,7 +35,9 @@ __all__ = [
     "BicingUnavailableError",
     "Bikes",
     "Docks",
+    "NearestStation",
     "Session",
     "Station",
     "build_stations",
+    "find_nearest",
 ]
