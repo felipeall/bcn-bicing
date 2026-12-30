@@ -10,7 +10,6 @@ from typing import Any, Literal, get_args
 import httpx2
 from redis.asyncio import Redis
 
-_CLIENT = "pages:client"
 _KEEP_CLIENT = timedelta(days=30)
 
 Page = Literal["connect", "reserve"]
@@ -26,6 +25,8 @@ class PageLogin:
         self._redis = redis
         self._authkit = authkit
         self._public = public
+        # The app is registered for this address, so another address needs another one.
+        self._client = f"pages:client:{public}"
         self._resource = f"{public}/mcp"
 
     async def settings(self, page: Page) -> dict[str, str]:
@@ -34,30 +35,30 @@ class PageLogin:
             "page": page,
             "address": f"{self._authkit}/oauth2/authorize",
             "issuer": self._authkit,
-            "client_id": await self.client_id(),
+            "client_id": await self._client_id(),
             "redirect_uri": f"{self._public}/{page}",
             "resource": self._resource,
         }
+
+    async def is_pages(self, app: str | None) -> bool:
+        """Whether a token issued to this app comes from the pages, and not from an assistant."""
+        return app is not None and app == await self._saved_client()
 
     async def token(self, page: Page, code: str, verifier: str) -> str:
         form = {
             "grant_type": "authorization_code",
             "code": code,
             "code_verifier": verifier,
-            "client_id": await self.client_id(),
+            "client_id": await self._client_id(),
             "redirect_uri": f"{self._public}/{page}",
             "resource": self._resource,
         }
         return await self._ask("token", "access_token", data=form)
 
-    async def client_id(self) -> str:
-        """The pages are one app for the login service, registered when first needed.
-
-        Tokens name the app they were issued to, so this also tells the pages from assistants.
-        """
-        saved = await self._redis.get(_CLIENT)
-        if isinstance(saved, bytes):
-            return saved.decode()
+    async def _client_id(self) -> str:
+        """The pages are one app for the login service, registered when first needed."""
+        if saved := await self._saved_client():
+            return saved
         app = {
             "client_name": "Bicing pages",
             "redirect_uris": [f"{self._public}/{page}" for page in PAGES],
@@ -66,8 +67,12 @@ class PageLogin:
             "response_types": ["code"],
         }
         client_id = await self._ask("register", "client_id", json=app)
-        await self._redis.set(_CLIENT, client_id, ex=_KEEP_CLIENT)
+        await self._redis.set(self._client, client_id, ex=_KEEP_CLIENT)
         return client_id
+
+    async def _saved_client(self) -> str | None:
+        saved = await self._redis.get(self._client)
+        return saved.decode() if isinstance(saved, bytes) else None
 
     async def _ask(self, route: str, wanted: str, **body: Any) -> str:
         try:

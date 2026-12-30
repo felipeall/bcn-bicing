@@ -36,7 +36,8 @@ element("smou").addEventListener("submit", (event) => {
 
 element("disconnect").addEventListener("click", () => run(async () => {
   await send("DELETE", config.session);
-  show("smou");
+  // The server has forgotten this browser too.
+  show("login");
   return "Disconnected. The server no longer has your SMOU session.";
 }));
 

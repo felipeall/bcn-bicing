@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+from time import time
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -9,6 +11,8 @@ import httpx2
 import pytest
 from hosted_helpers import AUTHKIT, PUBLIC, Hosted, make_token, page_config, send, use
 from mcp_helpers import RESERVATION, Upstream, make_session
+
+from bcn_bicing_mcp import remembered
 
 EBIKE = {"station_id": "1", "bike_type": "ebike"}
 # The login service gives the pages' app this ID.
@@ -26,6 +30,8 @@ def reserving(upstream: Upstream) -> list[Any]:
 
 async def ask_for_link(person: str = "alice", **options: Any) -> str:
     """What Muse does. Returns the part of the link that the page sends back."""
+    # Opening a page registers the pages with the login service.
+    assert (await send("GET", None, "/reserve")).is_success
     session = make_session().model_dump_json()
     assert (await send("PUT", make_token(person), content=session)).status_code == 204
     failed, text = await use(make_token(person), "reserve_bike", EBIKE, **options)
@@ -51,7 +57,7 @@ def test_reserves_once_the_person_confirms(
         assert not reserving(upstream)
 
         done = await send("POST", token, link)
-        assert done.json() == {"message": "Reserved. You have 5 min 0 s."}
+        assert done.json() == {"message": "Reserved. You have 5 min 0 s. Bicing reports 0 strikes."}
         assert reserving(upstream) == [{"stationId": 1, "vehicleCategory": "ELECTRICAL_BIKE"}]
         assert (await send("POST", token, link)).status_code == 404
         assert (await send("GET", token, link)).status_code == 404
@@ -149,6 +155,71 @@ def test_says_what_happened(hosted: Hosted, upstream: Upstream, answer: Any, exp
 
     assert expected in hosted.run(work).json()["message"]
     assert len(reserving(upstream)) == 1
+
+
+def test_remembers_the_browser(hosted: Hosted, upstream: Upstream) -> None:
+    async def work() -> None:
+        first = await send("GET", make_token(**PAGE), await ask_for_link())
+        kept = first.headers["set-cookie"]
+        for part in ("__Host-", "HttpOnly", "Secure", "SameSite=strict", "Path=/;", "2592000"):
+            assert part in kept
+        cookie = {"cookie": kept.split(";")[0]}
+        # The database cannot be used to make a cookie.
+        saved = await hosted.redis().zrange("remembered:alice", 0, -1)
+        assert kept.split(";")[0].split(".")[1] not in str(saved)
+
+        link = await ask_for_link()
+        assert "electric bike" in (await send("GET", None, link, headers=cookie)).json()["question"]
+        # It serves the pages only, and not the tools.
+        assert (await send("GET", None, headers=cookie)).json() == {"connected": True}
+        assert (await send("POST", None, "/mcp", headers=cookie, json={})).status_code == 401
+        # Somebody else's link, or a changed cookie.
+        bobs = await ask_for_link("bob")
+        assert (await send("POST", None, bobs, headers=cookie)).status_code == 404
+        for made_up in (
+            cookie["cookie"].replace("alice", "bob"),
+            cookie["cookie"] + "x",
+            "__Host-remembered=alice.",
+            "__Host-remembered=.",
+        ):
+            assert (await send("POST", None, link, headers={"cookie": made_up})).status_code == 401
+        async with hosted.running(ALLOWED_USERS="bob"):
+            assert (await send("POST", None, link, headers=cookie)).status_code == 403
+        assert not reserving(upstream)
+        assert (await send("POST", None, link, headers=cookie)).is_success
+
+    hosted.run(work)
+    assert len(reserving(upstream)) == 1
+
+
+def test_an_assistants_token_is_not_remembered(hosted: Hosted) -> None:
+    async def work() -> None:
+        link = await ask_for_link()
+        assert "set-cookie" not in (await send("GET", make_token(), link)).headers
+
+    hosted.run(work)
+
+
+def test_disconnecting_forgets_every_browser(hosted: Hosted) -> None:
+    async def work() -> None:
+        first = await send("GET", make_token(**PAGE), await ask_for_link())
+        cookie = {"cookie": first.headers["set-cookie"].split(";")[0]}
+        assert (await send("DELETE", make_token(**PAGE))).status_code == 204
+        link = await ask_for_link()
+        assert (await send("GET", None, link, headers=cookie)).status_code == 401
+
+    hosted.run(work)
+
+
+def test_forgets_after_30_days(hosted: Hosted, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def work() -> None:
+        first = await send("GET", make_token(**PAGE), await ask_for_link())
+        cookie = {"cookie": first.headers["set-cookie"].split(";")[0]}
+        link = await ask_for_link()
+        monkeypatch.setattr(remembered, "time", SimpleNamespace(time=lambda: time() + 31 * 86400))
+        assert (await send("GET", None, link, headers=cookie)).status_code == 401
+
+    hosted.run(work)
 
 
 def test_account_tools_turned_off_later(hosted: Hosted, upstream: Upstream) -> None:

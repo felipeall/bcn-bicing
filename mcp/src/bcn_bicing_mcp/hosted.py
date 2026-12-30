@@ -20,6 +20,7 @@ from .failures import NO_DATABASE, explained
 from .login import AllowedPerson, app_of_token
 from .page_login import LoginError, Page, PageLogin
 from .redis_sessions import RedisSessionStore
+from .remembered import RememberedBrowsers
 from .reservation_page import ReservationLinks
 from .server import create_server
 
@@ -55,6 +56,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
     )
     login = PageLogin(redis, authkit=str(settings.AUTHKIT_URL).rstrip("/"), public=public)
     links = ReservationLinks(redis, accounts, public=public)
+    browsers = RememberedBrowsers(redis)
     person = AllowedPerson(settings.ALLOWED_USERS)
     server = create_server(
         accounts,
@@ -66,6 +68,26 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         make_link=links.make,
     )
 
+    async def caller(request: Request, *, only_pages: bool = False) -> tuple[str, bool] | Response:
+        """Who is calling, and whether they have just signed in on a page. Or the refusal.
+
+        An assistant's app has a token too. With ``only_pages``, it cannot act for the person.
+        """
+        try:
+            if request.user.is_authenticated:
+                on_page = await login.is_pages(app_of_token())
+                if only_pages and not on_page:
+                    return _problem(403, "Only the person can do this, on the server's own page.")
+                return person(), on_page
+            remembered = await browsers.person(request)
+            if remembered is None:
+                return _problem(401, "Nobody is signed in to this server.")
+            return person.check(remembered), False
+        except ToolError as error:
+            return _problem(403, str(error))
+        except RedisError:
+            return _problem(503, NO_DATABASE)
+
     @server.custom_route("/session", methods=["GET", "PUT", "DELETE"])
     async def session(request: Request) -> Response:
         """Where the page and the commands send and delete a person's SMOU session.
@@ -73,16 +95,20 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         GET only says whether there is one, so people learn that they may not use the server
         before they type a password.
         """
-        try:
-            who = person()
-        except ToolError as error:
-            return _problem(403 if request.user.is_authenticated else 401, str(error))
+        found = await caller(request)
+        if isinstance(found, Response):
+            return found
+        who, new_on_page = found
         try:
             if request.method == "DELETE":
                 await accounts.disconnect(who)
+                await browsers.forget(who)
                 return Response(status_code=204)
             if request.method in ("GET", "HEAD"):
-                return JSONResponse({"connected": await accounts.is_connected(who)})
+                response = JSONResponse({"connected": await accounts.is_connected(who)})
+                if new_on_page:
+                    await browsers.remember(who, response)
+                return response
             if not settings.ACCOUNT_TOOLS:
                 return _problem(403, "The account tools are turned off.")
             body = await _body(request)
@@ -102,15 +128,12 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
     @server.custom_route("/reservation", methods=["GET", "POST", "DELETE"])
     async def reservation(request: Request) -> Response:
         """Where the page shows, confirms and declines a reservation."""
-        try:
-            who = person()
-        except ToolError as error:
-            return _problem(403 if request.user.is_authenticated else 401, str(error))
         link = request.query_params.get("id", "")
+        found = await caller(request, only_pages=True)
+        if isinstance(found, Response):
+            return found
+        who, new_on_page = found
         try:
-            # An assistant's app has a token too, and must not confirm for the person.
-            if app_of_token() != await login.client_id():
-                return _problem(403, "Only the person can do this, on the server's own page.")
             if not settings.ACCOUNT_TOOLS:
                 return _problem(403, "The account tools are turned off.")
             if request.method == "DELETE":
@@ -123,15 +146,16 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
             else:
                 message = await links.question(who, link)
                 answer = {"question": message}
+            if message is None:
+                return _problem(404, LINK_GONE)
+            response = JSONResponse(answer, headers={"Cache-Control": "no-store"})
+            if new_on_page and request.method != "POST":
+                await browsers.remember(who, response)
+            return response
         except ToolError as error:
             return _problem(409, str(error))
-        except LoginError:
-            return _problem(502, LOGIN_DOWN)
         except RedisError:
             return _problem(503, NO_DATABASE)
-        if message is None:
-            return _problem(404, LINK_GONE)
-        return JSONResponse(answer, headers={"Cache-Control": "no-store"})
 
     async def show(page: Page) -> Response:
         try:
