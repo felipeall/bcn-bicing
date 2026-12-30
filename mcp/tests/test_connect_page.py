@@ -5,7 +5,7 @@ from importlib.resources import files
 from typing import Any
 
 import httpx2
-from hosted_helpers import AUTHKIT, PUBLIC, Hosted, page_config, send, use
+from hosted_helpers import AUTHKIT, PUBLIC, Hosted, make_token, page_config, send, use
 from mcp_helpers import Upstream, make_session
 
 from bcn_bicing_mcp.pages import connect
@@ -94,6 +94,23 @@ def test_connects_uses_and_disconnects(hosted: Hosted) -> None:
 
     hosted.run(work)
     assert hosted.login.resources == [f"{PUBLIC}/mcp"]
+
+
+def test_remembers_the_browser_but_not_an_assistant(hosted: Hosted) -> None:
+    async def work() -> None:
+        await get("/connect")
+        assert "set-cookie" not in (await send("GET", make_token())).headers
+        page = await send("GET", make_token(client_id="c1"))
+        cookie = {"cookie": page.headers["set-cookie"].split(";")[0]}
+        session = make_session().model_dump_json()
+        assert (await send("PUT", None, headers=cookie, content=session)).status_code == 204
+        elsewhere = cookie | {"origin": "https://evil.example"}
+        assert (await send("DELETE", None, headers=elsewhere)).status_code == 403
+        assert (await send("DELETE", None, headers=cookie)).status_code == 204
+        # Disconnecting forgets the browser too.
+        assert (await send("GET", None, headers=cookie)).status_code == 401
+
+    hosted.run(work)
 
 
 def test_says_first_who_may_not_connect(hosted: Hosted) -> None:

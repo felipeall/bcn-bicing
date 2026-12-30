@@ -13,6 +13,9 @@ export const show = (...ids) => {
 // Says what went wrong, in words for the person.
 export class Problem extends Error {}
 
+// Nobody is signed in, or not any more.
+class SignedOut extends Problem {}
+
 let token = null;
 
 export async function ask(address, options, unreachable) {
@@ -72,6 +75,8 @@ async function backFromLogin(answer) {
 export async function send(method, address, body) {
   const answer = await ask(address, {
     method,
+    // For the cookie that remembers the person. The script cannot read it.
+    credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -80,7 +85,7 @@ export async function send(method, address, body) {
   }, "The server is not answering. Try again later.");
   if (answer.status === 401 && config.login) {
     show("login");
-    throw new Problem("Your sign-in to the server ran out. Please sign in again.");
+    throw new SignedOut("Your sign-in to the server ran out. Please sign in again.");
   }
   if (!answer.ok) throw new Problem(await reason(answer));
   return answer;
@@ -102,11 +107,22 @@ export async function run(work) {
 
 // Offers to sign in. Once the person is back, calls ready with the address's parameters as they
 // were before signing in.
+// If the server remembers the person in this browser, there is no sign-in.
 export function signIn(ready) {
   element("login").addEventListener("click", () => run(goToLogin));
-  show("login");
   const answer = new URLSearchParams(location.search);
-  if (!answer.has("code") && !answer.has("error")) return;
+  if (!answer.has("code") && !answer.has("error")) {
+    run(async () => {
+      try {
+        return await ready(answer);
+      } catch (error) {
+        if (!(error instanceof SignedOut)) throw error;
+        show("login");
+      }
+    });
+    return;
+  }
+  show("login");
   // The code must not stay in the address bar or the history.
   history.replaceState(null, "", location.pathname);
   run(async () => {

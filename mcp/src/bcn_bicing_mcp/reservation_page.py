@@ -62,8 +62,12 @@ def _in_words(result: ReservationResult, station_id: str) -> str:
             f"Warning: Bicing answered with station {reservation.station_id}, and not with "
             f"station {station_id}. Check the SMOU app now."
         )
-    left = reservation.seconds_left
-    return "Reserved." if left is None else f"Reserved. You have {left // 60} min {left % 60} s."
+    words = "Reserved."
+    if (left := reservation.seconds_left) is not None:
+        words += f" You have {left // 60} min {left % 60} s."
+    if (strikes := reservation.strikes) is not None:
+        words += f" Bicing reports {strikes} strike{'' if strikes == 1 else 's'}."
+    return words
 
 
 def _key(person: str, link: str) -> str:

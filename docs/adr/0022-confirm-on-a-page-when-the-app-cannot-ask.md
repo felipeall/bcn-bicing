@@ -16,10 +16,13 @@ When the app cannot show the confirmation, the tool reserves nothing and returns
 
 The page only accepts a sign-in made on that page. A token that belongs to an assistant's app is refused.
 
+After signing in, the server's pages remember the person in that browser for 30 days. This serves to confirm, decline, and connect or disconnect SMOU, which still needs the SMOU password to connect. It never gives access to the tools. Disconnecting forgets every browser.
+
 Apps that can show the confirmation keep using it.
 
 ## Consequences
 
 - People can reserve from any app, with one more step.
 - The assistant is not told what happened on the page. It must read the current reservations.
+- Whoever uses the person's unlocked phone can confirm, but only a link made for that person in the last 5 minutes. They can also disconnect SMOU.
 - An assistant that controls a browser where the person is already signed in could press the button. People should not let it open the link.

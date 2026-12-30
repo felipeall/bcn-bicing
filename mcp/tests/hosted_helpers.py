@@ -185,6 +185,6 @@ async def use(token: str, tool: str, arguments: Any = None, **options: Any) -> t
 async def send(
     method: str, token: str | None, path: str = "/session", **options: Any
 ) -> httpx2.Response:
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    headers = options.pop("headers", {}) | ({"Authorization": f"Bearer {token}"} if token else {})
     async with httpx2.AsyncClient() as http:
         return await http.request(method, f"{PUBLIC}{path}", headers=headers, **options)

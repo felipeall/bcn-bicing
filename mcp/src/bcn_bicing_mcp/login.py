@@ -27,6 +27,10 @@ class AllowedPerson:
             or claims.get("sub_profile") == "ai_agent"
         ):
             raise ToolError("Nobody is signed in to this server.")
+        return self.check(person)
+
+    def check(self, person: str) -> str:
+        """Returns the person, and raises if they may not use the server."""
         if not self._anyone and person not in self._allowed:
             raise ToolError(
                 "This server is not open to this user. Its owner can allow them, with this ID: "

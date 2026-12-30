@@ -1,12 +1,12 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing-mcp.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. Reserving has only run against a made-up Bicing. In Muse, station search and ride totals have worked too: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. One real reservation was confirmed on the page, from Muse, and Bicing accepted it. In Muse, station search and ride totals have worked too: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
 ## How it works
 
-You give the assistant the server's address, such as `https://<project>.vercel.app/mcp`, and sign in once in the browser. It uses MCP's "streamable HTTP" transport.
+You give the assistant the server's address, such as `https://bcn-bicing.vercel.app/mcp`, and sign in once in the browser. It uses MCP's "streamable HTTP" transport.
 
 - **For its owner first, then for anyone.** Everyone signs in and uses their own SMOU account, and the code never assumes a single person. Every tool needs the sign-in, `nearest_stations` included. Sign-up opens last: see [Before opening it](#before-opening-it).
 - **Two separate sign-ins.** A login service proves to the server who you are. The server reaches SMOU and Bicing with a session that each person gives it from their own computer. See [Signing in](#signing-in).
@@ -39,7 +39,7 @@ It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
 2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
 
-   **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant is not told what you chose: it reads your reservations. Do not let an assistant open the link for you.
+   **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant is not told what you chose: it reads your reservations. The server's pages remember you in that browser for 30 days, so you sign in once. Disconnecting SMOU forgets every browser. Do not let an assistant open the link for you.
 3. **It sends the request once.** It never retries.
 4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. If Bicing names another station than the one asked for, it warns you. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
 
@@ -69,7 +69,7 @@ SMOU has no page where a person can allow another app, so we have our own. There
 
 | | The server's page | The command |
 |---|---|---|
-| **How** | Open `https://<project>.vercel.app/connect` | `uvx bcn-bicing-mcp connect https://<project>.vercel.app/mcp` |
+| **How** | Open `https://bcn-bicing.vercel.app/connect` | `uvx bcn-bicing-mcp connect https://bcn-bicing.vercel.app/mcp` |
 | **Where the page comes from** | Our server | The person's own computer |
 | **Works on** | Any device with a browser | A computer |
 | **Can an assistant start it?** | Yes, by giving the link | Yes, by running it |
@@ -116,7 +116,7 @@ In WorkOS, apps must be able to register themselves: turn on both Client ID Meta
 
 ## Hosting
 
-Vercel's free Hobby plan, as the project `bcn-bicing-mcp`, and Upstash for Redis from Vercel's Marketplace, on its free plan. Setting it up takes these steps:
+Vercel's free Hobby plan, as the project `bcn-bicing-mcp` at `bcn-bicing.vercel.app`, and Upstash for Redis from Vercel's Marketplace, on its free plan. Setting it up takes these steps:
 
 1. **Project.** Root Directory `mcp`, with files outside it included in the build, because it uses the sibling `sdk` package. Region Paris (`cdg1`), next to the API.
 2. **Database.** Upstash in Vercel's Marketplace, close to Paris. Eviction stays off, so a full database refuses new sessions and never drops one silently. The owner accepts Upstash's terms.

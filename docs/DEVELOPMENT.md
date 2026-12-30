@@ -99,6 +99,7 @@ mcp/                        MCP server, installs as bcn-bicing-mcp
 │   ├── connect.py          The connect and disconnect commands
 │   ├── pages.py            The pages for connecting SMOU and confirming a reservation, from page/
 │   ├── page_login.py       Signs people in on the hosted pages
+│   ├── remembered.py       Remembers people in their browser, for the pages only
 │   ├── reservation_page.py Keeps what a person was asked, and reserves once they confirm
 │   ├── local_page.py       Shows the same page from this computer, for the command
 │   ├── failures.py         Failures, in words for the assistant
