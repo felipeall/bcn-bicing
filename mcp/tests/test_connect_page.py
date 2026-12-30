@@ -8,6 +8,8 @@ import httpx2
 from hosted_helpers import AUTHKIT, PUBLIC, Hosted, page_config, send, use
 from mcp_helpers import Upstream, make_session
 
+from bcn_bicing_mcp.pages import connect
+
 VERIFIER = "v" * 43
 
 
@@ -18,7 +20,7 @@ async def get(path: str) -> httpx2.Response:
 
 async def ask_token(body: Any) -> httpx2.Response:
     async with httpx2.AsyncClient() as http:
-        return await http.post(f"{PUBLIC}/connect/token", json=body)
+        return await http.post(f"{PUBLIC}/pages/token", json={"page": "connect"} | body)
 
 
 def test_knows_where_to_sign_in(hosted: Hosted) -> None:
@@ -27,6 +29,7 @@ def test_knows_where_to_sign_in(hosted: Hosted) -> None:
         assert config["server"] == "mcp.example.com"
         assert config["session"] == "/session"
         assert config["login"] == {
+            "page": "connect",
             "address": f"{AUTHKIT}/oauth2/authorize",
             "issuer": AUTHKIT,
             "client_id": "c1",
@@ -37,8 +40,10 @@ def test_knows_where_to_sign_in(hosted: Hosted) -> None:
         await get("/connect")
 
     hosted.run(work)
-    # The page is one app for the login service, however often it is opened.
-    assert [app["redirect_uris"] for app in hosted.login.registered] == [[f"{PUBLIC}/connect"]]
+    # The pages are one app for the login service, however often they are opened.
+    assert [app["redirect_uris"] for app in hosted.login.registered] == [
+        [f"{PUBLIC}/connect", f"{PUBLIC}/reserve"]
+    ]
 
 
 def test_sends_the_password_to_smou_only(hosted: Hosted, upstream: Upstream) -> None:
@@ -64,9 +69,12 @@ def test_sends_the_password_to_smou_only(hosted: Hosted, upstream: Upstream) -> 
 
 def test_serves_its_script(hosted: Hosted) -> None:
     async def work() -> None:
-        script = await get("/connect/connect.js")
-        assert script.headers["content-type"].startswith("text/javascript")
-        assert script.text == (files("bcn_bicing_mcp") / "page" / "connect.js").read_text("utf-8")
+        for name in ("common.js", "connect.js", "reserve.js"):
+            script = await get(f"/pages/{name}")
+            assert script.headers["content-type"].startswith("text/javascript")
+            assert script.text == (files("bcn_bicing_mcp") / "page" / name).read_text("utf-8")
+        for name in ("page.html", "..%2Fserver.py", "other.js"):
+            assert (await get(f"/pages/{name}")).status_code == 404
 
     hosted.run(work)
 
@@ -131,8 +139,6 @@ def test_tools_give_the_pages_address(hosted: Hosted) -> None:
 
 
 def test_the_page_cannot_be_broken_by_a_value() -> None:
-    from bcn_bicing_mcp.connect_page import page
-
-    html = bytes(page(server="</script><b>", script="/s.js", session="/s").body).decode()
+    html = bytes(connect(server="</script><b>", scripts="/s", session="/s").body).decode()
     assert "</script><b>" not in html
     assert json.loads(html.split('type="application/json">')[1].split("</script>")[0])

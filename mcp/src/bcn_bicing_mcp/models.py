@@ -104,10 +104,12 @@ class ReservationResult(_Answer):
 
     ``declined`` and ``closed`` say how the person left the confirmation, and that nothing was
     sent. ``unclear`` means that a bike may be held: ``current`` then has the reservations that
-    Bicing listed afterwards, or null if it could not be asked.
+    Bicing listed afterwards, or null if it could not be asked. ``needs_confirmation`` means that
+    nothing was sent yet, and that the person can confirm at ``confirm_at``.
     """
 
-    outcome: Literal["reserved", "refused", "unclear", "declined", "closed"]
+    outcome: Literal["reserved", "refused", "unclear", "declined", "closed", "needs_confirmation"]
     what_to_do: str
+    confirm_at: str | None = None
     reservation: Reservation | None = None
     current: list[Reservation] | None = None
