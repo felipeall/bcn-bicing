@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, and those that read have each worked once with a real account. Reserving has only run against a made-up Bicing. The login, the database and `connect` are written, and tested with a made-up login service and database. Trying them with the real ones and hosting come next: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. All the tools work on this computer, and those that read have each worked once with a real account. Reserving has only run against a made-up Bicing. Signing in works from Claude Code with the real WorkOS. The database and `connect` are written, but tested only with made-up answers. Trying them for real and hosting come next: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -124,7 +124,7 @@ In WorkOS, apps must be able to register themselves: turn on both Client ID Meta
 1. Measure how long SMOU lets a session be refreshed, with `mcp/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
-4. The login service, the database and `connect`. *Written, and tested with made-up ones. Trying them for real needs a WorkOS account.*
+4. The login service, the database and `connect`. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. `connect` and the database have only been tested with made-up ones.*
 5. Deployment, with the owner's approval. Only the owner can sign up.
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
 
