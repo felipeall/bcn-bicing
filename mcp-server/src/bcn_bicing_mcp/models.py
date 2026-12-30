@@ -4,6 +4,8 @@ An assistant's provider sees all of it, so account models list only the fields t
 Contact details, card codes and the QR codes that unlock bikes are left out.
 """
 
+from typing import Literal
+
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from bcn_bicing import NearestStation
@@ -85,3 +87,16 @@ class Reservation(_Answer):
     strikes: int | None
     status: str | None
     bike_type: str | None
+
+
+class ReservationResult(_Answer):
+    """What happened when reserving a bike.
+
+    ``unclear`` means that a bike may be held: ``current`` then has the reservations that Bicing
+    listed afterwards, or null if it could not be asked.
+    """
+
+    outcome: Literal["reserved", "refused", "unclear", "not_confirmed"]
+    what_to_do: str
+    reservation: Reservation | None = None
+    current: list[Reservation] | None = None

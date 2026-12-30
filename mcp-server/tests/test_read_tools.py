@@ -1,134 +1,35 @@
-"""The tools that read, called through MCP. Account answers are invented."""
+"""The tools that read, called through MCP."""
 
 import asyncio
 import json
 import logging
-from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 from urllib.parse import parse_qs
 
-import httpx
 import pytest
-from mcp.client import Client
-from mcp_types import TextContent
+from mcp_helpers import FEEDS, HERE, KEY, ME, Upstream, call, connect, make_session
 
-from bcn_bicing import Session
-from bcn_bicing_mcp.account import Account
-from bcn_bicing_mcp.server import create_server
+from bcn_bicing_mcp.accounts import Accounts
 from bcn_bicing_mcp.sessions import MemorySessionStore
 
-# The SDK's saved responses.
-FIXTURES = Path(__file__).parents[2] / "sdk" / "tests" / "fixtures"
-FEEDS = {"station_information", "station_status", "vehicle_types"}
-KEY = "test-api-key"
-HERE = {"lat": 41.3979779, "lon": 2.1801069}
 
-PROFILE: dict[str, Any] = {
-    "id": 7,
-    "username": "private-username",
-    "email": "private@example.com",
-    "phoneNumber": "private-phone",
-    "virtualKey": "private-virtual-key",
-    "keys": [{"msnbc": "private-code", "msnemb": "private-code"}],
-    "plan": {"id": 8, "planId": 1, "planName": "Tarifa Plana", "status": "Active"},
-    "suspended": False,
-    "canReserve": True,
-    "canRent": True,
-    "canRentElectrical": True,
-}
-TRIP: dict[str, Any] = {
-    "tripId": 100,
-    "open": False,
-    "startTime": "2026-12-05T10:00:00Z",
-    "startStationId": 42,
-    "endTime": "2026-12-05T10:15:00Z",
-    "endStationId": 1,
-    "duration": 900,
-    "finalPrice": 1.5,
-    "bike": {"id": 5, "obcn": "1234", "qrCode": "00aa11bb22", "batteryRsoc": 75.0},
-}
-RESERVATION = {"reservationId": 9, "stationId": 42, "reservationTtl": 300, "strikes": 0}
-TOKEN = {"access_token": "new", "refresh_token": "new-refresh", "expires_in": 86399, "userId": 7}
-
-
-def session(expires_in: timedelta = timedelta(hours=5)) -> Session:
-    return Session(
-        user_id=7,
-        access_token="access-secret",
-        refresh_token="refresh-secret",
-        expires_at=datetime.now(UTC) + expires_in,
-    )
-
-
-class Upstream:
-    """Stands in for Bicing and SMOU."""
-
-    def __init__(self) -> None:
-        self.requests: list[httpx.Request] = []
-        self.answers: dict[str, tuple[int, Any]] = {
-            "stats": (200, {"totalTrips": 12, "tripDuration": 3600}),
-            "profile": (200, PROFILE),
-            "trips": (200, {"tripCount": 1, "trips": [TRIP]}),
-            "reservations": (200, [RESERVATION]),
-            "token": (200, TOKEN),
-        }
-
-    async def handle(self, request: httpx.Request) -> httpx.Response:
-        await asyncio.sleep(0)
-        self.requests.append(request)
-        name = request.url.path.rsplit("/", 1)[-1]
-        if name in self.answers:
-            status, answer = self.answers[name]
-            return httpx.Response(status, json=answer)
-        assert name in FEEDS
-        return httpx.Response(200, content=(FIXTURES / f"{name}.json").read_bytes())
-
-    def sent(self, name: str) -> list[httpx.Request]:
-        return [r for r in self.requests if r.url.path.endswith(f"/{name}")]
-
-
-@pytest.fixture
-def upstream(monkeypatch: pytest.MonkeyPatch) -> Iterator[Upstream]:
-    fake = Upstream()
-
-    async def handle(_: object, request: httpx.Request) -> httpx.Response:
-        return await fake.handle(request)
-
-    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", handle)
-    yield fake
-
-
-def call(
-    tool: str,
-    arguments: dict[str, Any] | None = None,
-    *,
-    store: MemorySessionStore | None = None,
-    api_key: str | None = KEY,
-) -> tuple[bool, str]:
-    """Whether the tool failed, and everything the assistant would read."""
-
-    async def run() -> tuple[bool, str]:
-        account = Account(store or MemorySessionStore(session()), api_key=api_key)
-        async with Client(create_server(account)) as client:
-            result = await client.call_tool(tool, arguments or {})
-        text = "\n".join(c.text for c in result.content if isinstance(c, TextContent))
-        return bool(result.is_error), text
-
-    return asyncio.run(run())
-
-
-def test_offers_only_tools_that_read() -> None:
+def test_says_which_tools_only_read() -> None:
     async def list_tools() -> dict[str, bool | None]:
-        async with Client(create_server(Account(MemorySessionStore()))) as client:
+        async with connect(Accounts(MemorySessionStore())) as client:
             tools = (await client.list_tools()).tools
         return {t.name: t.annotations.read_only_hint if t.annotations else None for t in tools}
 
-    assert asyncio.run(list_tools()) == dict.fromkeys(
-        ["nearest_stations", "ride_stats", "account_status", "trips", "open_trips", "reservations"],
-        True,
-    )
+    assert asyncio.run(list_tools()) == {
+        "nearest_stations": True,
+        "ride_stats": True,
+        "account_status": True,
+        "trips": True,
+        "open_trips": True,
+        "reservations": True,
+        "reserve_bike": False,
+    }
 
 
 def test_nearest_stations(upstream: Upstream) -> None:
@@ -224,7 +125,7 @@ def test_explains_a_failure(upstream: Upstream, status: int, expected: str) -> N
 
 
 def test_refreshes_an_expired_session_and_keeps_it(upstream: Upstream) -> None:
-    store = MemorySessionStore(session(timedelta(seconds=-1)))
+    store = MemorySessionStore({ME: make_session(timedelta(seconds=-1))})
     assert not call("trips", store=store)[0]
     [refresh] = upstream.sent("token")
     assert parse_qs(refresh.content.decode())["refresh_token"] == ["refresh-secret"]
@@ -236,8 +137,10 @@ def test_refreshes_an_expired_session_and_keeps_it(upstream: Upstream) -> None:
 
 def test_simultaneous_calls_refresh_once(upstream: Upstream) -> None:
     async def run() -> None:
-        account = Account(MemorySessionStore(session(timedelta(seconds=-1))), api_key=KEY)
-        async with Client(create_server(account)) as client:
+        accounts = Accounts(
+            MemorySessionStore({ME: make_session(timedelta(seconds=-1))}), api_key=KEY
+        )
+        async with connect(accounts) as client:
             await asyncio.gather(*(client.call_tool("trips", {}) for _ in range(5)))
 
     asyncio.run(run())
@@ -247,7 +150,7 @@ def test_simultaneous_calls_refresh_once(upstream: Upstream) -> None:
 
 def test_a_session_that_cannot_be_refreshed(upstream: Upstream) -> None:
     upstream.answers["token"] = (500, {"errorCode": "error_501"})
-    store = MemorySessionStore(session(timedelta(seconds=-1)))
+    store = MemorySessionStore({ME: make_session(timedelta(seconds=-1))})
     failed, text = call("trips", store=store)
     assert failed
     assert "connect it again" in text
@@ -259,3 +162,15 @@ def test_does_not_log_addresses(upstream: Upstream, caplog: pytest.LogCaptureFix
         call("trips", {"period": "lastmonth"})
     assert "lastmonth" not in caplog.text
     assert "publicbikesystem" not in caplog.text
+
+
+def test_each_person_uses_their_own_session(upstream: Upstream) -> None:
+    async def run() -> None:
+        store = MemorySessionStore({name: make_session(access_token=name) for name in ("a", "b")})
+        accounts = Accounts(store, api_key=KEY)
+        for name in ("a", "b", "stranger"):
+            async with connect(accounts, person=partial(str, name)) as client:
+                assert (await client.call_tool("trips", {})).is_error == (name == "stranger")
+
+    asyncio.run(run())
+    assert [r.headers["authorization"] for r in upstream.requests] == ["Bearer a", "Bearer b"]

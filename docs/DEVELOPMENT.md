@@ -35,6 +35,12 @@ claude mcp add bicing -- uv run --directory "$PWD" bcn-bicing-mcp
 
 Run this from the repository root. It adds the server to Claude Code, which then starts it on your computer. `nearest_stations` calls the live Bicing feeds. The account tools have no session yet, so they only say so.
 
+To see the account tools and the confirmation of a reservation, add the demo instead. It never calls Bicing or SMOU: its stations are the eight saved ones, and its account is made up.
+
+```sh
+claude mcp add bicing-demo -- uv run --directory "$PWD" python mcp-server/scripts/demo.py
+```
+
 ## Layout
 
 ```
@@ -78,13 +84,15 @@ api/                        Backend, installs as bcn-bicing-api
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
 mcp-server/                 MCP server, installs as bcn-bicing-mcp
-├── scripts/                Measures how long a SMOU session lasts
+├── scripts/                A demo with a made-up Bicing, and a test of how long a session lasts
 ├── src/bcn_bicing_mcp/
 │   ├── __main__.py         Starts the server on this computer
 │   ├── server.py           The tools
 │   ├── models.py           What the tools return, and so what an assistant sees
-│   ├── account.py          Uses the owner's account, and refreshes its session
-│   ├── sessions.py         Where the session is kept
+│   ├── reserving.py        The tool that reserves, and its confirmation
+│   ├── accounts.py         Uses each person's account, and refreshes its session
+│   ├── sessions.py         Where the sessions are kept
+│   ├── failures.py         Failures, in words for the assistant
 │   └── config.py           Settings
 └── tests/
 ```
