@@ -1,4 +1,7 @@
-"""The page where a person connects SMOU. The browser sends the password straight to SMOU."""
+"""The pages for a person: connecting SMOU, and confirming a reservation.
+
+The browser sends the SMOU password straight to SMOU.
+"""
 
 import json
 from importlib.resources import files
@@ -26,27 +29,45 @@ def _smou() -> dict[str, Any]:
     }
 
 
-def page(
-    *, server: str, script: str, session: str, login: dict[str, str] | None = None
+def connect(
+    *, server: str, scripts: str, session: str, login: dict[str, str] | None = None
 ) -> Response:
-    """``session`` is where the page sends the SMOU session, and ``script`` where script() is."""
+    """``session`` is where the page sends the SMOU session."""
     smou = _smou()
     config = {"server": server, "session": session, "login": login, "smou": smou}
-    html = (_FILES / "connect.html").read_text("utf-8")
+    return _page("connect", "Connect SMOU", scripts, config, also=smou["address"])
+
+
+def reserve(*, scripts: str, login: dict[str, str]) -> Response:
+    return _page("reserve", "Reserve a bike", scripts, {"login": login})
+
+
+def script(name: str) -> Response | None:
+    """One of the pages' scripts. They must all be served from ``scripts``."""
+    if name not in ("common.js", "connect.js", "reserve.js"):
+        return None
+    return _answer((_FILES / name).read_text("utf-8"), "text/javascript")
+
+
+def _page(
+    name: str, title: str, scripts: str, config: dict[str, Any], *, also: str | None = None
+) -> Response:
+    """``also`` is an address on another server that the page may send requests to."""
+    html = (_FILES / "page.html").read_text("utf-8")
+    html = html.replace("TITLE", title).replace("SCRIPT", f"{scripts}/{name}.js")
+    html = html.replace("BODY", (_FILES / f"{name}.html").read_text("utf-8"))
     # Written like this, no value can end the script element early.
     html = html.replace("CONFIG", json.dumps(config).replace("<", "\\u003c"))
-    html = html.replace("SCRIPT", script)
-    address = urlsplit(smou["address"])
+    other = ""
+    if also:
+        address = urlsplit(also)
+        other = f" {address.scheme}://{address.netloc}"
     policy = (
         "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
-        f"connect-src 'self' {address.scheme}://{address.netloc}; "
+        f"connect-src 'self'{other}; "
         "form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
     )
     return _answer(html, "text/html", {"Content-Security-Policy": policy})
-
-
-def script() -> Response:
-    return _answer((_FILES / "connect.js").read_text("utf-8"), "text/javascript")
 
 
 def _answer(content: str, media_type: str, headers: dict[str, str] | None = None) -> Response:

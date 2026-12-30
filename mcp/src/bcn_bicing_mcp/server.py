@@ -26,7 +26,7 @@ from .models import (
     Trip,
     Trips,
 )
-from .reserving import CONFIRMATION_SECONDS, add_reserve_bike
+from .reserving import CONFIRMATION_SECONDS, MakeLink, add_reserve_bike
 
 INSTRUCTIONS = """\
 Live data from Barcelona's Bicing, and the user's own account. It is unofficial.
@@ -43,10 +43,12 @@ def create_server(
     account_tools: bool = True,
     auth: AuthProvider | None = None,
     confirmation_key: bytes | None = None,
+    make_link: MakeLink | None = None,
 ) -> FastMCP:
     """``person`` returns the ID of whoever is calling, and raises if they may not use this.
 
     Copies of a server need the same ``confirmation_key``, because another copy may get the answer.
+    ``make_link`` is for apps that cannot ask the person. Without it, they cannot reserve.
     """
     server = FastMCP(
         "bcn-bicing",
@@ -135,5 +137,5 @@ def create_server(
             found = await client.bicing.reservations()
             return Reservations(reservations=[Reservation.model_validate(r) for r in found])
 
-    add_reserve_bike(server, accounts, person)
+    add_reserve_bike(server, accounts, person, make_link)
     return server

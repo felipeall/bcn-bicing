@@ -25,6 +25,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0019](./0019-build-the-mcp-server-with-fastmcp.md) | Build the MCP server with FastMCP |
 | [0020](./0020-connect-smou-as-an-mcp-app.md) | Connect SMOU as an MCP app |
 | [0021](./0021-try-two-ways-to-connect-smou.md) | Try two ways to connect SMOU |
+| [0022](./0022-confirm-on-a-page-when-the-app-cannot-ask.md) | Confirm on a page when the app cannot ask |
 
 ## When to write one
 

@@ -15,7 +15,7 @@ from starlette.routing import Route
 
 from bcn_bicing import Session
 
-from . import connect_page
+from . import pages
 
 OPEN_FOR = 5 * 60
 
@@ -33,12 +33,10 @@ async def ask_in_browser(
     done = asyncio.Event()
 
     async def show(_: Request) -> Response:
-        return connect_page.page(
-            server=server, script=f"{path}/connect.js", session=f"{path}/session"
-        )
+        return pages.connect(server=server, scripts=path, session=f"{path}/session")
 
-    async def script(_: Request) -> Response:
-        return connect_page.script()
+    async def script(request: Request) -> Response:
+        return pages.script(request.path_params["name"]) or Response(status_code=404)
 
     async def take(request: Request) -> Response:
         try:
@@ -53,8 +51,8 @@ async def ask_in_browser(
     app = Starlette(
         routes=[
             Route(path, show),
-            Route(f"{path}/connect.js", script),
             Route(f"{path}/session", take, methods=["PUT"]),
+            Route(f"{path}/{{name}}", script),
         ]
     )
     with socket.create_server(("127.0.0.1", 0)) as listener:

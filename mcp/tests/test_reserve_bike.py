@@ -74,9 +74,9 @@ def test_reserves_nothing_unless_accepted(upstream: Upstream, action: str, outco
 
 
 def test_reserves_nothing_in_an_app_that_cannot_ask(upstream: Upstream) -> None:
-    with pytest.raises(Exception) as error:
-        call("reserve_bike", EBIKE)
-    assert "elicitation" in repr(error.value)
+    failed, text = call("reserve_bike", EBIKE)
+    assert failed
+    assert "cannot show the confirmation" in text
     assert not posts(upstream)
 
 
@@ -84,7 +84,7 @@ def test_reserves_nothing_in_an_older_app(upstream: Upstream) -> None:
     app = App()
     failed, text = call("reserve_bike", EBIKE, elicitation_handler=app, mode="legacy")
     assert failed
-    assert "older version" in text
+    assert "cannot show the confirmation" in text
     assert not app.questions
     assert not posts(upstream)
 

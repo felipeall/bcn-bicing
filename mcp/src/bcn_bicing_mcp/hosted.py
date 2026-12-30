@@ -13,13 +13,14 @@ from starlette.responses import JSONResponse, Response
 
 from bcn_bicing import BicingAuthError, BicingError, Session
 
-from . import connect_page
+from . import pages
 from .accounts import Accounts
 from .config import HostedSettings
-from .failures import NO_DATABASE
-from .login import AllowedPerson
-from .page_login import LoginError, PageLogin
+from .failures import NO_DATABASE, explained
+from .login import AllowedPerson, app_of_token
+from .page_login import LoginError, Page, PageLogin
 from .redis_sessions import RedisSessionStore
+from .reservation_page import ReservationLinks
 from .server import create_server
 
 _MAX_SESSION_BYTES = 20_000
@@ -28,14 +29,17 @@ HOW_TO_CONNECT = (
     "They can do it at {}/connect, on any device. Give them this link. "
     "Never ask for their SMOU password."
 )
-
-
 LOGIN_DOWN = "The login service did not accept the sign-in. Please sign in again."
+LINK_GONE = (
+    "This link does not work any more, or is for someone else. Nothing was reserved by opening it. "
+    "Ask your assistant for a new one."
+)
 
 
 class _LoginAnswer(BaseModel):
     """What the page got from the login service, and its own secret."""
 
+    page: Page
     code: str = Field(min_length=1, max_length=2000)
     verifier: str = Field(min_length=43, max_length=128)
 
@@ -50,6 +54,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         store, api_key=settings.api_key(), how_to_connect=HOW_TO_CONNECT.format(public)
     )
     login = PageLogin(redis, authkit=str(settings.AUTHKIT_URL).rstrip("/"), public=public)
+    links = ReservationLinks(redis, accounts, public=public)
     person = AllowedPerson(settings.ALLOWED_USERS)
     server = create_server(
         accounts,
@@ -58,6 +63,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         # It only accepts tokens that were issued for PUBLIC_URL/mcp.
         auth=AuthKitProvider(authkit_domain=settings.AUTHKIT_URL, base_url=settings.PUBLIC_URL),
         confirmation_key=_derived_key(settings, "confirmations"),
+        make_link=links.make,
     )
 
     @server.custom_route("/session", methods=["GET", "PUT", "DELETE"])
@@ -93,31 +99,70 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
             return _problem(503, NO_DATABASE)
         return Response(status_code=204)
 
-    @server.custom_route("/connect", methods=["GET"])
-    async def show_page(_: Request) -> Response:
+    @server.custom_route("/reservation", methods=["GET", "POST", "DELETE"])
+    async def reservation(request: Request) -> Response:
+        """Where the page shows, confirms and declines a reservation."""
         try:
-            settings_for_login = await login.settings()
+            who = person()
+        except ToolError as error:
+            return _problem(403 if request.user.is_authenticated else 401, str(error))
+        link = request.query_params.get("id", "")
+        try:
+            # An assistant's app has a token too, and must not confirm for the person.
+            if app_of_token() != await login.client_id():
+                return _problem(403, "Only the person can do this, on the server's own page.")
+            if not settings.ACCOUNT_TOOLS:
+                return _problem(403, "The account tools are turned off.")
+            if request.method == "DELETE":
+                await links.decline(who, link)
+                return Response(status_code=204)
+            if request.method == "POST":
+                async with explained():
+                    message = await links.confirm(who, link)
+                answer = {"message": message}
+            else:
+                message = await links.question(who, link)
+                answer = {"question": message}
+        except ToolError as error:
+            return _problem(409, str(error))
         except LoginError:
             return _problem(502, LOGIN_DOWN)
         except RedisError:
             return _problem(503, NO_DATABASE)
-        return connect_page.page(
+        if message is None:
+            return _problem(404, LINK_GONE)
+        return JSONResponse(answer, headers={"Cache-Control": "no-store"})
+
+    async def show(page: Page) -> Response:
+        try:
+            login_settings = await login.settings(page)
+        except LoginError:
+            return _problem(502, LOGIN_DOWN)
+        except RedisError:
+            return _problem(503, NO_DATABASE)
+        if page == "reserve":
+            return pages.reserve(scripts="/pages", login=login_settings)
+        return pages.connect(
             server=settings.PUBLIC_URL.host or "",
-            script="/connect/connect.js",
+            scripts="/pages",
             session="/session",
-            login=settings_for_login,
+            login=login_settings,
         )
 
-    @server.custom_route("/connect/connect.js", methods=["GET"])
-    async def script(_: Request) -> Response:
-        return connect_page.script()
+    @server.custom_route("/connect", methods=["GET"])
+    async def connect_page(_: Request) -> Response:
+        return await show("connect")
 
-    @server.custom_route("/connect/token", methods=["POST"])
+    @server.custom_route("/reserve", methods=["GET"])
+    async def reserve_page(_: Request) -> Response:
+        return await show("reserve")
+
+    @server.custom_route("/pages/token", methods=["POST"])
     async def token(request: Request) -> Response:
-        """Gives the page its token. The session route checks who it belongs to."""
+        """Gives a page its token. The other routes check who it belongs to."""
         try:
             answer = _LoginAnswer.model_validate_json(await _body(request) or b"")
-            found = await login.token(answer.code, answer.verifier)
+            found = await login.token(answer.page, answer.code, answer.verifier)
         except ValidationError:
             return _problem(422, "This is not an answer from the login service.")
         except LoginError:
@@ -125,6 +170,10 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         except RedisError:
             return _problem(503, NO_DATABASE)
         return JSONResponse({"access_token": found}, headers={"Cache-Control": "no-store"})
+
+    @server.custom_route("/pages/{name}", methods=["GET"])
+    async def script(request: Request) -> Response:
+        return pages.script(request.path_params["name"]) or Response(status_code=404)
 
     return server.http_app(
         # Each request may reach another copy of the server, so none is kept in memory.

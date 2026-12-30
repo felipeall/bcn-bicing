@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing-mcp.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. Reserving has only run against a made-up Bicing. Muse comes next: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing-mcp.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. Reserving has only run against a made-up Bicing. In Muse, station search and ride totals have worked too: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -37,7 +37,9 @@ It takes coordinates only. The assistant turns a landmark or address into coordi
 It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation lasts about 5 minutes, cannot be cancelled, and counts as a strike if it is not used.
 
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
-2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, or the app cannot show the confirmation, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
+2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
+
+   **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant is not told what you chose: it reads your reservations. Do not let an assistant open the link for you.
 3. **It sends the request once.** It never retries.
 4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. If Bicing names another station than the one asked for, it warns you. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
 
@@ -146,7 +148,7 @@ Vercel's free Hobby plan, as the project `bcn-bicing-mcp`, and Upstash for Redis
 
 1. Measure how long SMOU lets a session be refreshed, with `mcp/scripts/measure_session.py`. The owner runs it. *Done: 3 days and 17 hours.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
-3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
+3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts. The page for other apps works in a browser.*
 4. The login service, the database, and both ways to connect. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. Both ways to connect work with the real SMOU too.*
 5. Deployment, following [Hosting](#hosting). Only the owner may use it. *Done on 30 December 2026, from the branch. Merging does not deploy it yet.*
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
@@ -159,7 +161,7 @@ Each works in a browser with a made-up SMOU and login service. Now each is tried
 |---|---|---|
 | Claude Code | Works. It gave the link by itself | Works. It must be told about the command until that is on PyPI |
 | A phone | Works | Cannot work |
-| Muse, with its password vault | Not tried | Not tried. It may run in Muse's own computer |
+| Muse, with its password vault | Muse uses the account once the owner has connected it. Its vault is not tried | Not tried. It may run in Muse's own computer |
 
 ## Before opening it
 
@@ -176,6 +178,6 @@ Each works in a browser with a made-up SMOU and login service. Now each is tried
 - An expired session is refreshed, and a refused one leads to a clear message.
 - Each account tool that reads has worked with a real account.
 - The confirmation appears in Claude Code, also when it is set to skip permission prompts, and declining it reserves nothing. This is tried with made-up answers in place of Bicing.
-- Tests run on made-up or saved responses, and call the tools through MCP. They cover declining, an app without confirmations, a refusal, an unclear answer and an error.
+- Tests run on made-up or saved responses, and call the tools through MCP. They cover declining, an app without confirmations, an assistant that tries to confirm by itself, a refusal, an unclear answer and an error.
 
 While we build it, a real reservation is made only when the account's owner decides to.

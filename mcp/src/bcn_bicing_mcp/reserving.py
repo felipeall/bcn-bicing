@@ -1,12 +1,13 @@
 """The only tool that changes anything.
 
 A reservation cannot be cancelled, and an unused one is a strike. So the person confirms each one
-in the assistant's app, it is sent once, and it is never repeated after a doubtful answer.
+in the assistant's app, or on our page if the app cannot ask. It is sent once, and it is never
+repeated after a doubtful answer.
 """
 
 import asyncio
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
 
 from fastmcp import Context, FastMCP
@@ -41,7 +42,16 @@ _CONFIRM = "confirm"
 CONFIRMATION_SECONDS = 300
 
 
-def add_reserve_bike(server: FastMCP, accounts: Accounts, person: Callable[[], str]) -> None:
+# Keeps what a person was asked, and returns the address where they can confirm it.
+MakeLink = Callable[[str, str, BikeType, str], Awaitable[str]]
+
+
+def add_reserve_bike(
+    server: FastMCP,
+    accounts: Accounts,
+    person: Callable[[], str],
+    make_link: MakeLink | None = None,
+) -> None:
     @server.tool(
         annotations=ToolAnnotations(
             read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
@@ -50,18 +60,26 @@ def add_reserve_bike(server: FastMCP, accounts: Accounts, person: Callable[[], s
     async def reserve_bike(
         ctx: Context, station_id: StationId, bike_type: BikeType
     ) -> ReservationResult | InputRequiredResult:
-        """Reserve a bike at a station, after the user confirms it in their app.
+        """Reserve a bike at a station, after the user confirms it in their app or on a page.
 
         Use it only when the user asks for a reservation. It cannot be cancelled, and an unused one
         counts as a strike. Never call it again after an unclear outcome unless the user asks.
         """
         # This runs twice: first it returns the question, then the app calls it with the answer.
         who = person()
-        context = ctx.request_context
-        if context is None or not is_version_at_least(context.protocol_version, "2026-07-28"):
-            raise ToolError(
-                "This app uses an older version of MCP, which cannot show the confirmation. "
-                "Nothing was reserved."
+        if not _can_ask(ctx):
+            if make_link is None:
+                raise ToolError("This app cannot show the confirmation. Nothing was reserved.")
+            async with explained(), accounts.client(who) as client:
+                question = await question_for(client, station_id, bike_type)
+            async with explained():
+                address = await make_link(who, station_id, bike_type, question)
+            return ReservationResult(
+                outcome="needs_confirmation",
+                what_to_do="Nothing is reserved yet. Give the user this link, which works for 5 "
+                "minutes. They must open it themselves: never open it for them. Once they say "
+                "they confirmed, check with the reservations tool.",
+                confirm_at=address,
             )
         answer = (ctx.input_responses or {}).get(_CONFIRM)
         action = answer.action if isinstance(answer, ElicitResult) else None
@@ -77,42 +95,58 @@ def add_reserve_bike(server: FastMCP, accounts: Accounts, person: Callable[[], s
                 "reserved. Ask the user whether they still want the bike.",
             )
         async with explained(), accounts.client(who) as client:
-            question = await _question(client, station_id, bike_type)
+            question = await question_for(client, station_id, bike_type)
         # The app returns this unchanged, and cannot read or make one. So an answer only counts for
         # the person who was asked, and for exactly what they were asked.
         asked = json.dumps([who, question])
         if action != "accept" or ctx.request_state != asked:
             return _ask(question, asked)
         async with explained(), accounts.client(who) as client:
-            try:
-                sent = await client.bicing.reserve(station_id, _BIKES[bike_type][0])
-            except BicingError:
-                # The bike may be held all the same: only the answer is known to be missing.
-                return await _unclear(client)
-            reservation = Reservation.model_validate(sent)
-            if reservation.accepted is None:
-                return await _unclear(client, reservation)
-        if reservation.accepted:
-            what_to_do = "Tell the user how long they have, from seconds_left."
-            if reservation.station_id not in (station_id, None):
-                what_to_do = (
-                    f"Warn the user: they asked for station {station_id}, but Bicing answered with "
-                    f"station {reservation.station_id}. They must check the SMOU app at once. "
-                    "Do not reserve again."
-                )
-            return ReservationResult(
-                outcome="reserved",
-                what_to_do=what_to_do,
-                reservation=reservation,
+            return await send_once(client, station_id, bike_type)
+
+
+async def send_once(
+    client: AsyncBicingClient, station_id: str, bike_type: BikeType
+) -> ReservationResult:
+    """Reserves. Only call it once the person has confirmed exactly this."""
+    try:
+        sent = await client.bicing.reserve(station_id, _BIKES[bike_type][0])
+    except BicingError:
+        # The bike may be held all the same: only the answer is known to be missing.
+        return await _unclear(client)
+    reservation = Reservation.model_validate(sent)
+    if reservation.accepted is None:
+        return await _unclear(client, reservation)
+    if reservation.accepted:
+        what_to_do = "Tell the user how long they have, from seconds_left."
+        if reservation.station_id not in (station_id, None):
+            what_to_do = (
+                f"Warn the user: they asked for station {station_id}, but Bicing answered with "
+                f"station {reservation.station_id}. They must check the SMOU app at once. "
+                "Do not reserve again."
             )
         return ReservationResult(
-            outcome="refused",
-            what_to_do="Bicing refused, so nothing is reserved. Ask the user what to do.",
+            outcome="reserved",
+            what_to_do=what_to_do,
             reservation=reservation,
         )
+    return ReservationResult(
+        outcome="refused",
+        what_to_do="Bicing refused, so nothing is reserved. Ask the user what to do.",
+        reservation=reservation,
+    )
 
 
-async def _question(client: AsyncBicingClient, station_id: str, bike_type: BikeType) -> str:
+def _can_ask(ctx: Context) -> bool:
+    """Whether the app can show the confirmation, in the way that this server uses."""
+    context = ctx.request_context
+    if context is None or not is_version_at_least(context.protocol_version, "2026-07-28"):
+        return False
+    capabilities = context.session.client_capabilities
+    return capabilities is not None and capabilities.elicitation is not None
+
+
+async def question_for(client: AsyncBicingClient, station_id: str, bike_type: BikeType) -> str:
     """What to ask, or an error if there is no point in asking.
 
     It is worked out again when the answer arrives and must then be the same, so it has nothing in

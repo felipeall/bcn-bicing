@@ -33,3 +33,10 @@ class AllowedPerson:
                 f"{person}"
             )
         return person
+
+
+def app_of_token() -> str | None:
+    """The app that the caller's token was issued to, or None if the token does not say."""
+    token = get_access_token()
+    app = token.claims.get("client_id") if token else None
+    return app if isinstance(app, str) else None
