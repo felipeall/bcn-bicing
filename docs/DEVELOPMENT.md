@@ -39,7 +39,7 @@ sdk/                        SDK, installs as bcn-bicing
 │   ├── models.py           Our station model
 │   ├── session.py          A signed-in account
 │   ├── errors.py           Public errors
-│   ├── _core/              What every provider uses, and knows about none of them
+│   ├── core/               What every provider uses, and knows about none of them
 │   │   ├── request.py      One call to a provider, described as data
 │   │   ├── credentials.py  What a route needs, and the only code that hands it over
 │   │   ├── http.py         Sends requests, sync and async
@@ -47,7 +47,7 @@ sdk/                        SDK, installs as bcn-bicing
 │   │   ├── model.py        The base of every provider's models
 │   │   ├── types.py        Kinds of value that several models share
 │   │   └── section.py      The base of every section
-│   ├── _stations/          Reads and joins the three feeds of get_stations
+│   ├── stations/           Reads and joins the three feeds of get_stations
 │   └── providers/          One package per provider, all with the same layout
 │       ├── gbfs/           client.gbfs, with v1/, v2/ and v3/
 │       ├── website/        client.website
@@ -72,18 +72,20 @@ api/                        Backend, installs as bcn-bicing-api
 └── tests/                  Mirrors app/
 ```
 
+File names do not say what is public: the `__init__.py` files do. A name is public if the `__init__.py` of `bcn_bicing` or of a provider lists it in `__all__`. Users may rely on those names only, so exporting one is a promise to keep it.
+
 Every provider is a package in `providers/` with the same layout, and each part has one job. A test checks it.
 
 | Part | Its job |
 |---|---|
 | `models/` | What comes back, in the provider's own shape |
-| `_routes/` | One function per route: its address, what comes back and what it needs. No models, checks or parsing |
-| `_section.py` | The public methods of the sync client, which only send a route |
-| `_async_section.py` | The same methods for asyncio |
-| `_inputs.py` | What callers can pass in, and the checks on it. Only where there is something to pass |
-| `_answers.py` | Answers whose shape we change before returning them. Only SMOU has any |
+| `routes/` | One function per route: its address, what comes back and what it needs. No models, checks or parsing |
+| `section.py` | The public methods of the sync client, which only send a route |
+| `async_section.py` | The same methods for asyncio |
+| `inputs.py` | What callers can pass in, and the checks on it. Only where there is something to pass |
+| `answers.py` | Answers whose shape we change before returning them. Only SMOU has any |
 
-`models/` and `_routes/` have one file for each topic, with the same names in both. What the topics share is in `_base.py`, such as the address that every route starts with.
+`models/` and `routes/` have one file for each topic, with the same names in both. What the topics share is in `base.py`, such as the address that every route starts with.
 
 | Provider | Topics |
 |---|---|
@@ -93,7 +95,7 @@ Every provider is a package in `providers/` with the same layout, and each part 
 | `smou/` | `account`, `payments`, `bicing`, `lists`, `legal`, and `sign_in` for routes only |
 | `bicing/` | `account`, `trips`, `reservations` |
 
-`gbfs/` itself holds the three versions, and what they share: `models/` and `_inputs.py`.
+`gbfs/` itself holds the three versions, and what they share: `models/` and `inputs.py`.
 
 A provider does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
 
@@ -119,8 +121,8 @@ The files in `sdk/tests/fixtures/providers/` are real public responses from 29 D
 
 To add a route:
 
-1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `_inputs.py`.
-2. Add a function to the same topic in `_routes/`, and the same method to `_section.py` and `_async_section.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
+1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `inputs.py`.
+2. Add a function to the same topic in `routes/`, and the same method to `section.py` and `async_section.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
 3. Add it to the table in `test_providers.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
 4. Add it to [Routes](./ROUTES.md) and [SDK](./SDK.md).
 

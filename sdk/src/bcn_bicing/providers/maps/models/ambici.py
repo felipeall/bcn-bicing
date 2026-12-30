@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from ._base import _Layer
+from .base import _Layer
 
 
 class AmbiciStation(_Layer):

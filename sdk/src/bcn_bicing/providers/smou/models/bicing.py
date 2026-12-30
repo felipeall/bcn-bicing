@@ -2,7 +2,7 @@
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 
-from ...._core.model import AppModel
+from ....core.model import AppModel
 
 
 class Prediction(BaseModel):

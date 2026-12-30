@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from ....._core.model import ProviderModel
+from .....core.model import ProviderModel
 from ...models import MinutePrice
 
 

@@ -1,6 +1,6 @@
 """The feeds, and facts about Bicing itself."""
 
-from ...._core.model import ProviderModel
+from ....core.model import ProviderModel
 
 
 class FeedLink(ProviderModel):

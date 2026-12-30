@@ -12,6 +12,8 @@ Requires Python 3.12 or later.
 
 Most people need only `get_stations()`, which needs no account. To choose where data comes from, use a section of the client. The same information is often in several, and each keeps its own shape.
 
+**Import only from `bcn_bicing`**, as in these examples. Whatever its `__init__.py` and those of its providers export is public. Anything else can move or change in any version.
+
 Every section has a module of the same name with its types, for type hints:
 
 ```python

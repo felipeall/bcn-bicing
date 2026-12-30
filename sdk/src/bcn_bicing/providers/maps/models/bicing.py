@@ -2,8 +2,8 @@
 
 from pydantic import AwareDatetime, Field
 
-from ...._core.model import AppModel
-from ._base import _Layer
+from ....core.model import AppModel
+from .base import _Layer
 
 
 class StationAvailability(AppModel):

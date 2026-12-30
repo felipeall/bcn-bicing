@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import AliasChoices, Field
 
-from ...._core.model import AppModel
+from ....core.model import AppModel
 
 
 class Translations(AppModel):

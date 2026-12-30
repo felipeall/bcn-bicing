@@ -2,9 +2,9 @@
 
 from ..models import FeedLink
 from ..v2.models import SystemInformation, VehicleTotals
-from ._async_section import AsyncGbfsV1
-from ._section import GbfsV1
+from .async_section import AsyncGbfsV1
 from .models import BikeTypeCounts, PricingPlan, StationInformation, StationStatus
+from .section import GbfsV1
 
 __all__ = [
     "AsyncGbfsV1",

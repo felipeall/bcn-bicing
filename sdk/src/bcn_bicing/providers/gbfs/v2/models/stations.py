@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from ....._core.model import ProviderModel
+from .....core.model import ProviderModel
 from ...models import DockCount, VehicleCount
 
 
