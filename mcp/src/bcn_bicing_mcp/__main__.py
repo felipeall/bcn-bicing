@@ -23,12 +23,21 @@ def main(arguments: list[str] | None = None) -> None:
     ):
         command = commands.add_parser(name, help=description, description=description)
         command.add_argument("server", help="its address, such as https://example.com/mcp")
+        if name == "connect":
+            command.add_argument(
+                "--terminal",
+                action="store_true",
+                help="ask for the SMOU password here, not in the browser",
+            )
     options = parser.parse_args(arguments)
     if options.command is None:
         return _run_here()
-    run = connect if options.command == "connect" else disconnect
     try:
-        asyncio.run(run(checked_address(options.server)))
+        server = checked_address(options.server)
+        if options.command == "connect":
+            asyncio.run(connect(server, terminal=options.terminal))
+        else:
+            asyncio.run(disconnect(server))
     except ConnectError as error:
         sys.exit(str(error))
     except KeyboardInterrupt:
