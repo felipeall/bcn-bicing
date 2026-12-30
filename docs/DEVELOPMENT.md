@@ -27,12 +27,20 @@ uv run uvicorn app.main:app --reload
 
 This calls the live Bicing feeds. Interactive documentation is at http://127.0.0.1:8000/docs.
 
+## Run the MCP server
+
+```sh
+claude mcp add bicing -- uv run --directory "$PWD" bcn-bicing-mcp
+```
+
+Run this from the repository root. It adds the server to Claude Code, which then starts it on your computer. `nearest_stations` calls the live Bicing feeds. The account tools have no session yet, so they only say so.
+
 ## Layout
 
 ```
 .github/workflows/          Checks that run on every push
 CLAUDE.md                   Instructions for coding agents
-docs/                       Documentation for the API and for both packages
+docs/                       Documentation for the API, the MCP server and all packages
 sdk/                        SDK, installs as bcn-bicing
 ├── docs/                   Documentation for the SDK
 ├── src/bcn_bicing/
@@ -69,6 +77,16 @@ api/                        Backend, installs as bcn-bicing-api
 │       ├── cache.py        In-memory cache, one per feed
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
+mcp-server/                 MCP server, installs as bcn-bicing-mcp
+├── scripts/                Measures how long a SMOU session lasts
+├── src/bcn_bicing_mcp/
+│   ├── __main__.py         Starts the server on this computer
+│   ├── server.py           The tools
+│   ├── models.py           What the tools return, and so what an assistant sees
+│   ├── account.py          Uses the owner's account, and refreshes its session
+│   ├── sessions.py         Where the session is kept
+│   └── config.py           Settings
+└── tests/
 ```
 
 File names do not say what is public: the `__init__.py` files do. A name is public if the `__init__.py` of `bcn_bicing` or of a provider lists it in `__all__`. Users may rely on those names only, so exporting one is a promise to keep it.
@@ -98,11 +116,11 @@ Every provider is a package in `providers/` with the same layout, and each part 
 
 A provider does not import another, with one exception: `smou` uses the key and subscription models of `bicing`, because SMOU passes on Bicing's answers.
 
-The backend depends on the SDK, never the reverse.
+The backend and the MCP server depend on the SDK, never the reverse, and not on each other.
 
 ## Tests
 
-Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations. Both packages' tests use them:
+Tests never use the network. The files in `sdk/tests/fixtures/` are real responses from 25 December 2026, cut down to eight stations. The tests of all three packages use them:
 
 | Station | Why it is there |
 |---|---|

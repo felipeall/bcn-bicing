@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, not built yet.
+**State:** agreed on 30 December 2026, and being built. The tools that read work on this computer, although the account ones have only run against made-up answers. Reserving, the login, the database and hosting come next: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read its owner's Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -75,7 +75,7 @@ None is ever in this repository, and no tool accepts or returns one.
 
 - **The assistant's provider sees what the tools return**, including your trips with their times and stations.
 - Your session and answers pass through Vercel, because the server runs there. WorkOS knows who signed in, but sees no Bicing data.
-- `account_status` leaves out your name, email, phone number and card codes.
+- `account_status` leaves out your name, email, phone number and card codes. Trips leave out the QR codes that unlock bikes.
 - The server does not log or store locations, trips or answers, never logs a session, and does not send the location to Bicing.
 
 ## Not included
@@ -87,14 +87,14 @@ None is ever in this repository, and no tool accepts or returns one.
 
 ## Code
 
-- A third package in the workspace, in `mcp/`, using the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record. The package depends on the SDK and not on the backend, and is not published to PyPI.
+- A third package in the workspace, in `mcp-server/` because tools confuse a folder called `mcp` with the package of that name. It uses the official [`mcp`](https://pypi.org/project/mcp/) package, version 2. The database is a small Redis from Vercel's Marketplace, holding one record. The package depends on the SDK and not on the backend, and is not published to PyPI.
 - Its own Vercel project, so the account and its secrets stay away from the public API. Merging into `main` deploys both.
 - The distance search moves from the backend to a new SDK helper, `find_nearest`, which the backend and the MCP server both use. The API's responses stay the same.
 
 ## Build order
 
-1. Measure how long SMOU lets a session be refreshed, with the owner's account and approval.
-2. `find_nearest` in the SDK, and the tools that read, run on this computer.
+1. Measure how long SMOU lets a session be refreshed, with `mcp-server/scripts/measure_session.py`. The owner runs it. *In progress.*
+2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing.
 4. The login service, the database and `connect`.
 5. Deployment, with the owner's approval.

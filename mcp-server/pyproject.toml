@@ -1,0 +1,17 @@
+[project]
+name = "bcn-bicing-mcp"
+version = "0.1.0"
+description = "MCP server for live Barcelona Bicing stations and its owner's account"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["bcn-bicing", "mcp>=2.4,<3", "pydantic-settings>=2.2.1"]
+
+[project.scripts]
+bcn-bicing-mcp = "bcn_bicing_mcp.__main__:main"
+
+[tool.uv.sources]
+bcn-bicing = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
