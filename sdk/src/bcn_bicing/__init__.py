@@ -1,7 +1,7 @@
 """Unofficial typed SDK for Barcelona Bicing stations and accounts.
 
 Each provider's types are in a module named like its client: ``smou.Ticket`` or
-``gbfs.v2.StationStatus``. The account types can be imported from here too.
+``gbfs.v2.StationStatus``.
 
 Only the names in ``__all__``, here and in each provider, are public.
 """
@@ -10,33 +10,6 @@ from .client import AsyncBicingClient, BicingClient
 from .errors import BicingAuthError, BicingDataError, BicingError, BicingUnavailableError
 from .helpers import Area, Bikes, Docks, Station, build_stations
 from .providers import bicing, gbfs, maps, smou, website
-from .providers.bicing import (
-    BikeType,
-    Key,
-    Profile,
-    Reservation,
-    Subscription,
-    Trip,
-    TripBike,
-    TripPeriod,
-    UnlockResult,
-)
-from .providers.smou import (
-    BicingStatus,
-    Bookmark,
-    PaymentCard,
-    PaymentStatus,
-    Prediction,
-    PrivateVehicle,
-    RideStats,
-    ServicesStatus,
-    ServiceStatus,
-    Ticket,
-    TicketKind,
-    TicketService,
-    Unpaid,
-    User,
-)
 from .session import Session
 
 __all__ = [
@@ -51,33 +24,10 @@ __all__ = [
     "BicingClient",
     "BicingDataError",
     "BicingError",
-    "BicingStatus",
     "BicingUnavailableError",
     "Bikes",
-    "Bookmark",
     "Docks",
-    "Key",
-    "PaymentCard",
-    "PaymentStatus",
-    "Prediction",
-    "Profile",
-    "Reservation",
-    "RideStats",
-    "ServiceStatus",
-    "ServicesStatus",
     "Session",
     "Station",
-    "Subscription",
-    "Ticket",
-    "TicketKind",
-    "TicketService",
-    "Trip",
-    "TripBike",
-    "TripPeriod",
-    "UnlockResult",
-    "Unpaid",
-    "User",
-    "PrivateVehicle",
-    "BikeType",
     "build_stations",
 ]
