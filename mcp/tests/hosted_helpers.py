@@ -3,12 +3,13 @@
 import asyncio
 import base64
 import json
+import re
 import time
 import webbrowser
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
-from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
 
 import httpx2
 import jwt
@@ -18,6 +19,7 @@ from fakeredis import FakeAsyncRedis, FakeServer
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.utilities.asgi_transport import run_asgi_lifespan
+from mcp_helpers import make_session
 from pydantic import AnyHttpUrl, SecretStr
 from starlette.applications import Starlette
 
@@ -52,6 +54,10 @@ class LoginService:
     def __init__(self) -> None:
         self.person = "alice"
         self.resources: list[str] = []
+        self.registered: list[dict[str, Any]] = []
+        # The connect page, when the command opened it, and what the page was told.
+        self.page: httpx2.Response | None = None
+        self.told: httpx2.Response | None = None
 
     async def handle(self, request: httpx2.Request) -> httpx2.Response:
         path = request.url.path
@@ -74,7 +80,9 @@ class LoginService:
             public = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(SIGNING_KEY.public_key()))
             return httpx2.Response(200, json={"keys": [public | {"kid": KEY_ID, "alg": "RS256"}]})
         if path == "/oauth2/register":
-            return httpx2.Response(201, json=json.loads(request.content) | {"client_id": "c1"})
+            app = json.loads(request.content)
+            self.registered.append(app)
+            return httpx2.Response(201, json=app | {"client_id": "c1"})
         if path == "/oauth2/token":
             form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
             token = make_token(form["code"], aud=form["resource"], client_id="c1")
@@ -85,12 +93,32 @@ class LoginService:
         return httpx2.Response(404)
 
     def open_browser(self, address: str) -> bool:
-        """What the browser does, with a person who agrees."""
-        login = httpx2.get(address).headers["location"]
+        """What the browser does, with a person who agrees and has a SMOU account."""
+        opened = httpx2.get(address)
+        if "location" not in opened.headers:
+            return self._use_page(address, opened)
+        login = opened.headers["location"]
         assert login.startswith(f"{AUTHKIT}/oauth2/authorize?")
         asked = dict(parse_qsl(urlsplit(login).query))
         answer = {"code": self.person, "state": asked["state"], "iss": AUTHKIT}
         return httpx2.get(f"{asked['redirect_uri']}?{urlencode(answer)}").is_success
+
+    def _use_page(self, address: str, page: httpx2.Response) -> bool:
+        self.page = page
+        self.told = httpx2.put(
+            urljoin(address, page_config(page)["session"]),
+            content=make_session().model_dump_json(),
+            timeout=30,
+        )
+        return True
+
+
+def page_config(page: httpx2.Response) -> dict[str, Any]:
+    """What the page's script reads."""
+    found = re.search(r'<script id="config" type="application/json">(.*?)</script>', page.text)
+    assert found
+    config: dict[str, Any] = json.loads(found[1])
+    return config
 
 
 class Hosted:

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect SMOU</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif; }
+  body { max-width: 26rem; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 1.5rem; }
+  label { display: block; margin-top: 1rem; }
+  input, button { box-sizing: border-box; width: 100%; padding: .7rem; font: inherit; }
+  button { margin-top: 1.25rem; cursor: pointer; }
+  #message:not(:empty) { padding: .7rem 1rem; border-left: .25rem solid; }
+  small { display: block; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect your SMOU account</h1>
+  <p>This lets <strong id="server"></strong> use your Bicing account, so your assistant can read
+    your trips and reserve bikes when you confirm.</p>
+  <p id="message" role="status"></p>
+  <button id="login" type="button" hidden>Sign in to the server</button>
+  <form id="smou" hidden>
+    <label>SMOU email
+      <input id="email" name="username" type="email" autocomplete="username" required></label>
+    <label>SMOU password
+      <input id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <button>Connect</button>
+  </form>
+  <button id="disconnect" type="button" hidden>Disconnect and delete my session</button>
+  <small>Your browser sends the password straight to SMOU. The server receives only a session,
+    which it keeps encrypted. This is an unofficial project, not made by Bicing or SMOU.</small>
+</main>
+<script id="config" type="application/json">CONFIG</script>
+<script src="SCRIPT" defer></script>
+</body>
+</html>

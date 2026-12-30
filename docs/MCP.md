@@ -63,22 +63,34 @@ Opening the server means changing this to `*`, and allowing sign-up in AuthKit. 
 
 ### The server, to SMOU
 
-SMOU has no page where a person can allow another app, so each person connects it with a command on their own computer, `uvx bcn-bicing-mcp connect https://<project>.vercel.app/mcp`:
+SMOU has no page where a person can allow another app, so we have our own. There are two ways to reach it, and we are [comparing them](#comparing-the-two-ways-to-connect):
 
-1. It opens the same login page in the browser, which returns to the command through localhost. It signs in as an assistant's app does, so its token is only good for this server. The server then knows whose session it is about to get.
-2. It asks for the SMOU email and password, and signs in to SMOU directly.
-3. It sends the session to the server, but never the password.
-4. The server refreshes the session at once, to check that it works, and stores it encrypted under that person's user ID.
+| | The server's page | The command |
+|---|---|---|
+| **How** | Open `https://<project>.vercel.app/connect` | `uvx bcn-bicing-mcp connect https://<project>.vercel.app/mcp` |
+| **Where the page comes from** | Our server | The person's own computer |
+| **Works on** | Any device with a browser | A computer |
+| **Can an assistant start it?** | Yes, by giving the link | Yes, by running it |
+
+Both do the same:
+
+1. The person signs in to the server in the browser, as an assistant's app does, so the token is only good for this server. The server then knows whose session it is about to get, and people who may not use it are told before they type a password.
+2. The page asks for the SMOU email and password. The browser sends them straight to SMOU, and our server never receives them.
+3. The server gets the session, refreshes it at once to check that it works, and stores it encrypted under that person's user ID.
+
+The command's page has a secret address that only this computer can reach. It closes after connecting, or after 5 minutes. With `--terminal`, the command asks for the password in the terminal instead, for computers without a browser window.
+
+When SMOU is not connected, the tools answer with the page's address. They will also give the command once it is on PyPI. Until then, somebody else could publish a package with that name.
 
 A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **This happens at least every few days**, because refreshing does not extend the sign-in. We are still measuring how many.
 
-The same command with `disconnect` deletes everything stored for that person. It is also deleted after 30 days without use.
+The page's **Disconnect** button and the command `disconnect` delete everything stored for that person. It is also deleted after 30 days without use.
 
 ### Where secrets are
 
 | Secret | Where |
 |---|---|
-| SMOU password | Nowhere. The person types it when connecting |
+| SMOU password | Nowhere. The browser sends it to SMOU when connecting |
 | Each person's SMOU session | The database, encrypted |
 | Bicing's API key, encryption key and database address | Vercel's settings |
 
@@ -124,9 +136,19 @@ In WorkOS, apps must be able to register themselves: turn on both Client ID Meta
 1. Measure how long SMOU lets a session be refreshed, with `mcp/scripts/measure_session.py`. The owner runs it. *In progress.*
 2. `find_nearest` in the SDK, and the tools that read, run on this computer. *Done.*
 3. `reserve_bike`, with made-up answers in place of Bicing. *Done. Accepting, declining and closing the confirmation all work in Claude Code with the [demo](./DEVELOPMENT.md#run-the-mcp-server), also when it skips permission prompts.*
-4. The login service, the database and `connect`. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. `connect` and the database have only been tested with made-up ones.*
+4. The login service, the database, and both ways to connect. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. Connecting and the database have only been tested with made-up ones.*
 5. Deployment, with the owner's approval. Only the owner can sign up.
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
+
+## Comparing the two ways to connect
+
+Each works in a browser with a made-up SMOU and login service. Now each is tried by the owner with the real ones. We look at whether it works, how many steps the person takes, and whether the assistant could see the password.
+
+| Where | The server's page | The command |
+|---|---|---|
+| Claude Code | Not tried | Not tried |
+| A phone | Not tried | Cannot work |
+| Muse, with its password vault | Not tried, needs the server online | Not tried. It may run in Muse's own computer |
 
 ## Before opening it
 

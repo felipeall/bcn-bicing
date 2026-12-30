@@ -93,10 +93,13 @@ mcp/                        MCP server, installs as bcn-bicing-mcp
 │   ├── accounts.py         Uses each person's account, and refreshes its session
 │   ├── sessions.py         Where the sessions are kept
 │   ├── redis_sessions.py   The same for the hosted server: encrypted, in Redis
-│   ├── hosted.py           The hosted server, and where connect sends a session
+│   ├── hosted.py           The hosted server, its connect page, and where sessions arrive
 │   ├── app.py              Creates it from the environment
 │   ├── login.py            Who is calling, and whether they may use the server
 │   ├── connect.py          The connect and disconnect commands
+│   ├── connect_page.py     The page that asks for the SMOU password, from page/
+│   ├── page_login.py       Signs people in on the hosted page
+│   ├── local_page.py       Shows the same page from this computer, for the command
 │   ├── failures.py         Failures, in words for the assistant
 │   └── config.py           Settings
 └── tests/

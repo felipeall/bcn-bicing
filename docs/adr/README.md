@@ -24,6 +24,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0018](./0018-open-the-mcp-server-to-anyone.md) | Open the MCP server to anyone |
 | [0019](./0019-build-the-mcp-server-with-fastmcp.md) | Build the MCP server with FastMCP |
 | [0020](./0020-connect-smou-as-an-mcp-app.md) | Connect SMOU as an MCP app |
+| [0021](./0021-try-two-ways-to-connect-smou.md) | Try two ways to connect SMOU |
 
 ## When to write one
 
