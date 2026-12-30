@@ -47,7 +47,7 @@ sdk/                        SDK, installs as bcn-bicing
 │   │   ├── model.py        The base of every provider's models
 │   │   ├── types.py        Kinds of value that several models share
 │   │   └── client.py       The base of every provider's client
-│   ├── helpers/            Optional tools for answers: build_stations and our Station
+│   ├── helpers/            Optional tools for answers: build_stations, find_nearest and our Station
 │   └── providers/          One package per provider, all with the same layout
 │       ├── gbfs/           client.gbfs, with v1/, v2/ and v3/
 │       ├── website/        client.website
