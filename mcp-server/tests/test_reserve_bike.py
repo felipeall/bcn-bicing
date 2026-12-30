@@ -8,6 +8,8 @@ import pytest
 from mcp_helpers import PROFILE, RESERVATION, Upstream, call
 from mcp_types import ElicitRequestFormParams, ElicitResult
 
+from bcn_bicing_mcp.sessions import MemorySessionStore
+
 EBIKE = {"station_id": "1", "bike_type": "ebike"}
 # Both ways that an app can be asked: in a new MCP version, and in older ones.
 MODES = ["auto", "legacy"]
@@ -122,6 +124,15 @@ def test_a_reservation_made_while_the_person_was_reading(upstream: Upstream) -> 
     assert failed
     assert "already" in text
     assert not posts(upstream)
+
+
+def test_asks_nothing_before_smou_is_connected(upstream: Upstream) -> None:
+    app = App()
+    failed, text = call("reserve_bike", EBIKE, store=MemorySessionStore(), elicitation_callback=app)
+    assert failed
+    assert "not connected" in text
+    assert not app.questions
+    assert not upstream.requests
 
 
 def test_reports_a_refusal(upstream: Upstream) -> None:
