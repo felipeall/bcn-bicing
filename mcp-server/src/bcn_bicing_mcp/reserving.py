@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import Annotated, Literal
 
 from mcp.server import MCPServer
-from mcp.server.elicitation import AcceptedElicitation, ElicitationResult
+from mcp.server.elicitation import AcceptedElicitation, DeclinedElicitation, ElicitationResult
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.resolve import Elicit, Resolve
 from mcp_types import ToolAnnotations
@@ -75,9 +75,16 @@ def add_reserve_bike(server: MCPServer, accounts: Accounts, person: Callable[[],
         Use it only when the user asks for a reservation. It cannot be cancelled, and an unused one
         counts as a strike. Never call it again after an unclear outcome unless the user asks.
         """
+        if isinstance(answer, DeclinedElicitation):
+            return ReservationResult(
+                outcome="declined",
+                what_to_do="The user said no, so nothing was reserved. Do not ask again.",
+            )
         if not isinstance(answer, AcceptedElicitation):
             return ReservationResult(
-                outcome="not_confirmed", what_to_do="Nothing was reserved. Do not ask again."
+                outcome="closed",
+                what_to_do="The confirmation was closed without an answer, so nothing was "
+                "reserved. Ask the user whether they still want the bike.",
             )
         async with explained(), accounts.client(person()) as client:
             try:

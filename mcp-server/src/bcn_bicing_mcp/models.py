@@ -92,11 +92,12 @@ class Reservation(_Answer):
 class ReservationResult(_Answer):
     """What happened when reserving a bike.
 
-    ``unclear`` means that a bike may be held: ``current`` then has the reservations that Bicing
-    listed afterwards, or null if it could not be asked.
+    ``declined`` and ``closed`` say how the person left the confirmation, and that nothing was
+    sent. ``unclear`` means that a bike may be held: ``current`` then has the reservations that
+    Bicing listed afterwards, or null if it could not be asked.
     """
 
-    outcome: Literal["reserved", "refused", "unclear", "not_confirmed"]
+    outcome: Literal["reserved", "refused", "unclear", "declined", "closed"]
     what_to_do: str
     reservation: Reservation | None = None
     current: list[Reservation] | None = None
