@@ -5,6 +5,7 @@ import ast
 import asyncio
 import inspect
 import json
+import re
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from operator import attrgetter
@@ -16,7 +17,9 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 import bcn_bicing
-from bcn_bicing import AsyncBicingClient, BicingClient, BicingDataError, Session
+from bcn_bicing import AsyncBicingClient, BicingClient, BicingDataError, Session, bicing
+from bcn_bicing.core.http import SyncHttp
+from bcn_bicing.core.request import Request
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SAMPLES = FIXTURES / "providers"
@@ -365,3 +368,63 @@ def test_both_clients_are_the_same() -> None:
 
     sync, other = describe(BicingClient()), describe(AsyncBicingClient())
     assert sync == other
+
+
+GUIDE = Path(__file__).parents[1] / "docs" / "SDK.md"
+SOME_ARGUMENTS = {
+    "at": AT["at"],
+    "service": "endolla",
+    "trip_id": 1,
+    "station_id": "1",
+    "bike_type": bicing.BikeType.EBIKE,
+    "qr_code": "0123456789",
+    "lat": 41.4,
+    "lon": 2.18,
+    "email": "someone@example.com",
+    "password": "x",
+}
+
+
+def documented_routes() -> dict[str, str]:
+    """The guide's route for each method. Its headings do not name every client, so use ours."""
+    clients = iter(["", *PROVIDERS])
+    found: dict[str, str] = {}
+    client = base = ""
+    for line in GUIDE.read_text(encoding="utf-8").splitlines():
+        if start := re.fullmatch(r"Routes start with `(.+)`\.", line):
+            client, base = next(clients), start[1]
+        elif row := re.match(r"\| \S+ [^|]*\| `(\w+)\([^`]*\)` \| `(POST )?([^`]+)` \|", line):
+            found[f"{client}.{row[1]}".lstrip(".")] = f"{row[2] or 'GET '}{base}{row[3]}"
+    return found
+
+
+def test_the_guide_has_the_route_of_every_method(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent: list[Request[Any]] = []
+
+    def send(_: object, request: Request[Any]) -> Any:
+        sent.append(request)
+        # Signing in and refreshing expect a session back.
+        return client.session
+
+    monkeypatch.setattr(SyncHttp, "send", send)
+    session = Session(user_id=1, access_token="a", refresh_token="b", expires_at=AT["at"])
+    client = BicingClient(api_key="k", session=session)
+    signing_in = {"sign_in": client.sign_in, "refresh_session": client.refresh_session}
+    guide = documented_routes()
+    every: dict[str, Any] = {**signing_in, **methods(client)}
+    assert guide.keys() == every.keys()
+    for name, method in every.items():
+        needed = [
+            k for k, p in inspect.signature(method).parameters.items() if p.default is p.empty
+        ]
+        method(**{key: SOME_ARGUMENTS[key] for key in needed})
+        request = sent.pop()
+        address, _, query = guide[name].partition("?")
+        assert address == f"{request.method} {request.url}", name
+        shown = dict(part.split("=") for part in query.split("&") if part)
+        for key, value in shown.items():
+            assert key in (request.params or {}), name
+            assert value in ("", str((request.params or {})[key])), name
+        # The guide leaves out only the maps' fixed parameters, which it lists below the table.
+        if not name.startswith("maps."):
+            assert shown.keys() == (request.params or {}).keys(), name
