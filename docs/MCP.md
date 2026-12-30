@@ -70,7 +70,7 @@ SMOU has no page where a person can allow another app, so each person connects i
 3. It sends the session to the server, but never the password.
 4. The server refreshes the session at once, to check that it works, and stores it encrypted under that person's user ID.
 
-A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **We do not know how often that will be**, so we measure it first.
+A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **This happens at least every few days**, because refreshing does not extend the sign-in. We are still measuring how many.
 
 `uvx bcn-bicing-mcp disconnect` deletes everything stored for that person. It is also deleted after 30 days without use.
 

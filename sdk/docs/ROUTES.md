@@ -139,6 +139,7 @@ The helper `build_stations` joins `station_information`, `station_status` and `v
 ### Signing in
 
 - We sign in as SMOU's website. The answer has an access token that lasts 24 hours, a refresh token and the user ID. Bicing accepts the same token.
+- **Refreshing does not extend the sign-in.** The refresh token is a JWT that says when it ends. Each refresh returns a new one with the same end. For one account it was less than 4 days after signing in, and not a whole number of days, so it may count from an earlier sign-in.
 - A wrong email or password is a **404** with `error_201`. A bad refresh token is a **500** with `error_501`.
 
 ### Predictions

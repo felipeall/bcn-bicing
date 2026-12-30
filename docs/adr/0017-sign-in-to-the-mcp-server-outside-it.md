@@ -27,4 +27,4 @@ We will keep both sign-ins outside the server.
 - We write much less security code.
 - The server depends on a login service and a database, besides Vercel.
 - The session is stored. Whoever gets both the database and the encryption key can use the account until the session ends.
-- When SMOU stops accepting the session, the owner needs their computer to connect again. We do not yet know how often.
+- When SMOU stops accepting the session, the owner needs their computer to connect again. That is at least every few days, because refreshing does not extend the sign-in.

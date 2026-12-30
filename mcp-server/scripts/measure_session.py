@@ -6,10 +6,11 @@
 
     uv run --script mcp-server/scripts/measure_session.py start   sign in, and keep the session
     uv run --script mcp-server/scripts/measure_session.py renew   refresh it, and show the history
+    uv run --script mcp-server/scripts/measure_session.py show    show the saved dates, offline
     uv run --script mcp-server/scripts/measure_session.py stop    delete it from this computer
 
 It only signs in and refreshes. The session is kept in the system's password store, and the
-password nowhere. It prints times, never tokens.
+password nowhere. It prints times and the names of a token's fields, never tokens.
 """
 
 import base64
@@ -30,15 +31,20 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def token_end(token: str | None) -> str:
-    """When a token says it ends, if it says so."""
-    if not token:
-        return "there is none"
+def read(token: str | None) -> dict[str, Any]:
+    """The fields of a token, or nothing if it is not in a form we know."""
     try:
-        body = token.split(".")[1]
-        claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
-        return datetime.fromtimestamp(claims["exp"], UTC).isoformat(timespec="seconds")
-    except (IndexError, KeyError, TypeError, ValueError, OverflowError):
+        body = (token or "").split(".")[1]
+        fields = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+    except (IndexError, ValueError):
+        return {}
+    return fields if isinstance(fields, dict) else {}
+
+
+def time_in(token: str | None, field: str) -> str:
+    try:
+        return datetime.fromtimestamp(read(token)[field], UTC).isoformat(timespec="seconds")
+    except (KeyError, TypeError, ValueError, OverflowError):
         return "it does not say"
 
 
@@ -57,7 +63,7 @@ def load() -> dict[str, Any]:
 
 def show(session: Session, history: list[str]) -> None:
     print("Session ends:      ", session.expires_at.isoformat(timespec="seconds"))
-    print("Refresh token ends:", token_end(session.refresh_token))
+    print("Refresh token ends:", time_in(session.refresh_token, "exp"))
     print("History:")
     for line in history:
         print("  " + line)
@@ -97,6 +103,19 @@ def renew() -> None:
     show(session, history)
 
 
+def details() -> None:
+    record = load()
+    session = Session.model_validate(record["session"])
+    show(session, record["history"])
+    for name, token in (
+        ("Session", session.access_token),
+        ("Refresh token", session.refresh_token),
+    ):
+        print(f"{name} fields: {', '.join(sorted(read(token))) or 'unknown'}")
+        for field in ("iat", "nbf", "auth_time"):
+            print(f"  {field}: {time_in(token, field)}")
+
+
 def stop() -> None:
     if keyring.get_password(*STORE) is not None:
         keyring.delete_password(*STORE)
@@ -104,7 +123,7 @@ def stop() -> None:
 
 
 if __name__ == "__main__":
-    commands = {"start": start, "renew": renew, "stop": stop}
+    commands = {"start": start, "renew": renew, "show": details, "stop": stop}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()
