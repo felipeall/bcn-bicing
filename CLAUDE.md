@@ -42,7 +42,7 @@ A released version never changes: fix a bad release with a new one. The API is v
 - **Each provider is a package in `sdk/src/bcn_bicing/providers/` with the same layout:** `models/` what comes back, `routes/` addresses, both split by the same topics; `client.py` and `async_client.py` public methods; `inputs.py` what callers pass in and `answers.py` answers we reshape, where needed. Keep models, checks and parsing out of `routes/`. `docs/DEVELOPMENT.md` has the details.
 - **Upstream addresses stay in `routes/`.** Each route declares what it `needs`; only `core/credentials.py` hands out credentials.
 - **Providers are never merged.** Each keeps its own client and models. Anything that joins or reshapes answers for convenience is an optional function in `helpers/`, which never sends a request. Change `client.py` and `async_client.py` together.
-- **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `sdk/docs/SDK.md` and `sdk/docs/ROUTES.md` in step.
+- **Every account method says what it needs:** a sign-in, or a sign-in and the API key. Keep its docstring, `sdk/docs/SDK.md` and `sdk/docs/ROUTES.md` in step. `sdk/docs/SDK.md` also gives the route of every method.
 - **Never commit an API key, a session or data from a real account.** Never reserve or unlock for real without the user's approval.
 - **The dependency goes one way:** the backend depends on the SDK.
 - **The backend follows the layout of the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template/tree/master/backend)**, without its database, migrations, login, email and Docker parts. Put new routes in `api/app/api/routes/`, shared dependencies in `deps.py`, and settings in `core/config.py`.

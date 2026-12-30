@@ -124,7 +124,7 @@ To add a route:
 1. Add what it returns to its topic in `models/`, and what it takes, if anything, to `inputs.py`.
 2. Add a function to the same topic in `routes/`, and the same method to `client.py` and `async_client.py`, ending its docstring with **Needs:**. Write an ID in an address as a gap, such as `/trips/{trip_id}`: errors then hide it. `{user_id}` is filled in from the session.
 3. Add it to the table in `test_providers.py` if it needs nothing, or in `test_account.py` if it does. A test fails if you forget.
-4. Add it to [Routes](../sdk/docs/ROUTES.md) and [SDK](../sdk/docs/SDK.md).
+4. Add it to [Routes](../sdk/docs/ROUTES.md) and [SDK](../sdk/docs/SDK.md). A test checks that the second has the route of every method.
 
 ## Documentation
 

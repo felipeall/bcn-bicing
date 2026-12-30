@@ -37,6 +37,8 @@ def in_service(station: gbfs.v2.StationStatus) -> bool: ...  # from client.gbfs.
 
 You sign in once, with `client.sign_in()`, for both `smou` and `bicing`. The client sends the session only to those two, and the API key only to `bicing`. Without what it needs, a method raises `BicingAuthError` before sending anything.
 
+The tables below also give the route behind each method. All are `GET` unless marked `POST`. `{user_id}` comes from the session, and other gaps from what you pass in. [Routes](./ROUTES.md) has each one's quirks.
+
 ## Usage
 
 ```python
@@ -59,10 +61,12 @@ Each call sends one request. The clients never poll, cache or retry, so keep an 
 
 `BicingClient` and `AsyncBicingClient` have the same providers and methods. Besides the providers, they have:
 
-| Needs | Method | Returns |
-|---|---|---|
-| 🟢 Email and password | `sign_in(email, password)` | `Session` |
-| 🟢 A refresh token | `refresh_session()` | `Session` |
+Routes start with `https://api.bsmsa.eu/ext/srvl/bsm/maas/app`.
+
+| Needs | Method | Route | Returns |
+|---|---|---|---|
+| 🟢 Email and password | `sign_in(email, password)` | `POST /v5/oauth/token` | `Session` |
+| 🟢 A refresh token | `refresh_session()` | `POST /v5/oauth/token` | `Session` |
 
 Constructor options, all optional:
 
@@ -127,60 +131,72 @@ with BicingClient() as client:
 
 ### `client.gbfs.v3`
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `feeds()` | `list[gbfs.v3.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `versions()` | `list[gbfs.v3.Version]` | The GBFS versions that Bicing offers |
-| 🟢 Nothing | `station_information()` | `list[gbfs.v3.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status()` | `list[gbfs.v3.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `vehicle_types()` | `list[gbfs.v3.VehicleType]` | The types of bike |
-| 🟢 Nothing | `system_information()` | `gbfs.v3.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans()` | `list[gbfs.v3.PricingPlan]` | What each plan costs |
-| 🟢 Nothing | `regions()` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
-| 🟢 Nothing | `geofencing_zones()` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
+Routes start with `https://barcelona.publicbikesystem.net/customer/gbfs/v3.0`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `feeds()` | `/gbfs.json` | `list[gbfs.v3.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `versions()` | `/gbfs_versions` | `list[gbfs.v3.Version]` | The GBFS versions that Bicing offers |
+| 🟢 Nothing | `station_information()` | `/station_information` | `list[gbfs.v3.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status()` | `/station_status` | `list[gbfs.v3.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `vehicle_types()` | `/vehicle_types` | `list[gbfs.v3.VehicleType]` | The types of bike |
+| 🟢 Nothing | `system_information()` | `/system_information` | `gbfs.v3.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans()` | `/system_pricing_plans` | `list[gbfs.v3.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `regions()` | `/system_regions` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
+| 🟢 Nothing | `geofencing_zones()` | `/geofencing_zones` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
 
 ### `client.gbfs.v2`
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `feeds(language="en")` | `list[gbfs.v2.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `versions()` | `list[gbfs.v2.Version]` | The GBFS versions that Bicing offers |
-| 🟢 Nothing | `station_information(language="en")` | `list[gbfs.v2.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status(language="en")` | `list[gbfs.v2.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `vehicle_types(language="en")` | `list[gbfs.v2.VehicleType]` | The types of bike |
-| 🟢 Nothing | `system_information(language="en")` | `gbfs.v2.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs.v2.PricingPlan]` | What each plan costs |
-| 🟢 Nothing | `regions(language="en")` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
-| 🟢 Nothing | `geofencing_zones(language="en")` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
+Routes start with `https://barcelona.publicbikesystem.net/customer/gbfs/v2`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `feeds(language="en")` | `/gbfs.json` | `list[gbfs.v2.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `versions()` | `/gbfs_versions` | `list[gbfs.v2.Version]` | The GBFS versions that Bicing offers |
+| 🟢 Nothing | `station_information(language="en")` | `/{language}/station_information` | `list[gbfs.v2.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status(language="en")` | `/{language}/station_status` | `list[gbfs.v2.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `vehicle_types(language="en")` | `/{language}/vehicle_types` | `list[gbfs.v2.VehicleType]` | The types of bike |
+| 🟢 Nothing | `system_information(language="en")` | `/{language}/system_information` | `gbfs.v2.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans(language="en")` | `/{language}/system_pricing_plans` | `list[gbfs.v2.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `regions(language="en")` | `/{language}/system_regions` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
+| 🟢 Nothing | `geofencing_zones(language="en")` | `/{language}/geofencing_zones` | `dict[str, Any]` | The zones with special rules. Always empty when we looked |
 
 ### `client.gbfs.v1`
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `feeds(language="en")` | `list[gbfs.v1.FeedLink]` | The feeds this version offers |
-| 🟢 Nothing | `station_information(language="en")` | `list[gbfs.v1.StationInformation]` | Where every station is |
-| 🟢 Nothing | `station_status(language="en")` | `list[gbfs.v1.StationStatus]` | What is at every station now |
-| 🟢 Nothing | `system_information(language="en")` | `gbfs.v1.SystemInformation` | Facts about Bicing itself |
-| 🟢 Nothing | `pricing_plans(language="en")` | `list[gbfs.v1.PricingPlan]` | What each plan costs |
-| 🟢 Nothing | `regions(language="en")` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
+Routes start with `https://barcelona.publicbikesystem.net/ube/gbfs/v1`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `feeds(language="en")` | `/` | `list[gbfs.v1.FeedLink]` | The feeds this version offers |
+| 🟢 Nothing | `station_information(language="en")` | `/{language}/station_information` | `list[gbfs.v1.StationInformation]` | Where every station is |
+| 🟢 Nothing | `station_status(language="en")` | `/{language}/station_status` | `list[gbfs.v1.StationStatus]` | What is at every station now |
+| 🟢 Nothing | `system_information(language="en")` | `/{language}/system_information` | `gbfs.v1.SystemInformation` | Facts about Bicing itself |
+| 🟢 Nothing | `pricing_plans(language="en")` | `/{language}/system_pricing_plans` | `list[gbfs.v1.PricingPlan]` | What each plan costs |
+| 🟢 Nothing | `regions(language="en")` | `/{language}/system_regions` | `list[dict[str, Any]]` | The regions. Always empty when we looked |
 
 ## Website
 
 Models are in `website`, with `from bcn_bicing import website`.
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `stations()` | `list[website.Station]` | Every station, as the website's map shows it |
+Routes start with `https://www.bicing.barcelona`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `stations()` | `/get-stations` | `list[website.Station]` | Every station, as the website's map shows it |
 
 ## Maps
 
 Models are in `maps`, with `from bcn_bicing import maps`.
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `station_availability()` | `list[maps.StationAvailability]` | What is at every station now, as the app shows it |
-| 🟢 Nothing | `bicing_stations()` | `list[maps.BicingStation]` | Every Bicing station, with its altitude and status |
-| 🟢 Nothing | `ambici_stations()` | `list[maps.AmbiciStation]` | Every station of AMBici, the metropolitan bikes |
+Routes start with `https://api.bsmsa.eu/ext/srvl/bsm/smou/maps`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `station_availability()` | `/api-pois/bicing/stations/availability` | `list[maps.StationAvailability]` | What is at every station now, as the app shows it |
+| 🟢 Nothing | `bicing_stations()` | `/geoserver/maas/ows?typeName=maas:POI_BICING_V1` | `list[maps.BicingStation]` | Every Bicing station, with its altitude and status |
+| 🟢 Nothing | `ambici_stations()` | `/geoserver/maas/ows?typeName=maas:POI_AMBICI_V1` | `list[maps.AmbiciStation]` | Every station of AMBici, the metropolitan bikes |
+
+The last two also send the fixed parameters of a map request: `service`, `version`, `request` and `outputFormat`.
 
 ## SMOU
 
@@ -192,46 +208,48 @@ with BicingClient() as client:
     print(client.smou.ride_stats().total_trips)
 ```
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🟢 Nothing | `bike_probabilities(at)` | `list[Prediction]` | The predicted chance, from 0 to 1, of finding a bike at each station |
-| 🟢 Nothing | `predicted_bikes(at)` | `list[Prediction]` | The predicted number of bikes at each station |
-| 🟢 Nothing | `app_settings()` | `smou.AppSettings` | The settings of the SMOU app |
-| 🟢 Nothing | `web_settings()` | `list[smou.Setting]` | The settings of SMOU's website |
-| 🟢 Nothing | `cities()` | `list[smou.City]` | The cities that SMOU shows |
-| 🟢 Nothing | `countries()` | `list[smou.Country]` | The countries that SMOU knows |
-| 🟢 Nothing | `services()` | `list[smou.Service]` | SMOU's services, such as Bicing and parking |
-| 🟢 Nothing | `zone_types()` | `list[smou.ZoneType]` | The types of zone, such as parking zones |
-| 🟢 Nothing | `privacy_policies()` | `list[smou.PrivacyPolicy]` | SMOU's privacy policies |
-| 🟢 Nothing | `service_conditions()` | `list[smou.ServiceCondition]` | The terms of each service |
-| 🟡 Sign-in | `all_cities()` | `list[smou.City]` | Every city, including those that SMOU does not show |
-| 🟡 Sign-in | `electric_groups()` | `list[smou.ElectricGroup]` | The groups of electric vehicle |
-| 🟡 Sign-in | `card_statuses()` | `list[smou.CardStatus]` | The states that a payment card can have |
-| 🟡 Sign-in | `ticket_types()` | `list[smou.TicketType]` | The types of ticket |
-| 🟡 Sign-in | `keys()` | `list[Key]` | The account's Bicing cards and virtual keys |
-| 🟡 Sign-in | `subscriptions()` | `list[Subscription]` | Current and past Bicing plans |
-| 🟡 Sign-in | `ride_stats()` | `RideStats` | The account's Bicing totals |
-| 🟡 Sign-in | `bicing_link()` | `smou.BicingLink` | How the SMOU account is linked to Bicing |
-| 🟡 Sign-in | `user()` | `User` | The SMOU account |
-| 🟡 Sign-in | `active_services()` | `list[smou.Service]` | The services that the account uses |
-| 🟡 Sign-in | `services_status()` | `ServicesStatus` | What is in use now in each service |
-| 🟡 Sign-in | `service_status(service)` | `ServiceStatus` | What is in use now in one service |
-| 🟡 Sign-in | `payment_status()` | `PaymentStatus` | What is owed to each service |
-| 🟡 Sign-in | `paid_subscriptions(service_id=4)` | `list[smou.PaidSubscription]` | Subscriptions to one service, with their cost. Bicing is service 4 |
-| 🟡 Sign-in | `charging_plans()` | `list[smou.ChargingPlan]` | The plans of Endolla, the city's car chargers |
-| 🟡 Sign-in | `tickets()` | `list[Ticket]` | The charges from every service |
-| 🟡 Sign-in | `vehicles()` | `list[PrivateVehicle]` | The person's own vehicles |
-| 🟡 Sign-in | `payment_cards()` | `list[PaymentCard]` | The saved payment cards |
-| 🟡 Sign-in | `bookmarks()` | `list[Bookmark]` | The saved places |
-| 🟡 Sign-in | `legal()` | `smou.Legal` | The policies, terms and consents, and which the account accepted |
-| 🟡 Sign-in | `bsm_legal()` | `smou.Legal` | The same as ``legal``, from SMOU's route for its operator, BSM |
-| 🟡 Sign-in | `accepted_condition(service_id=4)` | `smou.ServiceCondition` | The terms of one service, and whether the account accepted them |
-| 🟡 Sign-in | `movements()` | `list[dict[str, Any]]` | Movements. Always empty when we looked, so the fields are unknown |
-| 🟡 Sign-in | `vehicle_cards()` | `list[dict[str, Any]]` | Vehicle cards. Always empty when we looked, so the fields are unknown |
-| 🟡 Sign-in | `incident_subjects()` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
+Routes start with `https://api.bsmsa.eu/ext/srvl/bsm/maas/app`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🟢 Nothing | `bike_probabilities(at)` | `/bicing-api/bicing-dispo/probability-predictions?timestamp=` | `list[Prediction]` | The predicted chance, from 0 to 1, of finding a bike at each station |
+| 🟢 Nothing | `predicted_bikes(at)` | `/bicing-api/bicing-dispo/occupation-predictions?timestamp=` | `list[Prediction]` | The predicted number of bikes at each station |
+| 🟢 Nothing | `app_settings()` | `/v5/appInit` | `smou.AppSettings` | The settings of the SMOU app |
+| 🟢 Nothing | `web_settings()` | `/v5/webInit` | `list[smou.Setting]` | The settings of SMOU's website |
+| 🟢 Nothing | `cities()` | `/v5/cities` | `list[smou.City]` | The cities that SMOU shows |
+| 🟢 Nothing | `countries()` | `/v5/countries` | `list[smou.Country]` | The countries that SMOU knows |
+| 🟢 Nothing | `services()` | `/v5/services` | `list[smou.Service]` | SMOU's services, such as Bicing and parking |
+| 🟢 Nothing | `zone_types()` | `/v5/zoneTypes` | `list[smou.ZoneType]` | The types of zone, such as parking zones |
+| 🟢 Nothing | `privacy_policies()` | `/v5/privacyPolicies` | `list[smou.PrivacyPolicy]` | SMOU's privacy policies |
+| 🟢 Nothing | `service_conditions()` | `/v5/serviceConditions` | `list[smou.ServiceCondition]` | The terms of each service |
+| 🟡 Sign-in | `all_cities()` | `/v5/cities/all` | `list[smou.City]` | Every city, including those that SMOU does not show |
+| 🟡 Sign-in | `electric_groups()` | `/v5/electricGroups` | `list[smou.ElectricGroup]` | The groups of electric vehicle |
+| 🟡 Sign-in | `card_statuses()` | `/v5/creditcardStatus` | `list[smou.CardStatus]` | The states that a payment card can have |
+| 🟡 Sign-in | `ticket_types()` | `/v5/ticketTypes` | `list[smou.TicketType]` | The types of ticket |
+| 🟡 Sign-in | `keys()` | `/v5/pbscproxy/keys` | `list[Key]` | The account's Bicing cards and virtual keys |
+| 🟡 Sign-in | `subscriptions()` | `/v5/pbscproxy/subscriptions` | `list[Subscription]` | Current and past Bicing plans |
+| 🟡 Sign-in | `ride_stats()` | `/v5/pbscproxy/stats` | `RideStats` | The account's Bicing totals |
+| 🟡 Sign-in | `bicing_link()` | `/bicing-api/bicing/info/{user_id}` | `smou.BicingLink` | How the SMOU account is linked to Bicing |
+| 🟡 Sign-in | `user()` | `/v5/users/{user_id}` | `User` | The SMOU account |
+| 🟡 Sign-in | `active_services()` | `/v5/users/{user_id}/services` | `list[smou.Service]` | The services that the account uses |
+| 🟡 Sign-in | `services_status()` | `/v5/services/all/status` | `ServicesStatus` | What is in use now in each service |
+| 🟡 Sign-in | `service_status(service)` | `/v5/services/{service}/status` | `ServiceStatus` | What is in use now in one service |
+| 🟡 Sign-in | `payment_status()` | `/v5/users/{user_id}/paymentStatus` | `PaymentStatus` | What is owed to each service |
+| 🟡 Sign-in | `paid_subscriptions(service_id=4)` | `/v5/subscriptions?serviceId=` | `list[smou.PaidSubscription]` | Subscriptions to one service, with their cost. Bicing is service 4 |
+| 🟡 Sign-in | `charging_plans()` | `/v5/services/endolla/subscriptions` | `list[smou.ChargingPlan]` | The plans of Endolla, the city's car chargers |
+| 🟡 Sign-in | `tickets()` | `/v5/tickets` | `list[Ticket]` | The charges from every service |
+| 🟡 Sign-in | `vehicles()` | `/v5/vehicles` | `list[PrivateVehicle]` | The person's own vehicles |
+| 🟡 Sign-in | `payment_cards()` | `/payments-api/creditcards` | `list[PaymentCard]` | The saved payment cards |
+| 🟡 Sign-in | `bookmarks()` | `/bookmarks-api/bookmarks` | `list[Bookmark]` | The saved places |
+| 🟡 Sign-in | `legal()` | `/v5/users/{user_id}/legal` | `smou.Legal` | The policies, terms and consents, and which the account accepted |
+| 🟡 Sign-in | `bsm_legal()` | `/v5/users/{user_id}/legal/bsm` | `smou.Legal` | The same as ``legal``, from SMOU's route for its operator, BSM |
+| 🟡 Sign-in | `accepted_condition(service_id=4)` | `/v5/users/{user_id}/serviceConditions/service/{service_id}` | `smou.ServiceCondition` | The terms of one service, and whether the account accepted them |
+| 🟡 Sign-in | `movements()` | `/v5/movements` | `list[dict[str, Any]]` | Movements. Always empty when we looked, so the fields are unknown |
+| 🟡 Sign-in | `vehicle_cards()` | `/v5/veCards` | `list[dict[str, Any]]` | Vehicle cards. Always empty when we looked, so the fields are unknown |
+| 🟡 Sign-in | `incident_subjects()` | `/v5/incidences/subjects` | `list[dict[str, Any]]` | The subjects of incident reports. Always empty when we looked |
 
 - `at` is a `datetime` with a time zone. A `Prediction` has `station_id`, `at` and `value`, and includes some stations that GBFS does not.
-- `service` is `agilpark`, `apparkb` or `endolla`: the type is `smou.ServiceName`.
+- `service` is `agilpark`, `apparkb` or `endolla`: the type is `smou.ServiceName`. SMOU writes the first as `agilPark` in the route.
 - `tickets()` often raises `BicingUnavailableError`, because SMOU often sends an incomplete answer. Try again.
 - In `payment_status()`, `-1` means that nothing is owed.
 
@@ -244,17 +262,19 @@ with BicingClient(api_key="...") as client:
         print(trip.start_time, trip.start_station_name, trip.final_price)
 ```
 
-| Needs | Method | Returns | What it is |
-|---|---|---|---|
-| 🔴 Sign-in + API key | `profile()` | `Profile` | The Bicing account, and what it may do right now |
-| 🔴 Sign-in + API key | `trips(period="all", page=1)` | `list[Trip]` | One page of up to 50 trips |
-| 🔴 Sign-in + API key | `open_trips()` | `list[Trip]` | The rides in progress. One that began last month may be missing |
-| 🔴 Sign-in + API key | `trip(trip_id)` | `Trip` | One trip |
-| 🔴 Sign-in + API key | `keys()` | `list[Key]` | The account's cards and virtual keys. SMOU has them too, without the API key |
-| 🔴 Sign-in + API key | `subscriptions()` | `list[Subscription]` | Current and past plans. SMOU has them too, without the API key |
-| 🔴 Sign-in + API key | `reservations()` | `list[Reservation]` | The current reservations |
-| 🔴 Sign-in + API key | `reserve(station_id, bike_type)` | `Reservation` | Reserve a bike |
-| 🔴 Sign-in + API key | `unlock(qr_code, lat, lon)` | `UnlockResult` | Ask Bicing to unlock the bike with this QR code, which starts a ride |
+Routes start with `https://barcelona.publicbikesystem.net/customer/v3`.
+
+| Needs | Method | Route | Returns | What it is |
+|---|---|---|---|---|
+| 🔴 Sign-in + API key | `profile()` | `/profile` | `Profile` | The Bicing account, and what it may do right now |
+| 🔴 Sign-in + API key | `trips(period="all", page=1)` | `/profile/trips?period=&page=` | `list[Trip]` | One page of up to 50 trips |
+| 🔴 Sign-in + API key | `open_trips()` | `/profile/trips?open=True&period=thismonth` | `list[Trip]` | The rides in progress. One that began last month may be missing |
+| 🔴 Sign-in + API key | `trip(trip_id)` | `/profile/trips/{trip_id}` | `Trip` | One trip |
+| 🔴 Sign-in + API key | `keys()` | `/profile/keys` | `list[Key]` | The account's cards and virtual keys. SMOU has them too, without the API key |
+| 🔴 Sign-in + API key | `subscriptions()` | `/profile/subscriptions` | `list[Subscription]` | Current and past plans. SMOU has them too, without the API key |
+| 🔴 Sign-in + API key | `reservations()` | `/profile/reservations` | `list[Reservation]` | The current reservations |
+| 🔴 Sign-in + API key | `reserve(station_id, bike_type)` | `POST /profile/reservations` | `Reservation` | Reserve a bike |
+| 🔴 Sign-in + API key | `unlock(qr_code, lat, lon)` | `POST /bikes/{qr_code}/geofence-unlock` | `UnlockResult` | Ask Bicing to unlock the bike with this QR code, which starts a ride |
 
 - Each page of `trips()` lists its oldest trip first, although page 1 has the newest trips. A page past the end is empty.
 - `trip()` raises `BicingUnavailableError` for an unknown ID, because Bicing answers with a server error.
