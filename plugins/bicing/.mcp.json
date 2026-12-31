@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bicing": {
+      "type": "http",
+      "url": "https://bcn-bicing.vercel.app/mcp"
+    }
+  }
+}

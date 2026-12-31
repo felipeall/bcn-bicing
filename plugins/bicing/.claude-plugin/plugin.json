@@ -1,0 +1,7 @@
+{
+  "name": "bicing",
+  "description": "Live Bicing stations and your own account: trips, plan and reservations. Unofficial, and only open to people its owner has allowed.",
+  "author": { "name": "Felipe Allegretti" },
+  "homepage": "https://github.com/felipeall/bcn-bicing",
+  "license": "MIT"
+}

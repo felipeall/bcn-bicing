@@ -8,6 +8,15 @@ A hosted server that lets an AI assistant look up live Bicing stations, read a p
 
 You give the assistant the server's address, such as `https://bcn-bicing.vercel.app/mcp`, and sign in once in the browser. It uses MCP's "streamable HTTP" transport.
 
+In Claude Code, the plugin adds the address for you, once this repository's `main` branch has it:
+
+```
+/plugin marketplace add felipeall/bcn-bicing
+/plugin install bicing@bcn-bicing
+```
+
+This repository is the marketplace. [`plugins/bicing`](../plugins/bicing) has only the server's address, so there is nothing to keep in step but that. It has no version number, so each change to it counts as a new version.
+
 - **For its owner first, then for anyone.** Everyone signs in and uses their own SMOU account, and the code never assumes a single person. Every tool needs the sign-in, `nearest_stations` included. Sign-up opens last: see [Before opening it](#before-opening-it).
 - **Two separate sign-ins.** A login service proves to the server who you are. The server reaches SMOU and Bicing with a session that each person gives it from their own computer. See [Signing in](#signing-in).
 - **Always live.** Each question goes to Bicing or SMOU through the SDK. There is no cache for now. Opening the server may need one for stations.

@@ -83,6 +83,8 @@ api/                        Backend, installs as bcn-bicing-api
 │       ├── cache.py        In-memory cache, one per feed
 │       └── http.py         Cache and CORS headers
 └── tests/                  Mirrors app/
+.claude-plugin/              Makes this repository a marketplace for Claude Code
+plugins/bicing/             The Claude Code plugin, which adds the hosted MCP server
 mcp/                        MCP server, installs as bcn-bicing-mcp
 ├── main.py                 Where Vercel starts the hosted server
 ├── scripts/                A demo with a made-up Bicing, and a test of how long a session lasts
