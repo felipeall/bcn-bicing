@@ -1,0 +1,13 @@
+{
+  "name": "bcn-bicing",
+  "description": "Unofficial Barcelona Bicing tools for Claude",
+  "owner": { "name": "Felipe Allegretti" },
+  "plugins": [
+    {
+      "name": "bicing",
+      "source": "./plugins/bicing",
+      "description": "Live Bicing stations and your own account: trips, plan and reservations. Unofficial, and only open to people its owner has allowed.",
+      "category": "travel"
+    }
+  ]
+}
