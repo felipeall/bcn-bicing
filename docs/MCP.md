@@ -132,7 +132,7 @@ Vercel's free Hobby plan, as the project `bcn-bicing-mcp` at `bcn-bicing.vercel.
 3. **Settings**, for production only, so previews cannot reach anyone's session. The owner adds `BICING_API_KEY`. The rest are in [Settings](#settings).
 4. **WorkOS.** The server's address with `/mcp` becomes a resource indicator. We use WorkOS's Staging environment while the owner is the only user.
 5. **Checks.** Before anyone connects: requests without a token are refused, and the connect page loads.
-6. **Deploying.** The project is connected to the repository, so merging into `main` deploys it once the GitHub checks pass, as with [the API](./API.md#hosting). Its Ignored Build Step skips previews, which have no settings and could not work.
+6. **Deploying.** The project is connected to the repository, so merging into `main` deploys it once the GitHub checks pass, as with [the API](./API.md#hosting). Previews are built too, but have no settings, so they only show errors. Do not skip them with an Ignored Build Step: Vercel then skipped production as well.
 
 ## Privacy
 

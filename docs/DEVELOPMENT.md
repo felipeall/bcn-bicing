@@ -180,7 +180,7 @@ The jobs are matched by name, so update the ruleset when renaming one or changin
 
 ## Deploying the API and the MCP server
 
-Merging a pull request into `main` deploys both to production once the GitHub checks pass. If they fail, the previous versions stay live. Pushing any other branch creates a preview of the API only.
+Merging a pull request into `main` deploys both to production once the GitHub checks pass. If they fail, the previous versions stay live. Pushing any other branch creates previews, but only the API's works: the MCP server's has no settings.
 
 To deploy the API by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
 
