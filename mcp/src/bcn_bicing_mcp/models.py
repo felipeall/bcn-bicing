@@ -105,11 +105,38 @@ class ReservationResult(_Answer):
     ``declined`` and ``closed`` say how the person left the confirmation, and that nothing was
     sent. ``unclear`` means that a bike may be held: ``current`` then has the reservations that
     Bicing listed afterwards, or null if it could not be asked. ``needs_confirmation`` means that
-    nothing was sent yet, and that the person can confirm at ``confirm_at``.
+    nothing was sent yet, and that the person can confirm at ``confirm_at``. ``page_id`` is for
+    ``wait_for_page``.
     """
 
     outcome: Literal["reserved", "refused", "unclear", "declined", "closed", "needs_confirmation"]
     what_to_do: str
     confirm_at: str | None = None
+    page_id: str | None = None
+    reservation: Reservation | None = None
+    current: list[Reservation] | None = None
+
+
+class PageResult(_Answer):
+    """What the person did on a page of this server.
+
+    ``waiting`` means that they have not finished. With ``closed`` they left the page, with
+    ``expired`` they took too long, and with ``failed`` they confirmed but nothing was sent to
+    Bicing. The rest mean the same as when reserving, or that SMOU was connected or disconnected.
+    """
+
+    outcome: Literal[
+        "waiting",
+        "closed",
+        "expired",
+        "declined",
+        "failed",
+        "reserved",
+        "refused",
+        "unclear",
+        "connected",
+        "disconnected",
+    ]
+    what_to_do: str
     reservation: Reservation | None = None
     current: list[Reservation] | None = None

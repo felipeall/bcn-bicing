@@ -1,6 +1,6 @@
 """Uses people's accounts, and keeps their sessions fresh."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
@@ -23,7 +23,11 @@ API_KEY_REFUSED = (
 
 class Accounts:
     def __init__(
-        self, store: SessionStore, *, api_key: str | None = None, how_to_connect: str = ""
+        self,
+        store: SessionStore,
+        *,
+        api_key: str | None = None,
+        how_to_connect: Callable[[str], Awaitable[str]] | None = None,
     ) -> None:
         self._store = store
         # Follows every message that asks the person to connect.
@@ -43,8 +47,9 @@ class Accounts:
             try:
                 yield client
             except BicingAuthError as error:
-                message = API_KEY_REFUSED if error.status_code == 403 else self._ask(CONNECT_AGAIN)
-                raise ToolError(message) from error
+                if error.status_code == 403:
+                    raise ToolError(API_KEY_REFUSED) from error
+                raise ToolError(await self._ask(person, CONNECT_AGAIN)) from error
 
     async def connect(self, person: str, session: Session) -> None:
         """Keeps a session, once SMOU has accepted it."""
@@ -73,18 +78,18 @@ class Accounts:
                 try:
                     session = await client.refresh_session()
                 except BicingAuthError as error:
-                    raise ToolError(self._ask(CONNECT_AGAIN)) from error
+                    raise ToolError(await self._ask(person, CONNECT_AGAIN)) from error
             await self._store.save(person, session)
             return session
 
     async def _load(self, person: str) -> Session:
         session = await self._store.load(person)
         if session is None:
-            raise ToolError(self._ask(NOT_CONNECTED))
+            raise ToolError(await self._ask(person, NOT_CONNECTED))
         return session
 
-    def _ask(self, message: str) -> str:
-        return f"{message} {self._how}".strip()
+    async def _ask(self, person: str, message: str) -> str:
+        return f"{message} {await self._how(person)}" if self._how else message
 
 
 def _is_fresh(session: Session) -> bool:

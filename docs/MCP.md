@@ -32,8 +32,9 @@ This repository is the marketplace. [`plugins/bicing`](../plugins/bicing) has on
 | `open_trips` | Rides in progress |
 | `reservations` | Your current reservations |
 | `reserve_bike` | **Reserves a bike**, after you confirm |
+| `wait_for_page` | What you did on a page of the server, such as confirming |
 
-All but `reserve_bike` only read. All but `nearest_stations` need your SMOU session, and the last five need Bicing's API key too, which is set on the server and used for everyone. If something is missing or refused, the tool says what to do.
+All but `reserve_bike` only read. All but `nearest_stations` and `wait_for_page` need your SMOU session, and all of those but `ride_stats` need Bicing's API key too, which is set on the server and used for everyone. If something is missing or refused, the tool says what to do.
 
 ### `nearest_stations`
 
@@ -48,9 +49,25 @@ It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve. It does not check whether there are bikes: Bicing refuses if there are none, and [that is not a strike](./adr/0016-let-an-assistant-reserve-only-with-confirmation.md).
 2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
 
-   **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant is not told what you chose: it reads your reservations. The server's pages remember you in that browser for 30 days, so you sign in once. Disconnecting SMOU forgets every browser. Do not let an assistant open the link for you.
+   **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant learns what you did with [`wait_for_page`](#wait_for_page). The server's pages remember you in that browser for 30 days, so you sign in once. Disconnecting SMOU forgets every browser. Do not let an assistant open the link for you.
 3. **It sends the request once.** It never retries.
 4. **It reports what happened:** reserved, refused, unclear, declined, or closed without an answer. If Bicing names another station than the one asked for, it warns you. After an error or an unclear answer, it reads your reservations and returns them, and tells the assistant not to try again without you.
+
+### `wait_for_page`
+
+When the server gives the assistant a link for you, to confirm a reservation or to connect SMOU, the assistant shows it and then waits with this tool. So you do not have to tell it when you are done. It takes the `page_id` that came with the link, and returns as soon as something happens:
+
+| Outcome | What happened |
+|---|---|
+| `waiting` | You have not finished. The tool answers this after 25 seconds, because apps limit how long a tool may take, and the assistant asks again |
+| `closed` | You left the page without finishing. The link still works until it runs out |
+| `expired` | You did not finish in time: 5 minutes to reserve, 10 to connect |
+| `declined` | You chose not to reserve |
+| `reserved`, `refused`, `unclear` | You confirmed, and this is what Bicing answered |
+| `failed` | You confirmed, but nothing was sent to Bicing, with the reason |
+| `connected`, `disconnected` | What you did with your SMOU account |
+
+An open page tells the server so every 3 seconds. After 10 seconds without it, you have left. A phone also stops a page that is not on the screen, so switching to another app counts as leaving. The tool cannot confirm or connect anything, and only sees your own pages.
 
 ## Signing in
 
@@ -95,7 +112,7 @@ When SMOU is not connected, the tools answer with the page's address. They will 
 
 A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **This happens every 3 days and 17 hours**, because refreshing does not extend the sign-in.
 
-The page's **Disconnect** button and the command `disconnect` delete everything stored for that person. It is also deleted after 30 days without use.
+The page's **Disconnect** button and the command `disconnect` delete everything stored for that person, except what they did on a page in the last 30 minutes. It is also deleted after 30 days without use.
 
 ### Where secrets are
 
@@ -139,7 +156,8 @@ Vercel's free Hobby plan, as the project `bcn-bicing-mcp` at `bcn-bicing.vercel.
 - **The assistant's provider sees what the tools return**, including your trips with their times and stations.
 - Your session and answers pass through Vercel, because the server runs there. WorkOS knows who signed in, but sees no Bicing data.
 - `account_status` leaves out your name, email, phone number and card codes. Trips leave out the QR codes that unlock bikes.
-- The server does not log or store locations, trips or answers, never logs a session, and does not send the location to Bicing.
+- The server keeps what you did on a page for 30 minutes, with the reservation if there is one, so that the assistant can learn it.
+- Apart from that, it does not log or store locations, trips or answers, never logs a session, and does not send the location to Bicing.
 
 ## Not included
 

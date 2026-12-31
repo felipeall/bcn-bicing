@@ -23,6 +23,6 @@ Apps that can show the confirmation keep using it.
 ## Consequences
 
 - People can reserve from any app, with one more step.
-- The assistant is not told what happened on the page. It must read the current reservations.
+- The app is not told what happened on the page, so [the assistant waits for it](./0023-tell-the-assistant-what-happened-on-a-page.md).
 - Whoever uses the person's unlocked phone can confirm, but only a link made for that person in the last 5 minutes. They can also disconnect SMOU.
 - An assistant that controls a browser where the person is already signed in could press the button. People should not let it open the link.
