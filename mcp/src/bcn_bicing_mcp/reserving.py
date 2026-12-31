@@ -40,6 +40,11 @@ _BIKES = {
 _CONFIRM = "confirm"
 # An answer counts for no longer than a reservation lasts, so none can be used for a second one.
 CONFIRMATION_SECONDS = 300
+# The rule is in Bicing's FAQ. We try anyway, because the count may be out of date.
+REFUSED = (
+    "Bicing refused, so nothing is reserved. It gives no reason, but its rules only allow "
+    "reserving when a station has more than one bike of the type."
+)
 
 
 # Keeps what a person was asked, and returns the address where they can confirm it, and its ID.
@@ -141,7 +146,8 @@ async def send_once(
         )
     return ReservationResult(
         outcome="refused",
-        what_to_do="Bicing refused, so nothing is reserved. Ask the user what to do.",
+        what_to_do=f"{REFUSED} Tell the user. A refusal is not a strike, so you can call "
+        "reserve_bike again if they want to keep trying.",
         reservation=reservation,
     )
 
