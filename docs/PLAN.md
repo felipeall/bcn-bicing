@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** agreed on 25 December 2026, extended to every provider, SMOU accounts and predictions on 29 December, and to an MCP server on 30 December. The API is live, and version 1.0.0 of the SDK is on PyPI.
+**Status:** agreed on 25 December 2026, extended to every provider, SMOU accounts and predictions on 29 December, and to an MCP server on 30 December. The API is live, and version 1.1.0 of the SDK is on PyPI.
 
 Items marked **(proposed)** in any document have not been confirmed yet. They are listed in [To confirm](#to-confirm).
 
