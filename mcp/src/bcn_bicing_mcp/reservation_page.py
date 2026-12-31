@@ -9,7 +9,7 @@ from redis.asyncio import Redis
 from .accounts import Accounts
 from .failures import explained
 from .models import PageResult, ReservationResult
-from .reserving import CONFIRMATION_SECONDS, BikeType, question_for, send_once
+from .reserving import CONFIRMATION_SECONDS, REFUSED, BikeType, question_for, send_once
 from .visits import Visits
 
 
@@ -78,7 +78,7 @@ def _in_words(result: ReservationResult, station_id: str) -> str:
     """The result for the person. What the tool returns is written for the assistant."""
     reservation = result.reservation
     if result.outcome == "refused":
-        return "Bicing refused, so nothing is reserved."
+        return REFUSED
     if result.outcome != "reserved" or reservation is None:
         return "Bicing's answer was not clear. A bike may be reserved: check the SMOU app."
     if reservation.station_id not in (station_id, None):

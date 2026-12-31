@@ -142,7 +142,7 @@ def test_checks_again_when_the_person_confirms(hosted: Hosted, upstream: Upstrea
 @pytest.mark.parametrize(
     ("answer", "expected"),
     [
-        ((200, {"stationId": 1, "status": "ABORTED"}), "nothing is reserved"),
+        ((200, {"stationId": 1, "status": "ABORTED"}), "more than one bike"),
         ((500, {}), "may be reserved"),
         ((200, RESERVATION | {"stationId": 42}), "Warning: Bicing answered with station 42"),
     ],
