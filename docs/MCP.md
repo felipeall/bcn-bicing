@@ -1,6 +1,6 @@
 # MCP server: `bcn-bicing-mcp`
 
-**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. One real reservation was confirmed on the page, from Muse, and Bicing accepted it. In Muse, station search and ride totals have worked too: see [Build order](#build-order).
+**State:** agreed on 30 December 2026, and being built. The server is online at `https://bcn-bicing.vercel.app/mcp`, for its owner only. Every tool that reads has worked there from Claude Code with a real account. One real reservation was confirmed on the page, from Muse, and Bicing accepted it. Another, from Claude Code at a station with no bikes, was refused as expected. In Muse, station search and ride totals have worked too: see [Build order](#build-order).
 
 A hosted server that lets an AI assistant look up live Bicing stations, read a person's own Bicing account and reserve a bike. It is an experiment, for learning how MCP works. MCP is the standard way to give an assistant extra tools.
 
@@ -45,7 +45,7 @@ It takes coordinates only. The assistant turns a landmark or address into coordi
 
 It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation lasts about 5 minutes, cannot be cancelled, and counts as a strike if it is not used.
 
-1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve.
+1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve. It does not check whether there are bikes: Bicing refuses if there are none, and [that is not a strike](./adr/0016-let-an-assistant-reserve-only-with-confirmation.md).
 2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
 
    **In other apps, such as Muse, it returns a link instead**, and reserves nothing. You open it, sign in, and confirm or decline on the server's page. The link works once, for 5 minutes, and only for you. The page only accepts a sign-in made there, so an assistant cannot confirm with its own token. The assistant is not told what you chose: it reads your reservations. The server's pages remember you in that browser for 30 days, so you sign in once. Disconnecting SMOU forgets every browser. Do not let an assistant open the link for you.
