@@ -104,6 +104,19 @@ export async function run(work) {
   }
 }
 
+// While the page is open it says so, and the assistant learns if the person leaves.
+let staying;
+export const finished = () => clearInterval(staying);
+export function stayOpen(id) {
+  const tell = () => fetch(`/pages/open?${new URLSearchParams({ id })}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }).catch(() => {});
+  finished();
+  tell();
+  staying = setInterval(tell, 3000);
+}
 
 // Offers to sign in. Once the person is back, calls ready with the address's parameters as they
 // were before signing in.

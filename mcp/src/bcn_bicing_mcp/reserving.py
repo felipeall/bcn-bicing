@@ -42,8 +42,8 @@ _CONFIRM = "confirm"
 CONFIRMATION_SECONDS = 300
 
 
-# Keeps what a person was asked, and returns the address where they can confirm it.
-MakeLink = Callable[[str, str, BikeType, str], Awaitable[str]]
+# Keeps what a person was asked, and returns the address where they can confirm it, and its ID.
+MakeLink = Callable[[str, str, BikeType, str], Awaitable[tuple[str, str]]]
 
 
 def add_reserve_bike(
@@ -73,13 +73,13 @@ def add_reserve_bike(
             async with explained(), accounts.client(who) as client:
                 question = await question_for(client, station_id, bike_type)
             async with explained():
-                address = await make_link(who, station_id, bike_type, question)
+                address, page = await make_link(who, station_id, bike_type, question)
             return ReservationResult(
                 outcome="needs_confirmation",
                 what_to_do="Nothing is reserved yet. Give the user this link, which works for 5 "
-                "minutes. They must open it themselves: never open it for them. Once they say "
-                "they confirmed, check with the reservations tool.",
+                f"minutes. They must open it themselves: never open it for them. {then_wait(page)}",
                 confirm_at=address,
+                page_id=page,
             )
         answer = (ctx.input_responses or {}).get(_CONFIRM)
         action = answer.action if isinstance(answer, ElicitResult) else None
@@ -103,6 +103,15 @@ def add_reserve_bike(
             return _ask(question, asked)
         async with explained(), accounts.client(who) as client:
             return await send_once(client, station_id, bike_type)
+
+
+def then_wait(page: str) -> str:
+    """How the assistant learns what the person did on a page."""
+    return (
+        f'As soon as they can see the link, call wait_for_page with page_id "{page}", without '
+        "asking them to tell you when they finish. If they can only see it once your turn ends, "
+        "end it, and call wait_for_page when they write again."
+    )
 
 
 async def send_once(

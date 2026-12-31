@@ -1,6 +1,8 @@
 // The page that connects a SMOU account. The hosted server and the connect command both serve it.
 // The password goes from here to SMOU, and nowhere else.
-import { Problem, ask, config, element, run, send, show, signIn } from "./common.js";
+import {
+  Problem, ask, config, element, finished, run, send, show, signIn, stayOpen,
+} from "./common.js";
 
 async function smouSession(email, password) {
   const answer = await ask(config.smou.address, {
@@ -29,6 +31,7 @@ element("smou").addEventListener("submit", (event) => {
     const session = await smouSession(element("email").value.trim(), element("password").value);
     await send("PUT", config.session, session);
     element("password").value = "";
+    finished();
     show(...(config.login ? ["disconnect"] : []));
     return "Connected. You can close this page and go back to your assistant.";
   });
@@ -36,6 +39,7 @@ element("smou").addEventListener("submit", (event) => {
 
 element("disconnect").addEventListener("click", () => run(async () => {
   await send("DELETE", config.session);
+  finished();
   // The server has forgotten this browser too.
   show("login");
   return "Disconnected. The server no longer has your SMOU session.";
@@ -50,6 +54,7 @@ if (!config.login) {
     // Someone who may not use the server learns it here, before typing a password.
     const { connected } = await (await send("GET", config.session)).json();
     show("smou", ...(connected ? ["disconnect"] : []));
+    stayOpen("connect");
     if (connected) return "SMOU is already connected. You can connect it again, or disconnect it.";
   });
 }

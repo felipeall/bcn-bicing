@@ -16,19 +16,31 @@ from bcn_bicing import BicingAuthError, BicingError, Session
 from . import pages
 from .accounts import Accounts
 from .config import HostedSettings
-from .failures import NO_DATABASE, explained
+from .failures import NO_DATABASE
 from .login import AllowedPerson, app_of_token
+from .models import PageResult
 from .page_login import LoginError, Page, PageLogin
 from .redis_sessions import RedisSessionStore
 from .remembered import RememberedBrowsers
 from .reservation_page import ReservationLinks
+from .reserving import then_wait
 from .server import create_server
+from .visits import CONNECT, CONNECT_SECONDS, Visits
 
 _MAX_SESSION_BYTES = 20_000
 
 HOW_TO_CONNECT = (
     "They can do it at {}/connect, on any device. Give them this link. "
     "Never ask for their SMOU password."
+)
+CONNECTED = PageResult(
+    outcome="connected",
+    what_to_do="SMOU is connected. Go on with what the user asked for.",
+)
+DISCONNECTED = PageResult(
+    outcome="disconnected",
+    what_to_do="The user disconnected SMOU, so the server has no session of theirs. "
+    "Do not ask them to connect it again unless they need it.",
 )
 LOGIN_DOWN = "The login service did not accept the sign-in. Please sign in again."
 LINK_GONE = (
@@ -51,11 +63,15 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
     )
     store = RedisSessionStore(redis, _derived_key(settings, "sessions"))
     public = str(settings.PUBLIC_URL).rstrip("/")
-    accounts = Accounts(
-        store, api_key=settings.api_key(), how_to_connect=HOW_TO_CONNECT.format(public)
-    )
+    visits = Visits(redis)
+
+    async def how_to_connect(who: str) -> str:
+        await visits.expect(who, CONNECT, CONNECT_SECONDS)
+        return f"{HOW_TO_CONNECT.format(public)} {then_wait(CONNECT)}"
+
+    accounts = Accounts(store, api_key=settings.api_key(), how_to_connect=how_to_connect)
     login = PageLogin(redis, authkit=str(settings.AUTHKIT_URL).rstrip("/"), public=public)
-    links = ReservationLinks(redis, accounts, public=public)
+    links = ReservationLinks(redis, accounts, visits, public=public)
     browsers = RememberedBrowsers(redis)
     person = AllowedPerson(settings.ALLOWED_USERS)
     server = create_server(
@@ -66,6 +82,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         auth=AuthKitProvider(authkit_domain=settings.AUTHKIT_URL, base_url=settings.PUBLIC_URL),
         confirmation_key=_derived_key(settings, "confirmations"),
         make_link=links.make,
+        wait=visits.wait,
     )
 
     async def caller(request: Request, *, only_pages: bool = False) -> tuple[str, bool] | Response:
@@ -103,6 +120,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
             if request.method == "DELETE":
                 await accounts.disconnect(who)
                 await browsers.forget(who)
+                await visits.finish(who, CONNECT, DISCONNECTED)
                 return Response(status_code=204)
             if request.method in ("GET", "HEAD"):
                 response = JSONResponse({"connected": await accounts.is_connected(who)})
@@ -115,6 +133,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
             if body is None:
                 return _problem(413, "This is too large to be a session.")
             await accounts.connect(who, Session.model_validate_json(body))
+            await visits.finish(who, CONNECT, CONNECTED)
         except ValidationError:
             return _problem(422, "This is not a session.")
         except BicingAuthError:
@@ -140,8 +159,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
                 await links.decline(who, link)
                 return Response(status_code=204)
             if request.method == "POST":
-                async with explained():
-                    message = await links.confirm(who, link)
+                message = await links.confirm(who, link)
                 answer = {"message": message}
             else:
                 message = await links.question(who, link)
@@ -156,6 +174,18 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
             return _problem(409, str(error))
         except RedisError:
             return _problem(503, NO_DATABASE)
+
+    @server.custom_route("/pages/open", methods=["POST"])
+    async def still_open(request: Request) -> Response:
+        """An open page says so here, so that an assistant learns when the person leaves."""
+        found = await caller(request, only_pages=True)
+        if isinstance(found, Response):
+            return found
+        try:
+            await visits.still_open(found[0], request.query_params.get("id", ""))
+        except RedisError:
+            return _problem(503, NO_DATABASE)
+        return Response(status_code=204)
 
     async def show(page: Page) -> Response:
         try:

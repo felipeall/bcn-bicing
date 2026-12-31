@@ -3,7 +3,7 @@
 import asyncio
 import logging
 import os
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
@@ -20,6 +20,7 @@ from .failures import explained
 from .models import (
     AccountStatus,
     NearestStations,
+    PageResult,
     Reservation,
     Reservations,
     RideStats,
@@ -44,11 +45,13 @@ def create_server(
     auth: AuthProvider | None = None,
     confirmation_key: bytes | None = None,
     make_link: MakeLink | None = None,
+    wait: Callable[[str, str], Awaitable[PageResult]] | None = None,
 ) -> FastMCP:
     """``person`` returns the ID of whoever is calling, and raises if they may not use this.
 
     Copies of a server need the same ``confirmation_key``, because another copy may get the answer.
     ``make_link`` is for apps that cannot ask the person. Without it, they cannot reserve.
+    ``wait`` returns what a person did on one of the server's pages.
     """
     server = FastMCP(
         "bcn-bicing",
@@ -138,4 +141,22 @@ def create_server(
             return Reservations(reservations=[Reservation.model_validate(r) for r in found])
 
     add_reserve_bike(server, accounts, person, make_link)
+
+    if wait is None:
+        return server
+
+    @server.tool(annotations=_reads)
+    async def wait_for_page(
+        page_id: Annotated[
+            str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$", description="It comes with the link")
+        ],
+    ) -> PageResult:
+        """Wait for the user on a page of this server, and learn what they did there.
+
+        Call it right after giving them any link from this server. It returns once they finish or
+        leave. After about 25 seconds it says waiting: then call it again.
+        """
+        async with explained():
+            return await wait(person(), page_id)
+
     return server

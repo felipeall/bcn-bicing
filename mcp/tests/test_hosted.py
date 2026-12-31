@@ -3,6 +3,7 @@
 import asyncio
 import json
 from datetime import timedelta
+from functools import partial
 from typing import Any
 
 import httpx2
@@ -99,7 +100,7 @@ def test_every_tool_refuses_who_is_not_allowed(
     async def work() -> None:
         async with client(make_token()) as app:
             tools = [tool.name for tool in await app.list_tools()]
-        assert len(tools) == 7
+        assert len(tools) == 8
         for tool in tools:
             failed, _ = await use(token, tool, ARGUMENTS.get(tool), elicitation_handler=accept)
             assert failed, tool
@@ -165,7 +166,11 @@ def test_connects_uses_and_disconnects(hosted: Hosted, upstream: Upstream) -> No
     # It checks the session with SMOU by refreshing it, and keeps the new one.
     assert len(upstream.sent("token")) == 1
     assert upstream.sent("trips")[0].headers["authorization"] == "Bearer new"
-    assert hosted.run(hosted.redis().keys) == []
+    # What people did on the pages stays for the assistant, and only for a while.
+    kept = hosted.run(hosted.redis().keys)
+    assert sorted(kept) == [b"visit:alice:connect", b"visit:bob:connect"]
+    for key in kept:
+        assert 0 < hosted.run(partial(hosted.redis().ttl, key)) <= 1800
 
 
 def test_two_people_at_once(hosted: Hosted, upstream: Upstream) -> None:
