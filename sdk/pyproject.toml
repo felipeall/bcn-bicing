@@ -1,6 +1,6 @@
 [project]
 name = "bcn-bicing"
-version = "1.0.0"
+version = "1.1.0"
 description = "Unofficial typed SDK for Barcelona Bicing stations and accounts"
 readme = "README.md"
 license = "MIT"
