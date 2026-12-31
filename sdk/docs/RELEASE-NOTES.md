@@ -2,6 +2,38 @@
 
 What changed in each published version of the SDK. The newest version comes first, and each section becomes the GitHub release for that version. [Development](../../docs/DEVELOPMENT.md#release-notes) describes the format.
 
+## 1.1.0
+
+Find the stations closest to a place, with live bikes and docks. 📍
+
+```python
+from bcn_bicing import BicingClient, build_stations, find_nearest
+
+with BicingClient() as client:
+    feeds = client.gbfs.v3
+    stations = build_stations(
+        feeds.station_information(), feeds.station_status(), feeds.vehicle_types()
+    )
+
+for nearest in find_nearest(stations, lat=41.3870, lon=2.1700):
+    print(nearest.distance_m, nearest.station.name, nearest.station.bikes.ebike)
+```
+
+Nothing changes for code that works with 1.0.0.
+
+### Features
+
+* ✨ Add `find_nearest()`, which returns the closest stations and their distance in metres. PR [#6](https://github.com/felipeall/bcn-bicing/pull/6).
+
+### Fixes
+
+* 🐛 Fix creating a client when `NO_PROXY` has IPv6 addresses such as `[::1]` or `fd00::/8`, as in some assistants' sandboxes. It failed with `InvalidURL`. PR [#6](https://github.com/felipeall/bcn-bicing/pull/6).
+
+### Docs
+
+* 📝 Warn that SMOU's predictions are only useful for the next 45 minutes or so. PR [#5](https://github.com/felipeall/bcn-bicing/pull/5).
+* 📝 Explain that refreshing a session only works for a few days after signing in. PR [#6](https://github.com/felipeall/bcn-bicing/pull/6).
+
 ## 1.0.0
 
 The SDK now reads every known provider of Bicing data, and you choose which. It can also use your own SMOU and Bicing account. 🚲
