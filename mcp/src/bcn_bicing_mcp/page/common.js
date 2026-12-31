@@ -83,7 +83,7 @@ export async function send(method, address, body) {
     },
     body: body && JSON.stringify(body),
   }, "The server is not answering. Try again later.");
-  if (answer.status === 401 && config.login) {
+  if (answer.status === 401) {
     show("login");
     throw new SignedOut("Your sign-in to the server ran out. Please sign in again.");
   }

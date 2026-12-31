@@ -29,32 +29,27 @@ def _smou() -> dict[str, Any]:
     }
 
 
-def connect(
-    *, server: str, scripts: str, session: str, login: dict[str, str] | None = None
-) -> Response:
-    """``session`` is where the page sends the SMOU session."""
+def connect(*, server: str, login: dict[str, str]) -> Response:
     smou = _smou()
-    config = {"server": server, "session": session, "login": login, "smou": smou}
-    return _page("connect", "Connect SMOU", scripts, config, also=smou["address"])
+    config = {"server": server, "login": login, "smou": smou}
+    return _page("connect", "Connect SMOU", config, also=smou["address"])
 
 
-def reserve(*, scripts: str, login: dict[str, str]) -> Response:
-    return _page("reserve", "Reserve a bike", scripts, {"login": login})
+def reserve(*, login: dict[str, str]) -> Response:
+    return _page("reserve", "Reserve a bike", {"login": login})
 
 
 def script(name: str) -> Response | None:
-    """One of the pages' scripts. They must all be served from ``scripts``."""
+    """One of the pages' scripts, which are served from ``/pages``."""
     if name not in ("common.js", "connect.js", "reserve.js"):
         return None
     return _answer((_FILES / name).read_text("utf-8"), "text/javascript")
 
 
-def _page(
-    name: str, title: str, scripts: str, config: dict[str, Any], *, also: str | None = None
-) -> Response:
+def _page(name: str, title: str, config: dict[str, Any], *, also: str | None = None) -> Response:
     """``also`` is an address on another server that the page may send requests to."""
     html = (_FILES / "page.html").read_text("utf-8")
-    html = html.replace("TITLE", title).replace("SCRIPT", f"{scripts}/{name}.js")
+    html = html.replace("TITLE", title).replace("SCRIPT", f"/pages/{name}.js")
     html = html.replace("BODY", (_FILES / f"{name}.html").read_text("utf-8"))
     # Written like this, no value can end the script element early.
     html = html.replace("CONFIG", json.dumps(config).replace("<", "\\u003c"))

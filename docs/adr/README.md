@@ -28,6 +28,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0022](./0022-confirm-on-a-page-when-the-app-cannot-ask.md) | Confirm on a page when the app cannot ask |
 | [0023](./0023-tell-the-assistant-what-happened-on-a-page.md) | Tell the assistant what happened on a page |
 | [0024](./0024-let-the-owner-turn-off-the-confirmation.md) | Let the owner turn off the confirmation |
+| [0025](./0025-connect-smou-on-the-servers-page.md) | Connect SMOU on the server's page |
 
 ## When to write one
 

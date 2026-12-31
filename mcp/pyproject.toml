@@ -13,7 +13,6 @@ dependencies = [
     "pydantic-settings>=2.2.1",
     "redis>=7,<9",
     "starlette",
-    "uvicorn>=0.35",
 ]
 
 [project.scripts]

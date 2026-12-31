@@ -86,17 +86,16 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         wait=visits.wait,
     )
 
-    async def caller(request: Request, *, only_pages: bool = False) -> tuple[str, bool] | Response:
+    async def caller(request: Request) -> tuple[str, bool] | Response:
         """Who is calling, and whether they have just signed in on a page. Or the refusal.
 
-        An assistant's app has a token too. With ``only_pages``, it cannot act for the person.
+        An assistant's app has a token too, but it cannot act for the person here.
         """
         try:
             if request.user.is_authenticated:
-                on_page = await login.is_pages(app_of_token())
-                if only_pages and not on_page:
+                if not await login.is_pages(app_of_token()):
                     return _problem(403, "Only the person can do this, on the server's own page.")
-                return person(), on_page
+                return person(), True
             remembered = await browsers.person(request)
             if remembered is None:
                 return _problem(401, "Nobody is signed in to this server.")
@@ -108,7 +107,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
 
     @server.custom_route("/session", methods=["GET", "PUT", "DELETE"])
     async def session(request: Request) -> Response:
-        """Where the page and the commands send and delete a person's SMOU session.
+        """Where the page sends and deletes a person's SMOU session.
 
         GET only says whether there is one, so people learn that they may not use the server
         before they type a password.
@@ -149,7 +148,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
     async def reservation(request: Request) -> Response:
         """Where the page shows, confirms and declines a reservation."""
         link = request.query_params.get("id", "")
-        found = await caller(request, only_pages=True)
+        found = await caller(request)
         if isinstance(found, Response):
             return found
         who, new_on_page = found
@@ -179,7 +178,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
     @server.custom_route("/pages/open", methods=["POST"])
     async def still_open(request: Request) -> Response:
         """An open page says so here, so that an assistant learns when the person leaves."""
-        found = await caller(request, only_pages=True)
+        found = await caller(request)
         if isinstance(found, Response):
             return found
         try:
@@ -196,13 +195,8 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         except RedisError:
             return _problem(503, NO_DATABASE)
         if page == "reserve":
-            return pages.reserve(scripts="/pages", login=login_settings)
-        return pages.connect(
-            server=settings.PUBLIC_URL.host or "",
-            scripts="/pages",
-            session="/session",
-            login=login_settings,
-        )
+            return pages.reserve(login=login_settings)
+        return pages.connect(server=settings.PUBLIC_URL.host or "", login=login_settings)
 
     @server.custom_route("/connect", methods=["GET"])
     async def connect_page(_: Request) -> Response:

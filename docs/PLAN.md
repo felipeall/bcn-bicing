@@ -55,7 +55,6 @@ Nothing at the moment.
 
 ## To verify
 
-- Which way of connecting SMOU to keep, the server's page or the command. See [the comparison](./MCP.md#comparing-the-two-ways-to-connect).
 - `unlock` against the real Bicing, and a refused reservation. They have only run against made-up answers.
 - An open trip on a real account, and whether `bicing.open_trips` lists one that began in the previous month.
 - Whether signing in works for accounts with two-step verification.

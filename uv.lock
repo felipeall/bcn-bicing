@@ -186,7 +186,6 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "redis" },
     { name = "starlette" },
-    { name = "uvicorn" },
 ]
 
 [package.metadata]
@@ -199,7 +198,6 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.2.1" },
     { name = "redis", specifier = ">=7,<9" },
     { name = "starlette" },
-    { name = "uvicorn", specifier = ">=0.35" },
 ]
 
 [[package]]

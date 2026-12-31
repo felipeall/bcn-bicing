@@ -18,7 +18,7 @@ In Claude Code, the plugin adds the address for you:
 This repository is the marketplace. [`plugins/bicing`](../plugins/bicing) has only the server's address, so there is nothing to keep in step but that. It has no version number, so each change to it counts as a new version.
 
 - **For its owner first, then for anyone.** Everyone signs in and uses their own SMOU account, and the code never assumes a single person. Every tool needs the sign-in, `nearest_stations` included. Sign-up opens last: see [Before opening it](#before-opening-it).
-- **Two separate sign-ins.** A login service proves to the server who you are. The server reaches SMOU and Bicing with a session that each person gives it from their own computer. See [Signing in](#signing-in).
+- **Two separate sign-ins.** A login service proves to the server who you are. The server reaches SMOU and Bicing with a session that each person gives it on its page. See [Signing in](#signing-in).
 - **Always live.** Each question goes to Bicing or SMOU through the SDK. There is no cache for now. Opening the server may need one for stations.
 
 ## Tools
@@ -93,28 +93,17 @@ Opening the server means changing this to `*`, and allowing sign-up in AuthKit. 
 
 ### The server, to SMOU
 
-SMOU has no page where a person can allow another app, so we have our own. There are two ways to reach it, and we are [comparing them](#comparing-the-two-ways-to-connect):
+SMOU has no page where a person can allow another app, so [the server has its own](./adr/0025-connect-smou-on-the-servers-page.md): `https://bcn-bicing.vercel.app/connect`. It works on any device with a browser, and an assistant can give its link.
 
-| | The server's page | The command |
-|---|---|---|
-| **How** | Open `https://bcn-bicing.vercel.app/connect` | `uvx bcn-bicing-mcp connect https://bcn-bicing.vercel.app/mcp` |
-| **Where the page comes from** | Our server | The person's own computer |
-| **Works on** | Any device with a browser | A computer |
-| **Can an assistant start it?** | Yes, by giving the link | Yes, by running it |
-
-Both do the same:
-
-1. The person signs in to the server in the browser, as an assistant's app does, so the token is only good for this server. The server then knows whose session it is about to get, and people who may not use it are told before they type a password.
+1. The person signs in to the server in the browser, so the token is only good for this server. The server then knows whose session it is about to get, and people who may not use it are told before they type a password.
 2. The page asks for the SMOU email and password. The browser sends them straight to SMOU, and our server never receives them.
 3. The server gets the session, refreshes it at once to check that it works, and stores it encrypted under that person's user ID.
 
-The command's page has a secret address that only this computer can reach. It closes after connecting, or after 5 minutes. With `--terminal`, the command asks for the password in the terminal instead, for computers without a browser window.
-
-When SMOU is not connected, the tools answer with the page's address. They will also give the command once it is on PyPI. Until then, somebody else could publish a package with that name.
+When SMOU is not connected, the tools answer with the page's address. The server only takes a session from its own page, so an assistant can neither connect nor disconnect an account.
 
 A session lasts 24 hours. When it has expired, the server refreshes it and saves the new one, one request at a time. If SMOU refuses, the tools ask the person to connect again. **This happens every 3 days and 17 hours**, because refreshing does not extend the sign-in.
 
-The page's **Disconnect** button and the command `disconnect` delete everything stored for that person, except what they did on a page in the last 30 minutes. It is also deleted after 30 days without use.
+The page's **Disconnect** button deletes everything stored for that person, except what they did on a page in the last 30 minutes. It is also deleted after 30 days without use.
 
 ### Where secrets are
 
@@ -182,16 +171,6 @@ Vercel's free Hobby plan, as the project `bcn-bicing-mcp` at `bcn-bicing.vercel.
 4. The login service, the database, and both ways to connect. *Written. Signing in from Claude Code works with the real WorkOS and the server on this computer. Both ways to connect work with the real SMOU too.*
 5. Deployment, following [Hosting](#hosting). Only the owner may use it. *Done on 30 December 2026, from the branch. Merging does not deploy it yet.*
 6. Opening sign-up, with the owner's approval, once [everything it needs](#before-opening-it) is ready.
-
-## Comparing the two ways to connect
-
-Each works in a browser with a made-up SMOU and login service. Now each is tried by the owner with the real ones. We look at whether it works, how many steps the person takes, and whether the assistant could see the password.
-
-| Where | The server's page | The command |
-|---|---|---|
-| Claude Code | Works. It gave the link by itself | Works. It must be told about the command until that is on PyPI |
-| A phone | Works | Cannot work |
-| Muse, with its password vault | Muse uses the account once the owner has connected it. Its vault is not tried | Not tried. It may run in Muse's own computer |
 
 ## Before opening it
 

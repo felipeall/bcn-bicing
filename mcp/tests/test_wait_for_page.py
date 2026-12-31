@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from hosted_helpers import PUBLIC, Hosted, make_token, send, use
+from hosted_helpers import PUBLIC, Hosted, make_token, page_token, send, use
 from mcp_helpers import RESERVATION, Upstream, make_session
 from redis.exceptions import RedisError
 
@@ -49,7 +49,7 @@ async def link(person: str = "alice") -> str:
     """The ID of a page that waits for this person to confirm a reservation."""
     assert (await send("GET", None, "/reserve")).is_success
     session = make_session().model_dump_json()
-    assert (await send("PUT", make_token(person), content=session)).is_success
+    assert (await send("PUT", page_token(person), content=session)).is_success
     result = json.loads((await use(make_token(person), "reserve_bike", EBIKE))[1])
     page = result["page_id"]
     assert result["confirm_at"] == f"{PUBLIC}/reserve?id={page}"

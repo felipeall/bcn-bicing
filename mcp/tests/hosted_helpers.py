@@ -5,11 +5,10 @@ import base64
 import json
 import re
 import time
-import webbrowser
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
-from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs
 
 import httpx2
 import jwt
@@ -23,6 +22,7 @@ from mcp_helpers import make_session
 from pydantic import AnyHttpUrl, SecretStr
 from starlette.applications import Starlette
 
+from bcn_bicing import Session
 from bcn_bicing_mcp.config import HostedSettings
 from bcn_bicing_mcp.hosted import create_app
 
@@ -48,6 +48,11 @@ def make_token(person: str = "alice", *, key: Any = SIGNING_KEY, **changes: Any)
     return jwt.encode(claims, key, algorithm="RS256", headers={"kid": KEY_ID})
 
 
+def page_token(person: str = "alice", **changes: Any) -> str:
+    """A token that the server's own page got. The login service gives its app this ID."""
+    return make_token(person, client_id="c1", **changes)
+
+
 class LoginService:
     """Stands in for WorkOS AuthKit. Whoever opens its page is signed in as ``person``."""
 
@@ -55,9 +60,6 @@ class LoginService:
         self.person = "alice"
         self.resources: list[str] = []
         self.registered: list[dict[str, Any]] = []
-        # The connect page, when the command opened it, and what the page was told.
-        self.page: httpx2.Response | None = None
-        self.told: httpx2.Response | None = None
 
     async def handle(self, request: httpx2.Request) -> httpx2.Response:
         path = request.url.path
@@ -92,26 +94,6 @@ class LoginService:
             )
         return httpx2.Response(404)
 
-    def open_browser(self, address: str) -> bool:
-        """What the browser does, with a person who agrees and has a SMOU account."""
-        opened = httpx2.get(address)
-        if "location" not in opened.headers:
-            return self._use_page(address, opened)
-        login = opened.headers["location"]
-        assert login.startswith(f"{AUTHKIT}/oauth2/authorize?")
-        asked = dict(parse_qsl(urlsplit(login).query))
-        answer = {"code": self.person, "state": asked["state"], "iss": AUTHKIT}
-        return httpx2.get(f"{asked['redirect_uri']}?{urlencode(answer)}").is_success
-
-    def _use_page(self, address: str, page: httpx2.Response) -> bool:
-        self.page = page
-        self.told = httpx2.put(
-            urljoin(address, page_config(page)["session"]),
-            content=make_session().model_dump_json(),
-            timeout=30,
-        )
-        return True
-
 
 def page_config(page: httpx2.Response) -> dict[str, Any]:
     """What the page's script reads."""
@@ -140,7 +122,6 @@ class Hosted:
             return await original(transport, request)
 
         monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", handle)
-        monkeypatch.setattr(webbrowser, "open", self.login.open_browser)
 
     def redis(self) -> FakeAsyncRedis:
         return FakeAsyncRedis(server=self.database)
@@ -180,6 +161,13 @@ async def use(token: str, tool: str, arguments: Any = None, **options: Any) -> t
     async with client(token, **options) as app:
         result = await app.call_tool(tool, arguments or {}, raise_on_error=False)
     return bool(result.is_error), "\n".join(getattr(c, "text", "") for c in result.content)
+
+
+async def connect(token: str | None, session: Session | None = None) -> httpx2.Response:
+    """What the page does once the person has signed in to SMOU."""
+    # Opening a page registers the pages with the login service.
+    await send("GET", None, "/connect")
+    return await send("PUT", token, content=(session or make_session()).model_dump_json())
 
 
 async def send(
