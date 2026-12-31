@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+Superseded by [Connect SMOU on the server's page](./0025-connect-smou-on-the-servers-page.md).
 
 ## Context
 

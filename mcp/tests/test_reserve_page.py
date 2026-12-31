@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import httpx2
 import pytest
-from hosted_helpers import AUTHKIT, PUBLIC, Hosted, make_token, page_config, send, use
+from hosted_helpers import AUTHKIT, PUBLIC, Hosted, make_token, page_config, page_token, send, use
 from mcp_helpers import RESERVATION, Upstream, make_session
 
 from bcn_bicing_mcp import remembered
@@ -33,7 +33,7 @@ async def ask_for_link(person: str = "alice", **options: Any) -> str:
     # Opening a page registers the pages with the login service.
     assert (await send("GET", None, "/reserve")).is_success
     session = make_session().model_dump_json()
-    assert (await send("PUT", make_token(person), content=session)).status_code == 204
+    assert (await send("PUT", page_token(person), content=session)).status_code == 204
     failed, text = await use(make_token(person), "reserve_bike", EBIKE, **options)
     assert not failed, text
     result = json.loads(text)

@@ -9,7 +9,17 @@ from typing import Any
 import httpx2
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
-from hosted_helpers import AUTHKIT, PUBLIC, Hosted, client, make_token, send, use
+from hosted_helpers import (
+    AUTHKIT,
+    PUBLIC,
+    Hosted,
+    client,
+    connect,
+    make_token,
+    page_token,
+    send,
+    use,
+)
 from mcp.types import (
     CallToolRequest,
     CallToolRequestParams,
@@ -20,7 +30,6 @@ from mcp.types import (
 from mcp_helpers import HERE, RESERVATION, Upstream, make_session
 from pydantic import TypeAdapter
 
-from bcn_bicing import Session
 from bcn_bicing_mcp.redis_sessions import UNUSED_FOR, RedisSessionStore
 
 EBIKE = {"station_id": "1", "bike_type": "ebike"}
@@ -33,10 +42,6 @@ async def initialize(token: str | None, **headers: str) -> httpx2.Response:
         headers["Authorization"] = f"Bearer {token}"
     async with httpx2.AsyncClient() as http:
         return await http.post(f"{PUBLIC}/mcp", headers=headers, json={})
-
-
-async def put(token: str | None, session: Session | None = None) -> httpx2.Response:
-    return await send("PUT", token, content=(session or make_session()).model_dump_json())
 
 
 async def accept(*_: Any) -> ElicitResult:
@@ -78,7 +83,7 @@ def test_refuses_tokens_that_are_not_for_this_server(
 ) -> None:
     async def work() -> None:
         assert (await initialize(token)).status_code == 401
-        assert (await put(token)).status_code == 401
+        assert (await connect(token)).status_code == 401
         assert (await send("DELETE", token)).status_code == 401
 
     hosted.run(work, ALLOWED_USERS="*")
@@ -104,7 +109,7 @@ def test_every_tool_refuses_who_is_not_allowed(
         for tool in tools:
             failed, _ = await use(token, tool, ARGUMENTS.get(tool), elicitation_handler=accept)
             assert failed, tool
-        assert (await put(token)).status_code == 403
+        assert (await connect(token)).status_code == 403
 
     hosted.run(work)
     assert not upstream.requests
@@ -134,8 +139,8 @@ def test_can_turn_off_the_account_tools(hosted: Hosted, upstream: Upstream) -> N
     async def work() -> None:
         async with client(make_token()) as app:
             assert [tool.name for tool in await app.list_tools()] == ["nearest_stations"]
-        assert (await put(make_token())).status_code == 403
-        assert (await send("DELETE", make_token())).status_code == 204
+        assert (await connect(page_token())).status_code == 403
+        assert (await send("DELETE", page_token())).status_code == 204
 
     hosted.run(work, ACCOUNT_TOOLS=False)
     assert not upstream.requests
@@ -154,12 +159,12 @@ def test_refuses_another_host_name(hosted: Hosted) -> None:
 def test_connects_uses_and_disconnects(hosted: Hosted, upstream: Upstream) -> None:
     async def work() -> None:
         assert "not connected" in (await use(make_token(), "trips"))[1]
-        assert (await put(make_token())).status_code == 204
+        assert (await connect(page_token())).status_code == 204
         assert not (await use(make_token(), "trips"))[0]
         assert "not connected" in (await use(make_token("bob"), "trips"))[1]
-        assert (await send("DELETE", make_token("bob"))).status_code == 204
+        assert (await send("DELETE", page_token("bob"))).status_code == 204
         assert not (await use(make_token(), "trips"))[0]
-        assert (await send("DELETE", make_token())).status_code == 204
+        assert (await send("DELETE", page_token())).status_code == 204
         assert "not connected" in (await use(make_token(), "trips"))[1]
 
     hosted.run(work)
@@ -168,6 +173,7 @@ def test_connects_uses_and_disconnects(hosted: Hosted, upstream: Upstream) -> No
     assert upstream.sent("trips")[0].headers["authorization"] == "Bearer new"
     # What people did on the pages stays for the assistant, and only for a while.
     kept = hosted.run(hosted.redis().keys)
+    kept = [key for key in kept if not key.startswith(b"pages:client:")]
     assert sorted(kept) == [b"visit:alice:connect", b"visit:bob:connect"]
     for key in kept:
         assert 0 < hosted.run(partial(hosted.redis().ttl, key)) <= 1800
@@ -179,7 +185,7 @@ def test_two_people_at_once(hosted: Hosted, upstream: Upstream) -> None:
     async def work() -> list[tuple[bool, str]]:
         for person in ("alice", "bob"):
             upstream.answers["token"] = (200, {**TOKEN, "access_token": f"session-of-{person}"})
-            assert (await put(make_token(person))).status_code == 204
+            assert (await connect(page_token(person))).status_code == 204
         return await asyncio.gather(*(use(make_token(person), "trips") for person in people))
 
     assert not any(failed for failed, _ in hosted.run(work))
@@ -204,10 +210,15 @@ def test_keeps_only_sessions_that_work(
 ) -> None:
     if smou != 200:
         upstream.answers["token"] = (smou, {"errorCode": "error_501"} if smou == 500 else {})
-    answer = hosted.run(lambda: send("PUT", make_token(), content=body))
+
+    async def work() -> httpx2.Response:
+        await send("GET", None, "/connect")
+        return await send("PUT", page_token(), content=body)
+
+    answer = hosted.run(work)
     assert answer.status_code == status
     assert "secret" not in answer.text
-    assert hosted.run(hosted.redis().keys) == []
+    assert hosted.run(lambda: hosted.redis().keys("session:*")) == []
 
 
 # The database
@@ -247,7 +258,7 @@ def test_a_refresh_does_not_bring_back_a_deleted_session(
     hosted: Hosted, upstream: Upstream
 ) -> None:
     async def work() -> None:
-        await put(make_token())
+        await connect(page_token())
         slow = asyncio.Event()
         original = upstream.handle
 
@@ -258,9 +269,9 @@ def test_a_refresh_does_not_bring_back_a_deleted_session(
             return await original(request)
 
         upstream.handle = handle  # type: ignore[method-assign]
-        again = asyncio.create_task(put(make_token(), make_session(timedelta(seconds=-1))))
+        again = asyncio.create_task(connect(page_token(), make_session(timedelta(seconds=-1))))
         await slow.wait()
-        assert (await send("DELETE", make_token())).status_code == 204
+        assert (await send("DELETE", page_token())).status_code == 204
         await again
         assert await hosted.redis().get("session:alice") is None
 
@@ -273,7 +284,7 @@ def test_says_so_when_the_database_is_down(hosted: Hosted) -> None:
         failed, text = await use(make_token(), "trips")
         assert failed
         assert "database" in text
-        assert (await put(make_token())).status_code == 503
+        assert (await connect(page_token())).status_code == 503
 
     hosted.run(work)
 
@@ -289,7 +300,7 @@ def test_reserves_after_the_confirmation(hosted: Hosted, upstream: Upstream) -> 
     upstream.answers["reservations"] = (200, [])
 
     async def work() -> tuple[bool, str]:
-        await put(make_token())
+        await connect(page_token())
         return await use(make_token(), "reserve_bike", EBIKE, elicitation_handler=accept)
 
     failed, text = hosted.run(work)
@@ -302,7 +313,7 @@ def test_another_copy_of_the_server_can_get_the_answer(hosted: Hosted, upstream:
     upstream.answers["reservations"] = (200, [])
 
     async def work() -> None:
-        await put(make_token())
+        await connect(page_token())
         first = await ask(make_token())
         async with hosted.running():
             assert "reserved" in str(await ask(make_token(), state=first.request_state))
@@ -336,7 +347,7 @@ def test_an_answer_only_counts_for_the_question_that_was_asked(
 
     async def work() -> None:
         for person in ("alice", "bob"):
-            await put(make_token(person))
+            await connect(page_token(person))
         state = (await ask(make_token())).request_state
         assert state
         await refused(make_token())
@@ -358,7 +369,7 @@ def test_can_reserve_without_confirming(hosted: Hosted, upstream: Upstream, mode
     upstream.answers["reservations"] = (200, [])
 
     async def work() -> None:
-        assert (await put(make_token())).status_code == 204
+        assert (await connect(page_token())).status_code == 204
         arguments = {"station_id": "1", "bike_type": "ebike"}
         failed, text = await use(make_token(), "reserve_bike", arguments, mode=mode)
         assert not failed
@@ -382,7 +393,7 @@ def test_confirms_unless_the_owner_says_otherwise(hosted: Hosted, upstream: Upst
     upstream.answers["reservations"] = (200, [])
 
     async def work() -> None:
-        await put(make_token())
+        await connect(page_token())
         _, text = await use(make_token(), "reserve_bike", {"station_id": "1", "bike_type": "ebike"})
         assert json.loads(text)["outcome"] == "needs_confirmation"
 

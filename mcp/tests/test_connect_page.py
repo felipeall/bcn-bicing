@@ -27,7 +27,6 @@ def test_knows_where_to_sign_in(hosted: Hosted) -> None:
     async def work() -> None:
         config = page_config(await get("/connect"))
         assert config["server"] == "mcp.example.com"
-        assert config["session"] == "/session"
         assert config["login"] == {
             "page": "connect",
             "address": f"{AUTHKIT}/oauth2/authorize",
@@ -99,7 +98,12 @@ def test_connects_uses_and_disconnects(hosted: Hosted) -> None:
 def test_remembers_the_browser_but_not_an_assistant(hosted: Hosted) -> None:
     async def work() -> None:
         await get("/connect")
-        assert "set-cookie" not in (await send("GET", make_token())).headers
+        # An assistant can neither connect nor disconnect, nor get the page's cookie.
+        body = make_session().model_dump_json()
+        for method in ("GET", "PUT", "DELETE"):
+            refused = await send(method, make_token(), content=body)
+            assert refused.status_code == 403
+            assert "set-cookie" not in refused.headers
         page = await send("GET", make_token(client_id="c1"))
         cookie = {"cookie": page.headers["set-cookie"].split(";")[0]}
         session = make_session().model_dump_json()
@@ -156,6 +160,6 @@ def test_tools_give_the_pages_address(hosted: Hosted) -> None:
 
 
 def test_the_page_cannot_be_broken_by_a_value() -> None:
-    html = bytes(connect(server="</script><b>", scripts="/s", session="/s").body).decode()
+    html = bytes(connect(server="</script><b>", login={}).body).decode()
     assert "</script><b>" not in html
     assert json.loads(html.split('type="application/json">')[1].split("</script>")[0])

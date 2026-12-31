@@ -98,13 +98,11 @@ mcp/                        MCP server, installs as bcn-bicing-mcp
 │   ├── redis_sessions.py   The same for the hosted server: encrypted, in Redis
 │   ├── hosted.py           The hosted server and the addresses its pages use
 │   ├── login.py            Who is calling, and whether they may use the server
-│   ├── connect.py          The connect and disconnect commands
 │   ├── pages.py            The pages for connecting SMOU and confirming a reservation, from page/
 │   ├── page_login.py       Signs people in on the hosted pages
 │   ├── visits.py           What people did on the pages, for the assistant that waits
 │   ├── remembered.py       Remembers people in their browser, for the pages only
 │   ├── reservation_page.py Keeps what a person was asked, and reserves once they confirm
-│   ├── local_page.py       Shows the same page from this computer, for the command
 │   ├── failures.py         Failures, in words for the assistant
 │   └── config.py           Settings
 └── tests/
