@@ -165,7 +165,7 @@ The helper `build_stations` joins `station_information`, `station_status` and `v
 
 - An accepted reservation is a 200 with no `status`, and `reservationTtl` is the seconds left: 319 at first.
 - `/profile/reservations` lists it straight away in the same shape, with `reservationTtl` counting down.
-- A refused reservation is a 200 with the status `ABORTED`, according to bicing-client.
+- A refused reservation is a 200 with the status `ABORTED`. Checked on 31 December 2026 at a station with no bikes: the answer had an ID and the strikes but no time limit, and the list of reservations stayed empty.
 
 ### Stations
 
