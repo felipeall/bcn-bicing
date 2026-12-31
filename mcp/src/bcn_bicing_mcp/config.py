@@ -25,6 +25,8 @@ class HostedSettings(Settings):
     ALLOWED_USERS: str = ""
     # Off leaves only the tool that needs no account.
     ACCOUNT_TOOLS: bool = True
+    # Off lets an assistant reserve without asking the person first.
+    CONFIRM_RESERVATIONS: bool = True
 
     @field_validator("ALLOWED_USERS")
     @classmethod
