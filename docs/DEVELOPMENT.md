@@ -178,11 +178,11 @@ A GitHub ruleset, "Protect main", applies to everyone, including the owner:
 
 The jobs are matched by name, so update the ruleset when renaming one or changing its Python version.
 
-## Deploying the API
+## Deploying the API and the MCP server
 
-Merging a pull request into `main` deploys to production once the GitHub checks pass. If they fail, the previous version stays live. Pushing any other branch creates a preview.
+Merging a pull request into `main` deploys both to production once the GitHub checks pass. If they fail, the previous versions stay live. Pushing any other branch creates a preview of the API only.
 
-To deploy by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
+To deploy the API by hand, run this from the repository root with the [Vercel CLI](https://vercel.com/docs/cli) logged in:
 
 ```sh
 vercel link --project bcn-bicing-api   # once per checkout
@@ -190,7 +190,9 @@ vercel deploy                          # preview
 vercel deploy --prod                   # production
 ```
 
-The project's settings are listed in [API: Hosting](./API.md#hosting).
+For the MCP server, link `bcn-bicing-mcp` instead, and use only `--prod`.
+
+The settings are listed in [API: Hosting](./API.md#hosting) and [MCP server: Hosting](./MCP.md#hosting).
 
 ## Releasing the SDK
 

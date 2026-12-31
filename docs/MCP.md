@@ -8,7 +8,7 @@ A hosted server that lets an AI assistant look up live Bicing stations, read a p
 
 You give the assistant the server's address, such as `https://bcn-bicing.vercel.app/mcp`, and sign in once in the browser. It uses MCP's "streamable HTTP" transport.
 
-In Claude Code, the plugin adds the address for you, once this repository's `main` branch has it:
+In Claude Code, the plugin adds the address for you:
 
 ```
 /plugin marketplace add felipeall/bcn-bicing
@@ -132,7 +132,7 @@ Vercel's free Hobby plan, as the project `bcn-bicing-mcp` at `bcn-bicing.vercel.
 3. **Settings**, for production only, so previews cannot reach anyone's session. The owner adds `BICING_API_KEY`. The rest are in [Settings](#settings).
 4. **WorkOS.** The server's address with `/mcp` becomes a resource indicator. We use WorkOS's Staging environment while the owner is the only user.
 5. **Checks.** Before anyone connects: requests without a token are refused, and the connect page loads.
-6. **After the pull request is merged**, connect the project to the repository, so that merging deploys it. Until then it is deployed by hand.
+6. **Deploying.** The project is connected to the repository, so merging into `main` deploys it once the GitHub checks pass, as with [the API](./API.md#hosting). Its Ignored Build Step skips previews, which have no settings and could not work.
 
 ## Privacy
 
