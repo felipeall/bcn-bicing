@@ -14,7 +14,7 @@ The server could keep trying by itself after one confirmation. But when to try a
 
 A setting, `CONFIRM_RESERVATIONS`, decides whether the server asks the person. It is on by default, and off on the owner's server.
 
-Without it, the tool reserves at once. Its description tells the assistant to use it only when the person asks, and to try again after a refusal only if they want that. The assistant is responsible for keeping trying, and the server never tries again by itself.
+When it is off, the tool reserves without asking. Its description tells the assistant to use it only when the person asks, and to try again after a refusal only if they want that. The assistant is responsible for keeping trying, and the server never tries again by itself.
 
 ## Consequences
 
