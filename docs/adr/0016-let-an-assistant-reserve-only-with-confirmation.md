@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted.
+Accepted. The owner can [turn off the confirmation](./0024-let-the-owner-turn-off-the-confirmation.md).
 
 ## Context
 

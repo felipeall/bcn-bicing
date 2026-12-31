@@ -17,7 +17,7 @@ from mcp.types import (
     ElicitResult,
     InputRequiredResult,
 )
-from mcp_helpers import HERE, Upstream, make_session
+from mcp_helpers import HERE, RESERVATION, Upstream, make_session
 from pydantic import TypeAdapter
 
 from bcn_bicing import Session
@@ -350,3 +350,41 @@ def test_an_answer_only_counts_for_the_question_that_was_asked(
         assert reserving(upstream) == 1
 
     hosted.run(work)
+
+
+@pytest.mark.parametrize("mode", ["auto", "legacy"])
+def test_can_reserve_without_confirming(hosted: Hosted, upstream: Upstream, mode: Any) -> None:
+    """The owner can turn the confirmation off, for apps that can ask and for those that cannot."""
+    upstream.answers["reservations"] = (200, [])
+
+    async def work() -> None:
+        assert (await put(make_token())).status_code == 204
+        arguments = {"station_id": "1", "bike_type": "ebike"}
+        failed, text = await use(make_token(), "reserve_bike", arguments, mode=mode)
+        assert not failed
+        assert json.loads(text)["outcome"] == "reserved"
+
+        upstream.reserve = (200, {"stationId": 1, "status": "ABORTED"})
+        _, text = await use(make_token(), "reserve_bike", arguments, mode=mode)
+        assert json.loads(text)["outcome"] == "refused"
+        assert "keep trying" in json.loads(text)["what_to_do"]
+
+        # It still stops when there is a reservation, and for strangers.
+        upstream.answers["reservations"] = (200, [RESERVATION])
+        assert "already" in (await use(make_token(), "reserve_bike", arguments, mode=mode))[1]
+        assert (await use(make_token("stranger"), "reserve_bike", arguments, mode=mode))[0]
+
+    hosted.run(work, CONFIRM_RESERVATIONS=False)
+    assert len([r for r in upstream.sent("reservations") if r.method == "POST"]) == 2
+
+
+def test_confirms_unless_the_owner_says_otherwise(hosted: Hosted, upstream: Upstream) -> None:
+    upstream.answers["reservations"] = (200, [])
+
+    async def work() -> None:
+        await put(make_token())
+        _, text = await use(make_token(), "reserve_bike", {"station_id": "1", "bike_type": "ebike"})
+        assert json.loads(text)["outcome"] == "needs_confirmation"
+
+    hosted.run(work)
+    assert not [r for r in upstream.sent("reservations") if r.method == "POST"]

@@ -27,7 +27,7 @@ from .models import (
     Trip,
     Trips,
 )
-from .reserving import CONFIRMATION_SECONDS, MakeLink, add_reserve_bike
+from .reserving import CONFIRMATION_SECONDS, MakeLink, add_reserve_bike, add_reserve_bike_at_once
 
 INSTRUCTIONS = """\
 Live data from Barcelona's Bicing, and the user's own account. It is unofficial.
@@ -42,6 +42,7 @@ def create_server(
     *,
     person: Callable[[], str],
     account_tools: bool = True,
+    confirm_reservations: bool = True,
     auth: AuthProvider | None = None,
     confirmation_key: bytes | None = None,
     make_link: MakeLink | None = None,
@@ -140,7 +141,10 @@ def create_server(
             found = await client.bicing.reservations()
             return Reservations(reservations=[Reservation.model_validate(r) for r in found])
 
-    add_reserve_bike(server, accounts, person, make_link)
+    if confirm_reservations:
+        add_reserve_bike(server, accounts, person, make_link)
+    else:
+        add_reserve_bike_at_once(server, accounts, person)
 
     if wait is None:
         return server

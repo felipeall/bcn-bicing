@@ -168,7 +168,7 @@ The helper `build_stations` joins `station_information`, `station_status` and `v
 - A refused reservation is a 200 with the status `ABORTED`. Checked on 31 December 2026 at a station with no bikes: the answer had an ID and the strikes but no time limit, and the list of reservations stayed empty. It does not count as a strike, according to the account's owner.
 - **Bicing only allows reserving when there is more than one bike of each type at the station**, says its [FAQ](https://www.bicing.barcelona/es/faqs-y-normas), so the last bike is refused. The [features page](https://www.bicing.barcelona/es/funcionalidades) says that only a share of each station's bikes can be reserved. It is not clear whether both types need two bikes, or only the one asked for.
 - The FAQ also sets a limit of 4 reservations a day. After 7 unused ones in a month, reserving is blocked for 15 days.
-- We do not know whether a reserved bike still counts as available, or whether a refusal counts towards the 4 a day.
+- A refusal does not count towards the 4 a day, according to the account's owner. We do not know whether a reserved bike still counts as available.
 
 ### Stations
 

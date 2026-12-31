@@ -78,6 +78,7 @@ def create_app(settings: HostedSettings, *, redis: Redis | None = None) -> Starl
         accounts,
         person=person,
         account_tools=settings.ACCOUNT_TOOLS,
+        confirm_reservations=settings.CONFIRM_RESERVATIONS,
         # It only accepts tokens that were issued for PUBLIC_URL/mcp.
         auth=AuthKitProvider(authkit_domain=settings.AUTHKIT_URL, base_url=settings.PUBLIC_URL),
         confirmation_key=_derived_key(settings, "confirmations"),

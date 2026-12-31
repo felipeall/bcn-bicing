@@ -31,7 +31,7 @@ This repository is the marketplace. [`plugins/bicing`](../plugins/bicing) has on
 | `trips` | Your trips, one page at a time, for a period |
 | `open_trips` | Rides in progress |
 | `reservations` | Your current reservations |
-| `reserve_bike` | **Reserves a bike**, after you confirm |
+| `reserve_bike` | **Reserves a bike**, after you confirm if the server asks for it |
 | `wait_for_page` | What you did on a page of the server, such as confirming |
 
 All but `reserve_bike` only read. All but `nearest_stations` and `wait_for_page` need your SMOU session, and all of those but `ride_stats` need Bicing's API key too, which is set on the server and used for everyone. If something is missing or refused, the tool says what to do.
@@ -45,6 +45,8 @@ It takes coordinates only. The assistant turns a landmark or address into coordi
 ### `reserve_bike`
 
 It takes a `station_id` and a `bike_type`, mechanical or electric. A reservation lasts about 5 minutes, cannot be cancelled, and counts as a strike if it is not used.
+
+**The confirmation is off on the owner's server**, [as the owner decided](./adr/0024-let-the-owner-turn-off-the-confirmation.md): the assistant reserves as soon as you ask, and can keep trying after a refusal for as long as you want. `CONFIRM_RESERVATIONS` turns it on, which is the default. Step 2 only applies then.
 
 1. **It checks first**, and stops if you already have a reservation or Bicing says you cannot reserve. It does not check whether there are bikes. Bicing refuses if there are none, and by its rules also if there is [only one of the type](../sdk/docs/ROUTES.md#reservations), and [that is not a strike](./adr/0016-let-an-assistant-reserve-only-with-confirmation.md).
 2. **It asks you, not the assistant.** The server opens a confirmation in the assistant's app (MCP's "elicitation") with the station's name, the bike type, and a warning about the strike. It leaves out how many bikes are there, because a question that changes while you read it must be asked again. A Claude Code hook can answer confirmations for you, so do not set one for this server. If you decline, nothing is reserved. An answer only counts for the person who was asked, for that station and bike, and for 5 minutes. It needs an app that supports MCP's version of 28 July 2026, as Claude Code does.
@@ -137,6 +139,7 @@ The hosted server starts from `mcp/main.py`, with these environment variables:
 | `BICING_API_KEY` | The official app's key |
 | `ALLOWED_USERS` | See [Who may use it](#who-may-use-it) |
 | `ACCOUNT_TOOLS` | `false` turns every account tool off |
+| `CONFIRM_RESERVATIONS` | `false` lets assistants reserve without asking the person. It is `true` if not set |
 
 In WorkOS, apps must be able to register themselves: turn on both Client ID Metadata Document and Dynamic Client Registration.
 
@@ -194,6 +197,7 @@ Each works in a browser with a made-up SMOU and login service. Now each is tried
 
 - **A public page** that says the server is unofficial, what it stores and for how long, who sees it, what can go wrong, and how to delete everything.
 - **Limits** on requests and on connecting, for each person and overall.
+- **The confirmation of reservations turned on again**, with `CONFIRM_RESERVATIONS`.
 - **Two switches** for the owner, tried out: `ALLOWED_USERS` and `ACCOUNT_TOOLS`.
 - **A check of privacy law** and of SMOU's terms. We are not lawyers, and the owner decides.
 - **A few weeks** of the owner using it alone.

@@ -27,6 +27,7 @@ One file per decision: what we chose, why, and what it costs.
 | [0021](./0021-try-two-ways-to-connect-smou.md) | Try two ways to connect SMOU |
 | [0022](./0022-confirm-on-a-page-when-the-app-cannot-ask.md) | Confirm on a page when the app cannot ask |
 | [0023](./0023-tell-the-assistant-what-happened-on-a-page.md) | Tell the assistant what happened on a page |
+| [0024](./0024-let-the-owner-turn-off-the-confirmation.md) | Let the owner turn off the confirmation |
 
 ## When to write one
 
