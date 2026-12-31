@@ -1,6 +1,6 @@
 # bcn-bicing
 
-Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`), an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`), and an MCP server for AI assistants (`mcp/`, installs as `bcn-bicing-mcp`, not hosted yet) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
+Unofficial Barcelona Bicing data: a Python SDK for stations and SMOU accounts (`sdk/`, installs as `bcn-bicing`), an HTTP backend for stations (`api/`, installs as `bcn-bicing-api`), and an MCP server for AI assistants (`mcp/`, installs as `bcn-bicing-mcp`, hosted for its owner only) in one `uv` workspace. The app and analytics projects that use them live in other repositories.
 
 ## Workflow
 
