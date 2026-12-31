@@ -191,7 +191,7 @@ vercel deploy                          # preview
 vercel deploy --prod                   # production
 ```
 
-For the MCP server, link `bcn-bicing-mcp` instead, and use only `--prod`.
+The MCP server is the project `bcn-bicing-mcp`. Deploy it by merging: a deployment made by hand is not tied to a commit, so it waits for the GitHub checks and does not go online.
 
 The settings are listed in [API: Hosting](./API.md#hosting) and [MCP server: Hosting](./MCP.md#hosting).
 
