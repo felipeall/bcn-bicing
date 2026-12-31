@@ -8,6 +8,8 @@ Barcelona Bicing from Python or over HTTP: where every station is, how many mech
 
 Use it from Python with the **SDK**, or from anything else with the **HTTP API**, which has stations only. Station data needs no account and no key.
 
+An [MCP server](docs/MCP.md) for AI assistants is being built. For now, only its owner can use it.
+
 ## Python SDK
 
 ```sh
